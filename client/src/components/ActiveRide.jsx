@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { useSocketEvents } from '../context/SocketContext';
 import MapPicker from './MapPicker';
+import OffersList from './OffersList';
+import Rating from './Rating';
 
 const STATUS_TEXT = {
   requested: 'Finding drivers near you…',
-  accepted: 'A driver is on the way',
+  accepted: 'Your driver is on the way',
   arrived: 'Your driver has arrived',
   in_progress: 'Ride in progress',
 };
@@ -13,13 +16,15 @@ export default function ActiveRide({ ride, onChange }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Poll for status changes (replaced by sockets in a later phase)
+  const refresh = () => api(`/rides/${ride._id}`).then((d) => onChange(d.ride)).catch(() => {});
+
+  // Poll as a fallback; sockets handle the instant updates
   useEffect(() => {
-    const t = setInterval(() => {
-      api(`/rides/${ride._id}`).then((d) => onChange(d.ride)).catch(() => {});
-    }, 4000);
+    const t = setInterval(refresh, 5000);
     return () => clearInterval(t);
-  }, [ride._id, onChange]);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useSocketEvents({ 'ride:updated': refresh, 'ride:cancelled': refresh });
 
   const cancel = async () => {
     if (!window.confirm('Cancel this ride?')) return;
@@ -37,6 +42,7 @@ export default function ActiveRide({ ride, onChange }) {
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;
   const canCancel = ['requested', 'accepted', 'arrived'].includes(ride.status);
+  const d = ride.driver;
 
   return (
     <div className="space-y-3">
@@ -45,10 +51,27 @@ export default function ActiveRide({ ride, onChange }) {
           <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-brand" />
         )}
         <p className="text-lg font-semibold">{STATUS_TEXT[ride.status]}</p>
-        {ride.status === 'requested' && (
-          <p className="text-sm text-gray-500">Drivers will send you offers soon.</p>
-        )}
       </div>
+
+      {ride.status === 'requested' && <OffersList ride={ride} onAccepted={onChange} />}
+
+      {ride.status !== 'requested' && d && (
+        <div className="rounded-xl bg-white p-4 shadow">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-lg font-semibold">{d.name}</p>
+              <Rating value={d.rating} count={d.ratingCount} />
+              <p className="text-sm capitalize text-gray-600">
+                {d.vehicle?.type} · {d.vehicle?.number}{d.vehicle?.model ? ` · ${d.vehicle.model}` : ''}
+              </p>
+            </div>
+            <p className="text-xl font-bold text-brand">Rs {ride.finalFare}</p>
+          </div>
+          <a href={`tel:${d.phone}`} className="mt-3 block rounded-lg border border-brand py-2 text-center font-medium text-brand">
+            📞 Call {d.phone}
+          </a>
+        </div>
+      )}
 
       <MapPicker pickup={{ lat: plat, lng: plng }} dropoff={{ lat: dlat, lng: dlng }} height={240} />
 

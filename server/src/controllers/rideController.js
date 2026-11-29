@@ -1,7 +1,14 @@
 import Ride from '../models/Ride.js';
+import Offer from '../models/Offer.js';
+import { emitToUser, emitToDrivers } from '../socket.js';
+import { findNearbyDrivers } from '../utils/nearby.js';
 import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
 
 const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
+const PEOPLE = [
+  { path: 'driver', select: 'name phone rating ratingCount vehicle' },
+  { path: 'passenger', select: 'name phone rating ratingCount' },
+];
 
 const validPoint = (p) =>
   p &&
@@ -53,11 +60,14 @@ export const createRide = async (req, res) => {
     suggestedFare: suggestFare(vehicleType, km),
     offeredFare: Math.round(fare),
   });
+  // Let nearby online drivers with a matching vehicle know
+  const drivers = await findNearbyDrivers(ride);
+  drivers.forEach((d) => emitToUser(d._id, 'ride:new', { rideId: ride._id }));
   res.status(201).json({ ride });
 };
 
 export const getActiveRide = async (req, res) => {
-  const ride = await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } });
+  const ride = await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }).populate(PEOPLE);
   res.json({ ride });
 };
 
@@ -67,6 +77,7 @@ export const getRide = async (req, res) => {
   const uid = String(req.user._id);
   if (String(ride.passenger) !== uid && String(ride.driver) !== uid)
     return res.status(403).json({ message: 'Not your ride' });
+  await ride.populate(PEOPLE);
   res.json({ ride });
 };
 
@@ -78,5 +89,11 @@ export const cancelRide = async (req, res) => {
   ride.status = 'cancelled';
   ride.cancelledBy = 'passenger';
   await ride.save();
+
+  const pending = await Offer.find({ ride: ride._id, status: 'pending' });
+  await Offer.updateMany({ ride: ride._id, status: 'pending' }, { status: 'rejected' });
+  pending.forEach((o) => emitToUser(o.driver, 'offer:rejected', { rideId: ride._id }));
+  emitToDrivers('ride:removed', { rideId: ride._id });
+  if (ride.driver) emitToUser(ride.driver, 'ride:cancelled', { rideId: ride._id });
   res.json({ ride });
 };

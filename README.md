@@ -5,7 +5,7 @@ A simple ride-sharing app (inDrive-style fare bidding) built with the MERN stack
 ## Status
 - [x] Phase 1: Setup and auth (register/login, JWT, role-based dashboards)
 - [x] Phase 2: Ride requests (map, fare estimate, passenger offer, cancel)
-- [ ] Phase 3: Driver bidding
+- [x] Phase 3: Driver bidding (online toggle, nearby requests, offers, accept)
 - [ ] Phase 4: Live ride tracking
 - [ ] Phase 5: History and ratings
 - [ ] Phase 6: Polish
@@ -41,3 +41,22 @@ npm run dev            # http://localhost:5173
 | GET | `/api/rides/active` | Current active ride (or `null`) |
 | GET | `/api/rides/:id` | Ride details (passenger or driver of that ride) |
 | PATCH | `/api/rides/:id/cancel` | Cancel before the trip starts |
+
+## API (Phase 3)
+Drivers (`/api/drivers`, driver role):
+| Method | Route | Description |
+|---|---|---|
+| GET | `/me` | Online status |
+| PATCH | `/status` | `{online, lat, lng}` go online/offline |
+| GET | `/requests` | Open ride requests within 5 km for your vehicle type |
+| GET | `/active-ride` | Your current accepted ride |
+
+Bidding (`/api/rides/:id/offers`):
+| Method | Route | Role | Description |
+|---|---|---|---|
+| POST | `/offers` | driver | `{price}`: accept the fare or counter (one offer per ride, re-sending updates it) |
+| GET | `/offers` | passenger | Pending offers |
+| POST | `/offers/:offerId/accept` | passenger | Assigns the driver |
+| POST | `/offers/:offerId/reject` | passenger | Declines an offer |
+
+Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `offer:new`, `offer:rejected`, `ride:accepted`, `ride:cancelled`; drivers emit `driver:location`.

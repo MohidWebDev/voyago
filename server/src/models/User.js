@@ -9,6 +9,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['passenger', 'driver'], required: true },
     rating: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
+    // Driver-only live state
+    isOnline: { type: Boolean, default: false },
+    location: {
+      type: { type: String, enum: ['Point'] },
+      coordinates: { type: [Number], default: undefined }, // [lng, lat]
+    },
     // Driver-only details (empty for passengers)
     vehicle: {
       type: { type: String, enum: ['bike', 'rickshaw', 'car'] },
@@ -18,6 +24,8 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+userSchema.index({ location: '2dsphere' });
 
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();

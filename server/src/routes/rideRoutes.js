@@ -4,6 +4,7 @@ import asyncHandler from '../middleware/asyncHandler.js';
 import {
   estimate, createRide, getActiveRide, getRide, cancelRide,
 } from '../controllers/rideController.js';
+import { createOffer, listOffers, acceptOffer, rejectOffer } from '../controllers/offerController.js';
 
 const router = Router();
 router.use(protect);
@@ -12,4 +13,10 @@ router.post('/', requireRole('passenger'), asyncHandler(createRide));
 router.get('/active', requireRole('passenger'), asyncHandler(getActiveRide));
 router.get('/:id', asyncHandler(getRide));
 router.patch('/:id/cancel', requireRole('passenger'), asyncHandler(cancelRide));
+
+// Bidding
+router.post('/:id/offers', requireRole('driver'), asyncHandler(createOffer));
+router.get('/:id/offers', requireRole('passenger'), asyncHandler(listOffers));
+router.post('/:id/offers/:offerId/accept', requireRole('passenger'), asyncHandler(acceptOffer));
+router.post('/:id/offers/:offerId/reject', requireRole('passenger'), asyncHandler(rejectOffer));
 export default router;
