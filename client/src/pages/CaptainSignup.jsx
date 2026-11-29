@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Heart, Headset, IdCard, Lock, ShieldCheck, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Heart, Headset, IdCard, Hash, CarFront } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -11,7 +11,7 @@ import { useAuth } from '../context/AuthContext';
 const VEHICLES = [
   { id: 'bike', label: 'Bike / Scooty', icon: Bike },
   { id: 'rickshaw', label: 'Rickshaw', icon: CarTaxiFront },
-  { id: 'car', label: 'Car / Sedan', icon: Car },
+  { id: 'car', label: 'Car', icon: Car },
 ];
 
 const WHY = [
@@ -65,23 +65,11 @@ export default function CaptainSignup() {
       <SiteHeader />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <Link to="/login?role=driver" className="flex items-center gap-2 font-medium hover:text-brand">
-            <ArrowLeft size={16} /> Back to Login
-          </Link>
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold uppercase text-mint-dark">
-            <ShieldCheck size={14} /> NADRA &amp; Police Integrated Captain Onboarding
-          </span>
-        </div>
-
         <section className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
           {/* Form */}
           <div className="min-w-0 rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5 sm:p-10">
             <form onSubmit={submit}>
-              <span className="inline-flex items-center gap-2 rounded-full bg-brand-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-brand">
-                <span className="h-2 w-2 rounded-full bg-brand" /> Captain Onboarding
-              </span>
-              <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl">
+              <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">
                 Drive with Voyago <span className="text-brand">• Dignity &amp; Independence</span>
               </h1>
               <p className="mt-2 text-sm text-gray-600">
@@ -110,10 +98,7 @@ export default function CaptainSignup() {
               </div>
 
               <div className="mt-6">
-                <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="font-semibold">Vehicle Selection</span>
-                  <span className="text-xs font-medium text-brand">Select your vehicle</span>
-                </div>
+                <p className="mb-2 text-sm font-semibold">Select your vehicle</p>
                 <div className="grid grid-cols-3 gap-3">
                   {VEHICLES.map(({ id, label, icon: Icon }) => (
                     <button key={id} type="button" onClick={() => setVehicleType(id)}
@@ -153,17 +138,13 @@ export default function CaptainSignup() {
 
               <button disabled={busy}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-60">
-                {busy ? 'Submitting…' : <>Submit Captain Application <ArrowRight size={18} /></>}
+                {busy ? 'Submitting…' : <>Submit Application <ArrowRight size={18} /></>}
               </button>
 
               <p className="mt-5 text-center text-sm text-gray-600">
                 Already a registered Captain?{' '}
-                <Link to="/login?role=driver" className="font-bold text-brand hover:underline">Log in here</Link>
+                <Link to="/login?role=driver" className="font-bold text-brand hover:underline">Login</Link>
               </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-600">
-                <span className="flex items-center gap-1.5"><Lock size={13} className="text-mint-dark" /> 256-bit Secure</span>
-                <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-mint-dark" /> Confidential &amp; Encrypted Data</span>
-              </div>
             </form>
           </div>
 
