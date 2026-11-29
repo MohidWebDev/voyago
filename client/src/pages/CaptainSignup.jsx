@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Headset, IdCard, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, IdCard, Hash, CarFront } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -22,7 +22,6 @@ const VEHICLES = [
 const WHY = [
   { icon: Banknote, tone: 'bg-mint text-mint-dark', title: 'Direct Daily Earnings & Instant Cashout', text: 'Withdraw your daily earnings instantly via JazzCash, EasyPaisa, or direct local bank transfer without delays.' },
   { icon: Fingerprint, tone: 'bg-brand-light text-brand', title: 'CNIC, License & Biometric Vetting', text: 'Every passenger and captain is verified through government identity records ensuring a secure, trusted circle.' },
-  { icon: Headset, tone: 'bg-lavender text-indigo-700', title: '24/7 Command Watch', text: 'Active telematics and trip deviation monitors backed by our dedicated 24/7 women emergency support cell.' },
 ];
 
 const field = 'flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2';
@@ -160,9 +159,9 @@ export default function CaptainSignup() {
             <div className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[470px]">
               {heroOk && (
                 <>
-                  <img src={HERO_URLS[heroIdx]} alt="A captain greeting a passenger beside her car"
+                  <img src={HERO_URLS[heroIdx]} alt="A smiling woman driving her car through a busy city street"
                     onError={() => setHeroIdx((i) => i + 1)}
-                    className="absolute inset-0 h-full w-full object-cover object-[30%_50%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                    className="absolute inset-0 h-full w-full object-cover object-[72%_40%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
                 </>
               )}
