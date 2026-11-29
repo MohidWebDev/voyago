@@ -5,6 +5,9 @@ import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
 
+// Hero photo (Pexels, free to use). If the link ever stops working the pink panel is shown instead.
+const HERO_URL = 'https://images.pexels.com/photos/4606400/pexels-photo-4606400.jpeg?auto=compress&cs=tinysrgb&w=1000';
+
 const CHIPS = [
   { icon: Fingerprint, text: 'Biometric & CNIC Vetted' },
   { icon: Shield, text: 'Female-Only In-Cabin' },
@@ -122,11 +125,11 @@ export default function Welcome() {
           {/* Visual + live stats */}
           <aside>
             <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-6 shadow-xl shadow-brand/10 lg:min-h-[520px]">
-              {/* Photo: put your image at client/public/hero.jpg (falls back to the pink panel if it is missing) */}
+              {/* Photo (see HERO_URL above) */}
               {heroOk && (
                 <>
-                  <img src="/hero.jpg" alt="A woman riding safely with a Voyago captain" onError={() => setHeroOk(false)}
-                    className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={HERO_URL} alt="A smiling woman riding in a taxi" onError={() => setHeroOk(false)} referrerPolicy="no-referrer"
+                    className="absolute inset-0 h-full w-full object-cover object-[72%_68%]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
                 </>
               )}
