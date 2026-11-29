@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import Welcome from './pages/Welcome';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PassengerDashboard from './pages/PassengerDashboard';
@@ -10,7 +11,7 @@ import DriverDashboard from './pages/DriverDashboard';
 function Home() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  return <Navigate to={user ? `/${user.role}` : '/login'} replace />;
+  return user ? <Navigate to={`/${user.role}`} replace /> : <Welcome />;
 }
 
 export default function App() {

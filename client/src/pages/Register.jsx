@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const { user, register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [form, setForm] = useState({
-    name: '', phone: '', password: '', role: 'passenger',
+    name: '', phone: '', password: '',
+    role: params.get('role') === 'driver' ? 'driver' : 'passenger', // preselected from the welcome page
     vehicleType: 'car', vehicleNumber: '', vehicleModel: '',
   });
   const [error, setError] = useState('');
