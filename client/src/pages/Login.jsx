@@ -6,6 +6,10 @@ import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
+import { GLASS } from '../glass';
+
+// Photo for the side panel: client/public/login-hero.webp (the pink panel is shown if it is missing)
+const HERO_URL = '/login-hero.webp';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -15,6 +19,7 @@ export default function Login() {
   const [digits, setDigits] = useState(''); // the 10 digits after +92
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
+  const [heroOk, setHeroOk] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -35,9 +40,10 @@ export default function Login() {
     }
   };
 
-  const Tab = ({ id, icon: Icon, label }) => (
-    <button type="button" onClick={() => { setRole(id); setError(''); }}
-      className={`flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold ${role === id ? 'bg-white text-brand shadow-sm' : 'text-gray-600'}`}>
+  // Plain function (not a component) so the buttons keep their DOM nodes and can animate
+  const tab = (id, Icon, label) => (
+    <button type="button" key={id} onClick={() => { setRole(id); setError(''); }} aria-pressed={role === id}
+      className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold transition-colors duration-300 ${role === id ? 'text-brand' : 'text-gray-600 hover:text-brand'}`}>
       <Icon size={16} /> {label}
     </button>
   );
@@ -60,9 +66,12 @@ export default function Login() {
                 certified female captains across Pakistan.
               </p>
 
-              <div className="mt-6 flex max-w-md gap-1 rounded-full bg-lavender p-1">
-                <Tab id="passenger" icon={PersonStanding} label="Passenger" />
-                <Tab id="driver" icon={Car} label="Captain" />
+              <div className="relative mt-6 flex max-w-md gap-1 rounded-full bg-lavender p-1">
+                {/* the white pill slides to the selected side */}
+                <span aria-hidden="true"
+                  className={`absolute bottom-1 left-1 top-1 w-[calc((100%-0.75rem)/2)] rounded-full bg-white shadow-md shadow-brand/10 transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${role === 'driver' ? 'translate-x-[calc(100%+0.25rem)]' : 'translate-x-0'}`} />
+                {tab('passenger', PersonStanding, 'Passenger')}
+                {tab('driver', Car, 'Captain')}
               </div>
 
               <div className="mt-6">
@@ -107,13 +116,19 @@ export default function Login() {
 
           {/* Side panel */}
           <aside className="space-y-4">
-            <div className="flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[560px]">
-              <div className="space-y-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold">
-                  <BadgeCheck size={14} className="text-brand" /> 100% Women-Only Platform
-                </span>
-              </div>
-              <ShieldCheck className="m-auto text-brand/80" size={110} strokeWidth={1.2} />
+            <div className="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[560px]">
+              {heroOk && (
+                <>
+                  <img src={HERO_URL} alt="Two women greeting each other beside a white car on a quiet street"
+                    onError={() => setHeroOk(false)}
+                    className="absolute inset-0 h-full w-full object-cover object-[85%_50%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/35" />
+                </>
+              )}
+              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
+                <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Platform
+              </span>
+              {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={110} strokeWidth={1.2} />}
             </div>
 
             <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">

@@ -4,13 +4,11 @@ import { ArrowRight, CircleCheck, EyeOff, Fingerprint, IdCard, PersonStanding, C
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
+import { GLASS } from '../glass';
 import { scrollToSection } from '../smoothScroll';
 
 // Hero photo: client/public/hero.webp. If it ever fails to load, the pink panel is shown instead.
 const HERO_URL = '/hero.webp';
-
-// Frosted-glass look for the badges that sit on the hero photo
-const GLASS = 'bg-white/15 backdrop-blur-xl border border-white/35 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.45)] [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]';
 
 const CHIPS = [
   { icon: Fingerprint, text: 'Biometric & CNIC Vetted' },
