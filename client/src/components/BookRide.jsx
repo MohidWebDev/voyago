@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight, Building2, Car, CarTaxiFront, Crosshair, GraduationCap, Home, Lock, MapPin,
-  Minus, Navigation, Plus, Route as RouteIcon, ShieldCheck, Bike, X, User,
+  Navigation, Route as RouteIcon, ShieldCheck, Bike, X, User,
 } from 'lucide-react';
 import { api } from '../api';
 import { reverseGeocode } from '../geo';
@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import MapPicker from './MapPicker';
 import PlaceSearch from './PlaceSearch';
 import Rating from './Rating';
+import MapControls from './MapControls';
 
 const VEHICLES = [
   { id: 'car', name: 'Comfort Car', tag: 'AC', icon: Car },
@@ -22,18 +23,16 @@ const SHORTCUTS = [
   { key: 'uni', label: 'University', icon: GraduationCap },
 ];
 
-export default function BookRide({ onCreated }) {
+export default function BookRide({ initial, onContinue }) {
   const { user, refreshUser } = useAuth();
-  const [pickup, setPickup] = useState(null);
-  const [dropoff, setDropoff] = useState(null);
-  const [mode, setMode] = useState('pickup'); // which field a map tap fills
+  const [pickup, setPickup] = useState(initial?.pickup || null);
+  const [dropoff, setDropoff] = useState(initial?.dropoff || null);
+  const [mode, setMode] = useState(initial?.pickup ? 'dropoff' : 'pickup'); // which field a map tap fills
   const [estimate, setEstimate] = useState(null);
   const [nearby, setNearby] = useState(null);
-  const [vehicle, setVehicle] = useState('car');
-  const [offer, setOffer] = useState('');
+  const [vehicle, setVehicle] = useState(initial?.vehicle || 'car');
   const [hint, setHint] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
   const [map, setMap] = useState(null);
 
   const setPoint = useCallback((which, point) => {
@@ -81,11 +80,6 @@ export default function BookRide({ onCreated }) {
     return () => clearInterval(t);
   }, [pickup?.lat, pickup?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Start the offer at the suggested fare whenever it changes
-  useEffect(() => {
-    if (estimate) setOffer(String(estimate.fares[vehicle]));
-  }, [estimate, vehicle]);
-
   const onMapPick = async (lat, lng) => {
     const which = mode;
     setPoint(which, { lat, lng, address: 'Finding address…' });
@@ -110,24 +104,8 @@ export default function BookRide({ onCreated }) {
     try { await api(`/places/${key}`, { method: 'DELETE' }); await refreshUser(); } catch (e) { setError(e.message); }
   };
 
-  const submit = async () => {
-    setError('');
-    setBusy(true);
-    try {
-      const { ride } = await api('/rides', {
-        method: 'POST',
-        body: { pickup, dropoff, vehicleType: vehicle, offeredFare: Number(offer) },
-      });
-      onCreated(ride);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const ready = pickup && dropoff && estimate;
 
-  const bump = (d) => setOffer(String(Math.max(50, (Number(offer) || 0) + d)));
-  const ready = pickup && dropoff && estimate && Number(offer) >= 50;
   const near = nearby?.nearest;
   const captains = nearby?.drivers || [];
 
@@ -155,16 +133,7 @@ export default function BookRide({ onCreated }) {
             SOS HELPLINE 1099
           </a>
 
-          <div className="absolute bottom-4 right-4 z-[500] flex flex-col gap-2">
-            <button onClick={() => locate()} aria-label="Use my location"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand shadow hover:bg-brand-light">
-              <Crosshair size={18} />
-            </button>
-            <div className="overflow-hidden rounded-full bg-white shadow">
-              <button onClick={() => map?.zoomIn()} aria-label="Zoom in" className="flex h-10 w-10 items-center justify-center hover:bg-brand-light"><Plus size={18} /></button>
-              <button onClick={() => map?.zoomOut()} aria-label="Zoom out" className="flex h-10 w-10 items-center justify-center hover:bg-brand-light"><Minus size={18} /></button>
-            </div>
-          </div>
+          <MapControls map={map} onLocate={() => locate()} />
         </div>
 
         {estimate && (
@@ -251,28 +220,11 @@ export default function BookRide({ onCreated }) {
             })}
           </div>
 
-          {estimate && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-lavender/60 p-3">
-              <div>
-                <p className="text-sm font-semibold">Your offer (PKR)</p>
-                <p className="text-xs text-gray-500">Suggested PKR {estimate.fares[vehicle]}. Captains can accept or counter.</p>
-              </div>
-              <div className="flex items-center gap-1">
-                <button type="button" onClick={() => bump(-10)} aria-label="Decrease offer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"><Minus size={16} /></button>
-                <input type="number" min="50" step="10" value={offer} onChange={(e) => setOffer(e.target.value)}
-                  className="w-20 rounded-full bg-white py-2 text-center font-bold shadow-sm outline-none" />
-                <button type="button" onClick={() => bump(10)} aria-label="Increase offer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"><Plus size={16} /></button>
-              </div>
-            </div>
-          )}
-
           {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
-          <button onClick={submit} disabled={!ready || busy}
+          <button onClick={() => onContinue({ pickup, dropoff, vehicle, estimate })} disabled={!ready}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
-            {busy ? 'Requesting…' : <>Confirm Pickup &amp; View Female Captains <ArrowRight size={18} /></>}
+            Confirm Pickup &amp; View Female Captains <ArrowRight size={18} />
           </button>
           <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-gray-600">
             <Lock size={13} className="shrink-0 text-mint-dark" /> Live WhatsApp Route Share with Kin • 24/7 Command Center (1099)

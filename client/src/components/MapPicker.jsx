@@ -58,7 +58,11 @@ export default function MapPicker({
       />
       <ClickHandler onPick={onPick} />
       <FitBounds pickup={pickup} dropoff={dropoff} driver={driver} fitKey={fitKey} />
-      {captains.map((c, i) => <Marker key={i} position={[c.lat, c.lng]} icon={captainIcon} />)}
+      {captains.map((c, i) => (
+        <Marker key={i} position={[c.lat, c.lng]} icon={captainIcon}>
+          {c.label && <Tooltip permanent direction="right" offset={[10, 0]}>{c.label}</Tooltip>}
+        </Marker>
+      ))}
       {pickup && (
         <Marker position={[pickup.lat, pickup.lng]} icon={pickupIcon}>
           {pickupLabel && <Tooltip permanent direction="top">{pickupLabel}</Tooltip>}

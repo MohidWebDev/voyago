@@ -3,6 +3,7 @@ import { Shield, ShieldCheck } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import BookRide from '../components/BookRide';
+import ChooseRide from '../components/ChooseRide';
 import ActiveRide from '../components/ActiveRide';
 import RatePrompt from '../components/RatePrompt';
 import { api } from '../api';
@@ -12,6 +13,8 @@ export default function PassengerDashboard() {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
   const [toRate, setToRate] = useState(null);
+  const [draft, setDraft] = useState(null); // route + vehicle chosen on the booking screen
+  const [step, setStep] = useState('route'); // 'route' -> 'offer'
 
   useEffect(() => {
     api('/rides/active')
@@ -23,10 +26,14 @@ export default function PassengerDashboard() {
     if (r.status === 'cancelled') {
       setNotice(r.cancelledBy === 'driver' ? 'The captain cancelled the ride. You can request a new one.' : 'Your ride was cancelled.');
       setRide(null);
+      setDraft(null);
+      setStep('route');
     } else if (r.status === 'completed') {
       setToRate(r);
       setNotice(`Ride completed. Please pay PKR ${r.finalFare} in cash. Thanks for riding with Voyago!`);
       setRide(null);
+      setDraft(null);
+      setStep('route');
     } else setRide(r);
   }, []);
 
@@ -56,8 +63,11 @@ export default function PassengerDashboard() {
           <div className="mx-auto max-w-3xl">
             <ActiveRide ride={ride} onChange={handleChange} />
           </div>
+        ) : step === 'offer' && draft ? (
+          <ChooseRide draft={draft} onBack={() => setStep('route')}
+            onCreated={(r) => { setNotice(''); setRide(r); }} />
         ) : (
-          <BookRide onCreated={(r) => { setNotice(''); setRide(r); }} />
+          <BookRide initial={draft} onContinue={(d) => { setNotice(''); setDraft(d); setStep('offer'); }} />
         )}
       </main>
 
