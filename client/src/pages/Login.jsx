@@ -139,7 +139,7 @@ export default function Login() {
               </div>
               <Link to="/register?role=driver"
                 className="shrink-0 rounded-full bg-brand-light px-4 py-2 text-sm font-bold text-brand hover:bg-pink-200">
-                Learn More
+                Join
               </Link>
             </div>
           </aside>

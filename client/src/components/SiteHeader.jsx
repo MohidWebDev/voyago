@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Car, LogIn, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { Car, LogIn, Menu, ShieldCheck, X } from 'lucide-react';
 import Logo from './Logo';
 import useScrolled from '../hooks/useScrolled';
 import useSectionNav from '../hooks/useSectionNav';
@@ -31,6 +31,29 @@ export default function SiteHeader() {
     { id: 'journey', label: 'Book a Ride', icon: Car, active: pathname === '/' && section === 'journey' },
     { id: 'safety', label: 'Safety & Verification', icon: ShieldCheck, active: pathname === '/' && section === 'safety' },
   ];
+  // Sliding white pill behind the active nav item (moves and resizes to fit the item)
+  const navRef = useRef(null);
+  const itemRefs = useRef({});
+  const activeId = items.find((i) => i.active)?.id;
+  const [pill, setPill] = useState({ left: 0, width: 0, visible: false });
+  const [pillReady, setPillReady] = useState(false); // no animation for the very first placement
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = itemRefs.current[activeId];
+      if (!el) setPill((p) => ({ ...p, visible: false }));
+      else setPill({ left: el.offsetLeft, width: el.offsetWidth, visible: true });
+    };
+    measure();
+    const ro = new ResizeObserver(measure); // fonts loading or the window resizing change the item widths
+    if (navRef.current) ro.observe(navRef.current);
+    return () => ro.disconnect();
+  }, [activeId]);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setPillReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   // Plain links (so "open in new tab" still works) that scroll smoothly instead of changing the URL
   const sectionLink = (id) => (e) => { e.preventDefault(); goTo(id); };
   const onLogin = pathname === '/login';
@@ -40,10 +63,13 @@ export default function SiteHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link to="/" onClick={goHome} aria-label="Voyago home"><Logo light /></Link>
 
-        <nav className="hidden items-center gap-1 rounded-full bg-white/15 p-1 text-sm font-medium ring-1 ring-white/20 md:flex">
+        <nav ref={navRef} className="relative hidden items-center gap-1 rounded-full bg-white/15 p-1 text-sm font-medium ring-1 ring-white/20 md:flex">
+          <span aria-hidden="true"
+            className={`absolute bottom-1 left-0 top-1 rounded-full bg-white shadow-sm ${pillReady ? 'transition-[transform,width,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)]' : ''} ${pill.visible ? 'opacity-100' : 'opacity-0'}`}
+            style={{ width: pill.width, transform: `translateX(${pill.left}px)` }} />
           {items.map(({ id, label, icon: Icon, active }) => (
-            <Link key={id} to="/" onClick={sectionLink(id)}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 transition ${active ? 'bg-white text-brand shadow-sm' : 'text-white/90 hover:bg-white/15 hover:text-white'}`}>
+            <Link key={id} to="/" onClick={sectionLink(id)} ref={(el) => { itemRefs.current[id] = el; }}
+              className={`relative z-10 flex items-center gap-2 rounded-full px-4 py-2 transition-colors duration-300 ${active ? 'text-brand' : 'text-white/90 hover:bg-white/15 hover:text-white'}`}>
               <Icon size={15} /> {label}
             </Link>
           ))}
@@ -56,7 +82,7 @@ export default function SiteHeader() {
           </Link>
           <Link to="/register"
             className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow-md shadow-black/10 transition hover:bg-brand-light hover:shadow-lg sm:px-5">
-            <Sparkles size={15} className="hidden sm:block" /> Get Started
+            Get Started
           </Link>
           <button onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 md:hidden">
