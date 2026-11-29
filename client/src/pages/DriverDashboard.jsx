@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Layout from '../components/Layout';
+import { Banknote, CalendarDays, CircleCheck, Navigation, Power, ShieldCheck, Trophy, Siren, Phone } from 'lucide-react';
+import AppHeader from '../components/AppHeader';
+import SiteFooter from '../components/SiteFooter';
 import RequestCard from '../components/RequestCard';
-import RatePrompt from '../components/RatePrompt';
-import EarningsCard from '../components/EarningsCard';
 import DriverRide from '../components/DriverRide';
+import RatePrompt from '../components/RatePrompt';
+import MapPicker from '../components/MapPicker';
+import Rating from '../components/Rating';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket, useSocketEvents } from '../context/SocketContext';
@@ -18,35 +21,51 @@ const getPosition = () =>
     );
   });
 
+const rs = (n) => `PKR ${Number(n || 0).toLocaleString()}`;
+
+function Stat({ label, value, sub, icon: Icon, tone }) {
+  return (
+    <div className="rounded-[2rem] bg-white p-5 shadow-sm">
+      <div className="flex items-start justify-between">
+        <p className="text-sm text-gray-600">{label}</p>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-full ${tone}`}><Icon size={18} /></span>
+      </div>
+      <p className="mt-3 text-3xl font-extrabold">{value}</p>
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500"><CircleCheck size={13} className="text-mint-dark" /> {sub}</p>
+    </div>
+  );
+}
+
 export default function DriverDashboard() {
   const { user } = useAuth();
   const socket = useSocket();
   const [online, setOnline] = useState(false);
   const [requests, setRequests] = useState([]);
+  const [dismissed, setDismissed] = useState([]);
   const [activeRide, setActiveRide] = useState(null);
+  const [earnings, setEarnings] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
   const [myPos, setMyPos] = useState(null);
   const [notice, setNotice] = useState('');
   const [toRate, setToRate] = useState(null);
-  const [earningsKey, setEarningsKey] = useState(0);
-  const [ready, setReady] = useState(false);
   const lastSent = useRef(0);
 
   const loadRequests = useCallback(() => {
     api('/drivers/requests').then((d) => setRequests(d.requests)).catch(() => {});
   }, []);
+  const loadActive = useCallback(() => api('/drivers/active-ride').then((d) => setActiveRide(d.ride)).catch(() => {}), []);
+  const loadEarnings = useCallback(() => api('/drivers/earnings').then(setEarnings).catch(() => {}), []);
 
-  const loadActive = useCallback(() => {
-    return api('/drivers/active-ride').then((d) => setActiveRide(d.ride)).catch(() => {});
-  }, []);
-
-  // Initial state
   useEffect(() => {
-    Promise.all([api('/drivers/me'), loadActive()])
-      .then(([me]) => setOnline(me.isOnline))
+    Promise.all([api('/drivers/me'), loadActive(), loadEarnings()])
+      .then(([me]) => {
+        setOnline(me.isOnline);
+        if (me.location) setMyPos({ lat: me.location[1], lng: me.location[0] });
+      })
       .finally(() => setReady(true));
-  }, [loadActive]);
+  }, [loadActive, loadEarnings]);
 
   // Poll as a fallback while online
   useEffect(() => {
@@ -91,6 +110,7 @@ export default function DriverDashboard() {
       if (!online) {
         const pos = await getPosition();
         await api('/drivers/status', { method: 'PATCH', body: { online: true, ...pos } });
+        setMyPos(pos);
         setOnline(true);
       } else {
         await api('/drivers/status', { method: 'PATCH', body: { online: false } });
@@ -107,58 +127,137 @@ export default function DriverDashboard() {
   const handleRideChange = (r) => {
     if (r.status === 'completed') {
       setToRate(r);
-      setEarningsKey((k) => k + 1);
-      setNotice(`Ride completed. Collect Rs ${r.finalFare} in cash. Nice work!`);
-    }
-    else if (r.status === 'cancelled') setNotice('Ride cancelled.');
+      setNotice(`Ride completed. Collect Rs ${r.finalFare}${r.tip ? ' (plus any tip)' : ''} in cash. Nice work!`);
+      loadEarnings();
+    } else if (r.status === 'cancelled') setNotice('Ride cancelled.');
     else { setActiveRide(r); return; }
     setActiveRide(null);
     loadRequests();
   };
 
   const v = user.vehicle || {};
-  const ride = activeRide;
+  const visible = requests.filter((r) => !dismissed.includes(r._id));
+  const avg = earnings?.week.rides ? Math.round(earnings.week.amount / earnings.week.rides) : 0;
 
   return (
-    <Layout title="Driver Dashboard">
-      <EarningsCard refreshKey={earningsKey} />
+    <div className="min-h-screen">
+      <AppHeader />
 
-      <div className="mb-4 flex items-center justify-between rounded-xl bg-white p-4 shadow">
-        <div>
-          <p className="font-semibold">{online ? '🟢 You are online' : '⚪ You are offline'}</p>
-          <p className="text-xs capitalize text-gray-500">{v.type} · {v.number}</p>
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
+        {/* Profile + online toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-4">
+            <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-light text-2xl font-extrabold text-brand">
+              {user.name[0]}
+              <span className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white ${online ? 'bg-mint-dark' : 'bg-gray-400'}`} />
+            </span>
+            <div>
+              <p className="text-xl font-extrabold">Capt. {user.name}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-600">
+                <Rating value={user.rating} />
+                {earnings && <span>• {earnings.total.rides} trip{earnings.total.rides === 1 ? '' : 's'} completed</span>}
+                <span className="capitalize">• {[v.model || v.type, v.number && `(${v.number})`].filter(Boolean).join(' ')}</span>
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <a href="tel:1099" className="flex items-center gap-2 rounded-full bg-brand-light px-5 py-3 text-sm font-bold text-brand hover:bg-pink-200">
+              <Siren size={16} /> 1099 SOS
+            </a>
+            <button onClick={toggle} disabled={busy || !ready} aria-pressed={online}
+              className="flex items-center gap-3 rounded-full bg-lavender/70 py-2 pl-5 pr-2 disabled:opacity-60">
+              <span className="text-right text-[11px] font-bold uppercase leading-tight tracking-wide text-gray-600">
+                {online ? 'Online & searching' : 'Offline'}
+              </span>
+              <span className={`flex h-10 w-16 items-center rounded-full p-1 transition ${online ? 'justify-end bg-mint-dark' : 'justify-start bg-gray-300'}`}>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-mint-dark shadow"><Power size={15} /></span>
+              </span>
+            </button>
+          </div>
         </div>
-        <button onClick={toggle} disabled={busy || !ready}
-          className={`rounded-lg px-4 py-2 font-semibold text-white disabled:opacity-60 ${online ? 'bg-red-500' : 'bg-brand'}`}>
-          {online ? 'Go offline' : 'Go online'}
-        </button>
-      </div>
-      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {notice && !activeRide && <p className="rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>}
 
-      {notice && !ride && (
-        <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>
-      )}
-
-      {ride ? (
-        <DriverRide ride={ride} myPos={myPos} onChange={handleRideChange} />
-      ) : !online ? (
-        <p className="rounded-xl bg-white p-6 text-center text-gray-500 shadow">
-          Go online to start receiving ride requests near you.
-        </p>
-      ) : requests.length === 0 ? (
-        <p className="rounded-xl bg-white p-6 text-center text-gray-500 shadow">
-          Waiting for ride requests nearby…
-        </p>
-      ) : (
-        <div className="space-y-3">
-          <h2 className="font-semibold">Nearby requests ({requests.length})</h2>
-          {requests.map((r) => <RequestCard key={r._id} ride={r} onSent={loadRequests} />)}
+        {/* Earnings */}
+        <div className="grid gap-4 md:grid-cols-3">
+          <Stat label="Today's Earnings" value={rs(earnings?.today.amount)} icon={Banknote} tone="bg-brand-light text-brand"
+            sub={`${earnings?.today.rides ?? 0} Trip${earnings?.today.rides === 1 ? '' : 's'} Done`} />
+          <Stat label="Past 7 Days" value={rs(earnings?.week.amount)} icon={CalendarDays} tone="bg-mint text-mint-dark"
+            sub={`${earnings?.week.rides ?? 0} Trips Completed${avg ? ` • Avg. PKR ${avg}` : ''}`} />
+          <Stat label="Total Milestone" value={rs(earnings?.total.amount)} icon={Trophy} tone="bg-lavender text-indigo-700"
+            sub={`${earnings?.total.rides ?? 0} Trips Completed`} />
         </div>
-      )}
+
+        {activeRide ? (
+          <div className="mx-auto max-w-3xl">
+            <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
+          </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            {/* Requests */}
+            <div className="min-w-0 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-xl font-extrabold">
+                  <Navigation size={20} className="text-brand" /> Nearby Passenger Requests
+                </h2>
+                {online && <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand">{visible.length} Live Request{visible.length === 1 ? '' : 's'}</span>}
+              </div>
+              {!online ? (
+                <p className="rounded-[2rem] bg-white p-8 text-center text-gray-500 shadow-sm">
+                  You&apos;re offline. Switch on <b>Online</b> to start receiving passenger requests near you.
+                </p>
+              ) : visible.length === 0 ? (
+                <p className="rounded-[2rem] bg-white p-8 text-center text-gray-500 shadow-sm">Waiting for ride requests nearby…</p>
+              ) : (
+                visible.map((r) => (
+                  <RequestCard key={r._id} ride={r} onSent={loadRequests}
+                    onDismiss={() => setDismissed((d) => [...d, r._id])} />
+                ))
+              )}
+            </div>
+
+            {/* Map + safety */}
+            <div className="min-w-0 space-y-4">
+              <div className="rounded-[2rem] bg-white p-5 shadow-sm">
+                <p className="mb-3 flex items-center justify-between font-extrabold">
+                  Live Request Map <span className="text-xs font-normal text-gray-500">Pickups near you</span>
+                </p>
+                <MapPicker height={300} className="!rounded-xl" driver={myPos ? { ...myPos, label: 'You' } : null}
+                  captains={visible.map((r) => ({
+                    lat: r.pickup.location.coordinates[1], lng: r.pickup.location.coordinates[0],
+                    label: (r.passenger?.name || '').split(' ')[0],
+                  }))} fitKey={visible.length} />
+              </div>
+
+              <div className="rounded-[2rem] bg-white p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-mint text-mint-dark"><ShieldCheck size={20} /></span>
+                  <div>
+                    <p className="text-lg font-extrabold">Captain SafeGuard™</p>
+                    <p className="text-xs text-gray-500">Women Safety Protocols Active</p>
+                  </div>
+                </div>
+                <ul className="mt-4 space-y-3 text-sm text-gray-700">
+                  <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
+                    <span><b>Strictly Women-Only:</b> You will only ever be matched with biometrically verified female passengers.</span></li>
+                  <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
+                    <span><b>Real-Time Route Escort:</b> Punjab Safe City &amp; Voyago Command Center monitor route deviations automatically.</span></li>
+                  <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
+                    <span><b>Panic Button 1099:</b> One-tap silently dispatches emergency police units directly to your vehicle coordinate.</span></li>
+                </ul>
+                <a href="tel:1099" className="mt-4 flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
+                  <Phone size={15} /> Captain Helpline: 1099
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <SiteFooter />
       {toRate && (
-        <RatePrompt ride={toRate} who={toRate.passenger?.name || 'your passenger'}
-          onClose={() => setToRate(null)} />
+        <RatePrompt ride={toRate} who={toRate.passenger?.name || 'your passenger'} onClose={() => setToRate(null)} />
       )}
-    </Layout>
+    </div>
   );
 }

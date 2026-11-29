@@ -20,7 +20,7 @@ export default function AppHeader() {
   }, []);
 
   const items = [
-    { to: `/${user.role}`, label: user.role === 'driver' ? 'Drive' : 'Book a Ride' },
+    { to: `/${user.role}`, label: user.role === 'driver' ? 'Captain Home' : 'Book a Ride' },
     { to: '/history', label: 'My Rides' },
   ];
   const parts = user.name.trim().split(/\s+/);

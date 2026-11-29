@@ -36,12 +36,16 @@ function ClickHandler({ onPick }) {
 }
 
 // Re-fits the view when the points (or `fitKey`) change, not on every driver move
-function FitBounds({ pickup, dropoff, driver, fitKey }) {
+function FitBounds({ pickup, dropoff, driver, captains, fitKey }) {
   const map = useMap();
   const driverRef = useRef(driver);
   driverRef.current = driver;
+  const capRef = useRef(captains);
+  capRef.current = captains;
   useEffect(() => {
-    const pts = [pickup, dropoff, driverRef.current].filter(Boolean).map((p) => [p.lat, p.lng]);
+    // With no pickup/dropoff (captain's request map) frame the captain and the markers
+    const extra = !pickup && !dropoff ? capRef.current : [];
+    const pts = [pickup, dropoff, driverRef.current, ...extra].filter(Boolean).map((p) => [p.lat, p.lng]);
     if (pts.length > 1) map.fitBounds(pts, { padding: [60, 60] });
     else if (pts.length === 1) map.setView(pts[0], 15);
   }, [pickup?.lat, pickup?.lng, dropoff?.lat, dropoff?.lng, fitKey, map]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -60,7 +64,7 @@ export default function MapPicker({
         url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
       />
       <ClickHandler onPick={onPick} />
-      <FitBounds pickup={pickup} dropoff={dropoff} driver={driver} fitKey={fitKey} />
+      <FitBounds pickup={pickup} dropoff={dropoff} driver={driver} captains={captains} fitKey={fitKey} />
       {captains.map((c, i) => (
         <Marker key={i} position={[c.lat, c.lng]} icon={captainIcon}>
           {c.label && <Tooltip permanent direction="right" offset={[10, 0]}>{c.label}</Tooltip>}

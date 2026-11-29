@@ -46,11 +46,19 @@ export const getRequests = async (req, res) => {
   const offers = await Offer.find({ driver: driver._id, ride: { $in: rides.map((r) => r._id) } });
   const byRide = Object.fromEntries(offers.map((o) => [String(o.ride), o]));
 
+  // How many rides each requesting passenger has completed
+  const done = await Ride.aggregate([
+    { $match: { passenger: { $in: rides.map((r) => r.passenger._id) }, status: 'completed' } },
+    { $group: { _id: '$passenger', n: { $sum: 1 } } },
+  ]);
+  const doneBy = Object.fromEntries(done.map((d) => [String(d._id), d.n]));
+
   res.json({
     requests: rides.map((r) => ({
       ...r.toObject(),
       pickupDistanceKm: distanceKm(here, r.pickup.location.coordinates),
       myOffer: byRide[String(r._id)] || null,
+      passengerRides: doneBy[String(r.passenger._id)] || 0,
     })),
   });
 };
