@@ -82,7 +82,7 @@ export default function DriverDashboard() {
     if (!online || !socket || !navigator.geolocation) return;
     const id = navigator.geolocation.watchPosition(
       (p) => {
-        setMyPos({ lat: p.coords.latitude, lng: p.coords.longitude });
+        setMyPos({ lat: p.coords.latitude, lng: p.coords.longitude, speed: p.coords.speed });
         if (Date.now() - lastSent.current < 5000) return;
         lastSent.current = Date.now();
         socket.emit('driver:location', { lat: p.coords.latitude, lng: p.coords.longitude });
@@ -132,7 +132,7 @@ export default function DriverDashboard() {
       setNotice(`Ride completed. Collect Rs ${r.finalFare}${r.tip ? ' (plus any tip)' : ''} in cash. Nice work!`);
       loadEarnings();
     } else if (r.status === 'cancelled') setNotice('Ride cancelled.');
-    else { setActiveRide(r); return; }
+    else { setActiveRide((prev) => ({ ...r, passengerRides: prev?.passengerRides })); return; }
     setActiveRide(null);
     loadRequests();
   };
@@ -154,6 +154,9 @@ export default function DriverDashboard() {
     <div className="min-h-screen">
       <AppHeader />
 
+      {activeRide ? (
+        <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
+      ) : (
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
         {/* Profile + online toggle */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-white p-5 shadow-sm">
@@ -199,12 +202,7 @@ export default function DriverDashboard() {
             sub={`${earnings?.total.rides ?? 0} Trips Completed`} />
         </div>
 
-        {activeRide ? (
-          <div className="mx-auto max-w-3xl">
-            <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
-          </div>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             {/* Requests */}
             <div className="min-w-0 space-y-4">
               <div className="flex items-center justify-between">
@@ -261,9 +259,9 @@ export default function DriverDashboard() {
                 </a>
               </div>
             </div>
-          </div>
-        )}
+        </div>
       </main>
+      )}
 
       <SiteFooter />
       {opened && (

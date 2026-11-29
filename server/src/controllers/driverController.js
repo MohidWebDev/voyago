@@ -66,5 +66,8 @@ export const getRequests = async (req, res) => {
 export const getActiveRide = async (req, res) => {
   const ride = await Ride.findOne({ driver: req.user._id, status: { $in: DRIVER_ACTIVE } })
     .populate('passenger', 'name phone rating ratingCount');
-  res.json({ ride });
+  if (!ride) return res.json({ ride: null });
+  const out = ride.toObject();
+  out.passengerRides = await Ride.countDocuments({ passenger: ride.passenger._id, status: 'completed' });
+  res.json({ ride: out });
 };
