@@ -109,8 +109,8 @@ export default function Login() {
           </div>
 
           {/* Side panel */}
-          <aside className="space-y-4">
-            <div className="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[560px]">
+          <aside className="flex min-w-0 flex-col gap-4">
+            <div className="group relative flex min-h-[420px] flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10">
               {heroOk && (
                 <>
                   <img src={HERO_URL} alt="Two women greeting each other beside a white car on a quiet street"
