@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Banknote, Check, CheckCircle2, FileText, Headset, Star, TrendingUp } from 'lucide-react';
+import { ArrowRight, Banknote, Check, CheckCircle2, FileText, Star, TrendingUp } from 'lucide-react';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import Rating from './Rating';
@@ -173,13 +173,6 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
               className="mt-3 w-full rounded-full bg-lavender py-4 font-semibold hover:bg-brand-light">Return to Captain Home</button>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-lavender/60 p-4">
-            <div className="flex items-center gap-3 text-sm">
-              <Headset size={20} className="text-mint-dark" />
-              <div><p className="font-bold">Captain Support Desk</p><p className="text-xs text-gray-600">Direct priority line for female captains</p></div>
-            </div>
-            <a href="tel:1099" className="rounded-full bg-brand-light px-4 py-2 text-sm font-bold text-brand hover:bg-pink-200">Call 1099</a>
-          </div>
         </div>
       </div>
     </div>

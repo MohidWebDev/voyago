@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  ArrowLeft, ArrowRight, Bike, Car, CarTaxiFront, CircleCheck, Handshake, Minus, Plus,
-  ShieldCheck, Users, Crosshair, Armchair, Shield,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bike, Car, CarTaxiFront, CircleCheck, Handshake, Minus, Plus, ShieldCheck, Users, Armchair, Shield } from 'lucide-react';
 import { api } from '../api';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
@@ -177,7 +174,7 @@ export default function ChooseRide({ draft, onBack, onCreated }) {
               pickup={pickup} dropoff={dropoff} captains={captains}
               pickupLabel={short(pickup.address)} dropoffLabel={short(dropoff.address)} />
             <span className="absolute left-4 top-4 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow">
-              <ShieldCheck size={14} className="text-mint-dark" /> Safe Route Monitored • Police 15 &amp; 1099 Connected
+              <ShieldCheck size={14} className="text-mint-dark" /> Safe Route Monitored • Police Connected
             </span>
             <span className="absolute bottom-4 left-4 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow">
               <Users size={14} className="text-brand" /> {count} Captain{count === 1 ? '' : 's'} online nearby
@@ -199,7 +196,6 @@ export default function ChooseRide({ draft, onBack, onCreated }) {
             </p>
             <div className="mt-3 flex justify-between border-t pt-3 text-xs">
               <span className="flex items-center gap-1.5 font-semibold text-mint-dark"><CircleCheck size={14} /> Verified ID &amp; CNIC</span>
-              <a href="tel:1099" className="text-gray-600">24/7 Helpline 1099</a>
             </div>
           </div>
         </div>

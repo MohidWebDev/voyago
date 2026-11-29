@@ -128,11 +128,6 @@ export default function BookRide({ initial, onContinue }) {
             </span>
           </div>
 
-          <a href="tel:1099"
-            className="absolute bottom-4 left-4 z-[500] rounded-full bg-brand-dark px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-brand">
-            SOS HELPLINE 1099
-          </a>
-
           <MapControls map={map} onLocate={() => locate()} />
         </div>
 
@@ -227,7 +222,7 @@ export default function BookRide({ initial, onContinue }) {
             Confirm Pickup &amp; View Female Captains <ArrowRight size={18} />
           </button>
           <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-gray-600">
-            <Lock size={13} className="shrink-0 text-mint-dark" /> Live WhatsApp Route Share with Kin • 24/7 Command Center (1099)
+            <Lock size={13} className="shrink-0 text-mint-dark" /> Live WhatsApp Route Share with Kin • 24/7 Command Center
           </p>
         </div>
 

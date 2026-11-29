@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Car, ChevronDown, Download, FileText, Gauge, Headset, MapPin, Phone, RotateCcw, Search, Star, Wallet,
-} from 'lucide-react';
+import { Car, ChevronDown, Download, FileText, Gauge, MapPin, RotateCcw, Search, Star, Wallet } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import RatePrompt from '../components/RatePrompt';
@@ -247,18 +245,6 @@ export default function PassengerHistory() {
           );
         })}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-lavender/60 p-5">
-          <div className="flex items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand"><Headset size={22} /></span>
-            <div className="text-sm">
-              <p className="font-bold">Have an issue with a past trip fare or a lost item?</p>
-              <p className="text-xs text-gray-600">Call our women&apos;s safety helpline any time.</p>
-            </div>
-          </div>
-          <a href="tel:1099" className="flex items-center gap-2 rounded-full bg-mint-dark px-5 py-3 text-sm font-bold text-white hover:opacity-90">
-            <Phone size={15} /> Helpline 1099
-          </a>
-        </div>
       </main>
 
       <SiteFooter />

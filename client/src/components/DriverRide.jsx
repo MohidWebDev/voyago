@@ -1,8 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  Banknote, Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck,
-  Siren, X, Car, LocateFixed, ExternalLink,
-} from 'lucide-react';
+import { Banknote, Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, X, Car, LocateFixed, ExternalLink } from 'lucide-react';
 import { api } from '../api';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
 import { tripCode } from '../receipt';
@@ -255,18 +252,12 @@ export default function DriverRide({ ride, myPos, onChange }) {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {canCancel ? (
-              <button onClick={cancel} disabled={busy}
-                className="flex items-center justify-center gap-2 rounded-full bg-lavender py-4 text-sm font-semibold hover:bg-red-50 hover:text-red-600 disabled:opacity-60">
-                <X size={16} /> Cancel Trip
-              </button>
-            ) : <span />}
-            <a href="tel:1099"
-              className={`flex items-center justify-center gap-2 rounded-full bg-brand py-4 text-sm font-bold text-white hover:bg-brand-dark ${canCancel ? '' : 'col-span-2'}`}>
-              <Siren size={16} /> 1099 SOS / Police 15
-            </a>
-          </div>
+          {canCancel && (
+            <button onClick={cancel} disabled={busy}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-lavender py-4 text-sm font-semibold hover:bg-red-50 hover:text-red-600 disabled:opacity-60">
+              <X size={16} /> Cancel Trip
+            </button>
+          )}
         </div>
       </div>
     </div>

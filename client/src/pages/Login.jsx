@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, Car, Headset, Lock, PersonStanding,
+  ArrowLeft, ArrowRight, BadgeCheck, Car, Lock, PersonStanding,
   ShieldCheck, Users,
 } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
@@ -135,10 +135,6 @@ export default function Login() {
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold">
                   <BadgeCheck size={14} className="text-brand" /> 100% Women-Only Platform
                 </span>
-                <br />
-                <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-xs font-bold text-mint-dark">
-                  <span className="h-2 w-2 rounded-full bg-mint-dark" /> Helpline 1099 Active 24/7
-                </span>
               </div>
               <ShieldCheck className="mx-auto my-6 text-brand/80" size={110} strokeWidth={1.2} />
               <div className="space-y-3">
@@ -176,15 +172,7 @@ export default function Login() {
           </aside>
         </section>
 
-        <div className="my-6 flex items-center gap-4 rounded-2xl bg-lavender/60 p-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand"><Headset size={22} /></span>
-          <div className="text-sm">
-            <p className="font-bold">Need help logging in?</p>
-            <p className="text-xs text-gray-600">
-              Our female support team is available 24/7 at WhatsApp <b>+92 300 111 1099</b> or Toll-Free <b>1099</b>
-            </p>
-          </div>
-        </div>
+        <div className="h-8" />
       </main>
 
       <SiteFooter />

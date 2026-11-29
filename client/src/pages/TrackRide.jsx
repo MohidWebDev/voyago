@@ -62,7 +62,7 @@ export default function TrackRide() {
             <MapPicker height={420} className="!rounded-2xl" pickup={data.pickup} dropoff={data.dropoff}
               driver={live ? data.driver?.location : null} fitKey={data.status}
               pickupLabel="Pickup" dropoffLabel="Destination" />
-            {live && <p className="text-center text-xs text-gray-500">Updates every few seconds. In an emergency call 1099 or Police 15.</p>}
+            {live && <p className="text-center text-xs text-gray-500">Updates every few seconds.</p>}
           </>
         )}
       </main>

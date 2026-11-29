@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Car, LogIn, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
 import Logo from './Logo';
-import HelplineChip from './HelplineChip';
 import useScrolled from '../hooks/useScrolled';
 
 // Header shared by the public pages (welcome, login, sign-up)
@@ -34,7 +33,6 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <HelplineChip className="hidden lg:inline-flex" />
           <Link to="/login"
             className={`hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition sm:inline-flex ${onLogin ? 'bg-brand-light text-brand' : 'text-gray-700 hover:bg-lavender hover:text-brand'}`}>
             <LogIn size={16} /> Log in
@@ -64,7 +62,6 @@ export default function SiteHeader() {
               <LogIn size={18} /> Log in
             </Link>
           </nav>
-          <HelplineChip className="mt-3 flex w-fit" />
         </div>
       )}
     </header>

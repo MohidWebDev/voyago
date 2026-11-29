@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Car, Check, Clock, Minus, Plus, Send, ShieldCheck, ThumbsUp, Timer, Wallet, X, Lock } from 'lucide-react';
+import { Car, Minus, Plus, Send, ShieldCheck, ThumbsUp, Timer, Wallet, X, Lock } from 'lucide-react';
 import { api } from '../api';
 import useCountdown from '../hooks/useCountdown';
 import MapPicker from './MapPicker';

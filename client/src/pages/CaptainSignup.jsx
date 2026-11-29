@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft, ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Heart,
-  Headset, HelpCircle, IdCard, Lock, ShieldCheck, Hash, CarFront,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Heart, Headset, IdCard, Lock, ShieldCheck, Hash, CarFront } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -20,7 +17,7 @@ const VEHICLES = [
 const WHY = [
   { icon: Banknote, tone: 'bg-mint text-mint-dark', title: 'Direct Daily Earnings & Instant Cashout', text: 'Withdraw your daily earnings instantly via JazzCash, EasyPaisa, or direct local bank transfer without delays.' },
   { icon: Fingerprint, tone: 'bg-brand-light text-brand', title: 'CNIC, License & Biometric Vetting', text: 'Every passenger and captain is verified through government identity records ensuring a secure, trusted circle.' },
-  { icon: Headset, tone: 'bg-lavender text-indigo-700', title: '24/7 Command Watch & 1099 Link', text: 'Active telematics and trip deviation monitors backed by our dedicated 24/7 women emergency support cell.' },
+  { icon: Headset, tone: 'bg-lavender text-indigo-700', title: '24/7 Command Watch', text: 'Active telematics and trip deviation monitors backed by our dedicated 24/7 women emergency support cell.' },
 ];
 
 const field = 'flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2';
@@ -73,7 +70,7 @@ export default function CaptainSignup() {
             <ArrowLeft size={16} /> Back to Login
           </Link>
           <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold uppercase text-mint-dark">
-            <ShieldCheck size={14} /> NADRA &amp; Police 15 Integrated Captain Onboarding
+            <ShieldCheck size={14} /> NADRA &amp; Police Integrated Captain Onboarding
           </span>
         </div>
 
@@ -202,12 +199,6 @@ export default function CaptainSignup() {
                     </div>
                   </div>
                 ))}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-lavender/50 px-4 py-3 text-sm">
-                <span className="flex items-center gap-2"><HelpCircle size={16} className="text-brand" /> Need vehicle registration help?</span>
-                <a href="tel:1099" className="flex items-center gap-1 font-bold text-brand hover:underline">
-                  Call Helpline 1099 <ArrowRight size={14} />
-                </a>
               </div>
             </div>
           </aside>

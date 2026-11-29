@@ -274,10 +274,6 @@ export default function FindingDrivers({ ride, onChange, onBack, onCancelled }) 
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-brand-light/60 p-3">
-              <div className="text-sm"><p className="font-bold">Women&apos;s Safety Helpline 1099</p><p className="text-xs text-gray-600">Immediate Punjab / Sindh Police Bridge</p></div>
-              <a href="tel:1099" className="shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark">Call 1099</a>
-            </div>
           </div>
         </div>
       </div>

@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft, Briefcase, Home, LogOut, MapPin, Pencil, Phone, Save, ShieldCheck, Smartphone, Trash2, Users, X, UserPlus,
-} from 'lucide-react';
+import { ArrowLeft, Briefcase, Home, LogOut, MapPin, Pencil, Save, ShieldCheck, Smartphone, Trash2, Users, X, UserPlus } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -180,10 +178,6 @@ export default function PassengerProfile() {
               <p className="mt-2 text-sm text-gray-600">
                 Add a trusted guardian on this page. During a ride you can share your live trip with her on WhatsApp in one tap.
               </p>
-              <a href="tel:1099" className="mt-4 flex items-center justify-between text-sm">
-                <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-mint-dark" /> 24/7 Rapid Emergency Link</span>
-                <b className="text-2xl text-brand">1099</b>
-              </a>
             </div>
           </div>
 

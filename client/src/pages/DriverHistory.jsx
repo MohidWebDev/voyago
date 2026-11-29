@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Banknote, ChevronDown, Download, FileText, Gauge, Headset, Phone, Search, ShieldCheck, Star, CircleCheck, Route as RouteIcon,
+  Banknote, ChevronDown, Download, FileText, Gauge, Search, ShieldCheck, Star, CircleCheck, Route as RouteIcon,
 } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
@@ -227,9 +227,6 @@ export default function DriverHistory() {
                         <FileText size={15} /> View Trip Waybill
                       </button>
                     )}
-                    <a href="tel:1099" className="flex w-full items-center justify-center gap-2 rounded-full bg-lavender px-4 py-3 text-sm font-semibold hover:bg-brand-light">
-                      <Headset size={15} /> Help with this Trip
-                    </a>
                   </div>
                 </div>
               </div>
@@ -237,18 +234,6 @@ export default function DriverHistory() {
           );
         })}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Headset size={22} /></span>
-            <div className="text-sm">
-              <p className="font-bold">Have an issue with past earnings or fare settlement?</p>
-              <p className="text-xs text-gray-600">Call our women captain support line any time.</p>
-            </div>
-          </div>
-          <a href="tel:1099" className="flex items-center gap-2 rounded-full bg-brand-light px-5 py-3 text-sm font-bold text-brand hover:bg-pink-200">
-            <Phone size={15} /> Captain Priority: 1099
-          </a>
-        </div>
       </main>
 
       <SiteFooter />

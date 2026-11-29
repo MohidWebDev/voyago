@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import {
-  ArrowRight, Banknote, Check, CheckCircle2, ChevronDown, FileText, HandHeart, Info, RotateCcw, Siren, Star,
-} from 'lucide-react';
+import { ArrowRight, Banknote, Check, CheckCircle2, ChevronDown, FileText, HandHeart, Info, RotateCcw, Star } from 'lucide-react';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import MapPicker from './MapPicker';
@@ -200,14 +198,7 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
       </div>
 
       {/* Bottom actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-lavender/60 p-5">
-        <div className="flex items-center gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint text-mint-dark"><Siren size={22} /></span>
-          <div className="text-sm">
-            <p className="font-bold">Anything wrong with this trip?</p>
-            <p className="text-xs text-gray-600">Call the Women&apos;s Safety Helpline <a href="tel:1099" className="font-bold text-brand">1099</a> any time.</p>
-          </div>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-4 rounded-[2rem] bg-lavender/60 p-5">
         <div className="flex gap-3">
           <button onClick={onReturnRide}
             className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-brand shadow-sm hover:bg-brand-light">

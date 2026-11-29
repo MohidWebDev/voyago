@@ -59,7 +59,7 @@ export default function PassengerSignup() {
             Back to Login
           </Link>
           <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold text-mint-dark">
-            <ShieldCheck size={14} /> NADRA &amp; Police 15 Integrated
+            <ShieldCheck size={14} /> NADRA &amp; Police Integrated
           </span>
         </div>
 
@@ -158,10 +158,6 @@ export default function PassengerSignup() {
               </div>
             ))}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-lavender/60 px-4 py-3 text-sm">
-              <span className="flex items-center gap-2"><Headset size={16} className="text-mint-dark" /> Need registration support?</span>
-              <a href="tel:1099" className="font-bold text-brand hover:underline">Call Helpline 1099</a>
-            </div>
           </aside>
         </section>
         <div className="h-10" />

@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import {
-  Car, CarTaxiFront, Bike, Check, Navigation, Phone, Route as RouteIcon, ShieldCheck, Share2, Siren,
-  Shield, Clock, X, Copy,
-} from 'lucide-react';
+import { Car, CarTaxiFront, Bike, Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
@@ -203,13 +200,8 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
               <span className="ml-auto h-2.5 w-2.5 rounded-full bg-mint-dark" />
             </div>
             <p className="mt-3 text-sm text-gray-600">
-              Your trip is telemetrically watched by Voyago Central Response Lahore with direct dispatch to Women Safety Helpline 1099.
+              Your trip is telemetrically watched by Voyago Central Response Lahore.
             </p>
-            <a href="tel:1099"
-              className="mt-4 flex items-center justify-between gap-3 rounded-full bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-dark">
-              <span className="flex items-center gap-2"><Siren size={17} /> EMERGENCY SOS TRIGGER</span>
-              <span className="rounded-full bg-black/15 px-3 py-0.5 text-xs">Helpline 1099 + Police 15</span>
-            </a>
           </div>
         </div>
       </div>

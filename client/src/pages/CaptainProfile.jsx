@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bike, Car, CarTaxiFront, Headset, LogOut, Pencil, Save, Smartphone } from 'lucide-react';
+import { ArrowLeft, Bike, Car, CarTaxiFront, LogOut, Pencil, Save, Smartphone } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -115,13 +115,6 @@ export default function CaptainProfile() {
               </div>
             </div>
 
-            <div className="rounded-[2rem] bg-white p-5 shadow-sm">
-              <p className="flex items-center gap-2 text-lg font-extrabold text-brand"><Headset size={18} /> Captain Welfare &amp; Support</p>
-              <a href="tel:1099" className="mt-3 block rounded-2xl bg-brand-light/50 p-4">
-                <span className="flex items-center justify-between text-sm font-bold">Direct 24/7 Helpline <span className="text-brand">DIAL 1099</span></span>
-                <span className="mt-1 block text-xs text-gray-600">Instant line to our women&apos;s safety helpline, any time of day.</span>
-              </a>
-            </div>
           </div>
 
           {/* Right */}

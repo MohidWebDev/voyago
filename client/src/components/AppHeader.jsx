@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Car, ChevronDown, History, LogOut, User, UserCog } from 'lucide-react';
+import { Car, ChevronDown, History, LogOut, UserCog } from 'lucide-react';
 import Logo from './Logo';
 import Rating from './Rating';
-import HelplineChip from './HelplineChip';
 import useScrolled from '../hooks/useScrolled';
 import { useAuth } from '../context/AuthContext';
 
@@ -51,7 +50,6 @@ export default function AppHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <HelplineChip className="hidden sm:inline-flex" />
           <div className="relative" ref={menuRef}>
             <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
               className="flex items-center gap-2 rounded-full bg-lavender/70 py-1 pl-1 pr-3 ring-1 ring-brand/5 transition hover:bg-lavender">

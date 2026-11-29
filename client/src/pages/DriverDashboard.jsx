@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Banknote, CalendarDays, CircleCheck, Navigation, Power, ShieldCheck, Trophy, Siren, Phone } from 'lucide-react';
+import { Banknote, CalendarDays, CircleCheck, Navigation, Power, ShieldCheck, Trophy } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import RequestCard from '../components/RequestCard';
@@ -177,9 +177,6 @@ export default function DriverDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <a href="tel:1099" className="flex items-center gap-2 rounded-full bg-brand-light px-5 py-3 text-sm font-bold text-brand hover:bg-pink-200">
-              <Siren size={16} /> 1099 SOS
-            </a>
             <button onClick={toggle} disabled={busy || !ready} aria-pressed={online}
               className="flex items-center gap-3 rounded-full bg-lavender/70 py-2 pl-5 pr-2 disabled:opacity-60">
               <span className="text-right text-[11px] font-bold uppercase leading-tight tracking-wide text-gray-600">
@@ -254,11 +251,8 @@ export default function DriverDashboard() {
                   <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
                     <span><b>Real-Time Route Escort:</b> Punjab Safe City &amp; Voyago Command Center monitor route deviations automatically.</span></li>
                   <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
-                    <span><b>Panic Button 1099:</b> One-tap silently dispatches emergency police units directly to your vehicle coordinate.</span></li>
+                    <span><b>Panic Button:</b> One-tap silently dispatches emergency police units directly to your vehicle coordinate.</span></li>
                 </ul>
-                <a href="tel:1099" className="mt-4 flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
-                  <Phone size={15} /> Captain Helpline: 1099
-                </a>
               </div>
             </div>
         </div>

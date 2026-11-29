@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, ShieldCheck, Siren } from 'lucide-react';
+import { MapPin, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,7 +29,7 @@ export default function SiteFooter() {
       <div className="h-1 bg-gradient-to-r from-brand via-pink-400 to-mint" />
 
       <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-12 sm:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           {/* Brand */}
           <div className="max-w-sm">
             <Logo />
@@ -75,17 +75,6 @@ export default function SiteFooter() {
             )}
           </Column>
 
-          <div>
-            <p className="mb-4 text-xs font-bold uppercase tracking-widest text-brand">Safety &amp; Support</p>
-            <a href="tel:1099"
-              className="group flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand to-[#A8123C] p-4 text-white shadow-lg shadow-brand/25 transition hover:brightness-105">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20"><Phone size={20} className="transition group-hover:rotate-12" /></span>
-              <span><span className="block text-xs text-white/80">Women&apos;s Safety Helpline</span><span className="text-2xl font-extrabold tracking-wide">1099</span></span>
-            </a>
-            <a href="tel:15" className="mt-3 flex items-center gap-3 rounded-2xl bg-white/80 p-3 text-sm ring-1 ring-brand/10 transition hover:bg-white">
-              <Siren size={18} className="text-brand" /> Police emergency <b className="ml-auto text-brand">15</b>
-            </a>
-          </div>
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-brand/10 pt-5 text-xs text-gray-600">
