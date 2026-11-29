@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, Car, Eye, EyeOff, Headset, Lock, PersonStanding,
-  ShieldCheck, Smartphone, Users,
+  ArrowLeft, ArrowRight, BadgeCheck, Car, Headset, Lock, PersonStanding,
+  ShieldCheck, Users,
 } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import PkFlag from '../components/PkFlag';
+import PhoneInput from '../components/PhoneInput';
+import PasswordInput from '../components/PasswordInput';
 import useStats from '../hooks/useStats';
 import { useAuth } from '../context/AuthContext';
 
@@ -17,18 +18,11 @@ export default function Login() {
   const [role, setRole] = useState('passenger');
   const [digits, setDigits] = useState(''); // the 10 digits after +92
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to={`/${user.role}`} replace />;
-
-  const onPhone = (e) => {
-    let d = e.target.value.replace(/\D/g, '');
-    if (d.startsWith('0')) d = d.slice(1); // allow typing 03XX...
-    setDigits(d.slice(0, 10));
-  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -45,7 +39,6 @@ export default function Login() {
     }
   };
 
-  const shown = digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits;
   const Tab = ({ id, icon: Icon, label }) => (
     <button type="button" onClick={() => { setRole(id); setError(''); }}
       className={`flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold ${role === id ? 'bg-white text-brand shadow-sm' : 'text-gray-600'}`}>
@@ -98,29 +91,13 @@ export default function Login() {
                   <label htmlFor="phone" className="font-semibold">Registered Mobile Number <span className="text-brand">*</span></label>
                   <span className="hidden items-center gap-1 text-xs text-mint-dark sm:flex"><BadgeCheck size={14} /> NADRA Linked</span>
                 </div>
-                <div className="flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2">
-                  <PkFlag />
-                  <span className="font-semibold">+92</span>
-                  <input id="phone" inputMode="numeric" autoComplete="tel-national" placeholder="3XX XXXXXXX"
-                    value={shown} onChange={onPhone} required
-                    className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-gray-400" />
-                  <Smartphone size={18} className="text-gray-400" />
-                </div>
+                <PhoneInput value={digits} onChange={setDigits} />
               </div>
 
               <div className="mt-5">
                 <label htmlFor="pw" className="mb-2 block text-sm font-semibold">Voyago Access Key <span className="text-brand">*</span></label>
-                <div className="flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2">
-                  <Lock size={18} className="text-gray-400" />
-                  <input id="pw" type={showPw ? 'text' : 'password'} autoComplete="current-password"
-                    placeholder="Enter your confidential password" value={password}
-                    onChange={(e) => setPassword(e.target.value)} required
-                    className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-gray-400" />
-                  <button type="button" onClick={() => setShowPw(!showPw)} aria-label={showPw ? 'Hide password' : 'Show password'}
-                    className="text-gray-500 hover:text-brand">
-                    {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
+                <PasswordInput value={password} onChange={setPassword}
+                  placeholder="Enter your confidential password" autoComplete="current-password" />
               </div>
 
               <label className="mt-4 flex items-center gap-2 text-sm">

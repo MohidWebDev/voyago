@@ -5,7 +5,9 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     phone: { type: String, required: true, unique: true, trim: true },
-    password: { type: String, required: true, minlength: 6, select: false },
+    password: { type: String, required: true, minlength: 8, select: false },
+    // Signup declaration: Voyago is for women only
+    femaleConfirmed: { type: Boolean, default: false },
     role: { type: String, enum: ['passenger', 'driver'], required: true },
     rating: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },

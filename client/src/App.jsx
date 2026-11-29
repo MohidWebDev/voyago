@@ -1,12 +1,19 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import PassengerSignup from './pages/PassengerSignup';
 import PassengerDashboard from './pages/PassengerDashboard';
 import History from './pages/History';
 import DriverDashboard from './pages/DriverDashboard';
+
+// Passenger sign-up has its own screen; the captain screen will replace the old form
+function SignupRoute() {
+  const [params] = useSearchParams();
+  return params.get('role') === 'driver' ? <Register /> : <PassengerSignup />;
+}
 
 function Home() {
   const { user, loading } = useAuth();
@@ -19,7 +26,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/register" element={<SignupRoute />} />
       <Route path="/passenger" element={<ProtectedRoute role="passenger"><PassengerDashboard /></ProtectedRoute>} />
       <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
       <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />

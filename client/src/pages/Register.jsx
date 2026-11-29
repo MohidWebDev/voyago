@@ -9,7 +9,7 @@ export default function Register() {
   const [form, setForm] = useState({
     name: '', phone: '', password: '',
     role: params.get('role') === 'driver' ? 'driver' : 'passenger', // preselected from the welcome page
-    vehicleType: 'car', vehicleNumber: '', vehicleModel: '',
+    vehicleType: 'car', vehicleNumber: '', vehicleModel: '', femaleConfirmed: false,
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -53,7 +53,7 @@ export default function Register() {
       <form onSubmit={submit} className="space-y-3">
         <input className="input" placeholder="Full name" value={form.name} onChange={set('name')} required />
         <input className="input" placeholder="Phone (03XXXXXXXXX)" value={form.phone} onChange={set('phone')} required />
-        <input className="input" type="password" placeholder="Password (min 6 chars)" value={form.password} onChange={set('password')} required />
+        <input className="input" type="password" placeholder="Password (min 8 chars)" value={form.password} onChange={set('password')} required />
         {form.role === 'driver' && (
           <>
             <select className="input" value={form.vehicleType} onChange={set('vehicleType')}>
@@ -65,6 +65,11 @@ export default function Register() {
             <input className="input" placeholder="Vehicle model (optional)" value={form.vehicleModel} onChange={set('vehicleModel')} />
           </>
         )}
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1 accent-brand" checked={form.femaleConfirmed}
+            onChange={(e) => setForm({ ...form, femaleConfirmed: e.target.checked })} />
+          I confirm I am a woman registering for Voyago
+        </label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Sign up'}</button>
       </form>

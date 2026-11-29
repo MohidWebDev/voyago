@@ -22,7 +22,7 @@ const send = (res, status, user, expiresIn) =>
 const isStr = (v) => typeof v === 'string';
 
 export const register = async (req, res) => {
-  const { name, password, role, vehicle } = req.body;
+  const { name, password, role, vehicle, femaleConfirmed } = req.body;
   const phoneRaw = req.body.phone;
   // Reject non-string values (guards against NoSQL operator injection)
   if (![name, phoneRaw, password, role].every(isStr))
@@ -34,8 +34,12 @@ export const register = async (req, res) => {
   const phone = normalizePhone(phoneRaw);
   if (!PHONE_RE.test(phone))
     return res.status(400).json({ message: 'Enter a valid Pakistani mobile number' });
-  if (password.length < 6)
-    return res.status(400).json({ message: 'Password must be at least 6 characters' });
+  if (name.trim().length < 2)
+    return res.status(400).json({ message: 'Please enter your full name' });
+  if (password.length < 8)
+    return res.status(400).json({ message: 'Password must be at least 8 characters' });
+  if (femaleConfirmed !== true)
+    return res.status(400).json({ message: 'Voyago is for women only. Please confirm to continue.' });
   if (role === 'driver') {
     if (!['bike', 'rickshaw', 'car'].includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
       return res.status(400).json({ message: 'Drivers must provide a valid vehicle type and number' });
@@ -48,6 +52,7 @@ export const register = async (req, res) => {
     name: name.trim(),
     phone,
     password,
+    femaleConfirmed: true,
     role,
     vehicle:
       role === 'driver'
