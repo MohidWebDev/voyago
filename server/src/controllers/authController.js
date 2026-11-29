@@ -1,12 +1,13 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { normalizePhone, PHONE_RE } from '../utils/phone.js';
 
-const signToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+const signToken = (id, expiresIn = '7d') =>
+  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn });
 
-const send = (res, status, user) =>
+const send = (res, status, user, expiresIn) =>
   res.status(status).json({
-    token: signToken(user._id),
+    token: signToken(user._id, expiresIn),
     user: {
       id: user._id,
       name: user.name,
@@ -17,19 +18,20 @@ const send = (res, status, user) =>
     },
   });
 
-const PHONE_RE = /^(\+92|0)?3\d{9}$/; // Pakistani mobile numbers
 
 const isStr = (v) => typeof v === 'string';
 
 export const register = async (req, res) => {
-  const { name, phone, password, role, vehicle } = req.body;
+  const { name, password, role, vehicle } = req.body;
+  const phoneRaw = req.body.phone;
   // Reject non-string values (guards against NoSQL operator injection)
-  if (![name, phone, password, role].every(isStr))
+  if (![name, phoneRaw, password, role].every(isStr))
     return res.status(400).json({ message: 'Invalid input' });
-  if (!name.trim() || !phone.trim() || !password || !role)
+  if (!name.trim() || !phoneRaw.trim() || !password || !role)
     return res.status(400).json({ message: 'All fields are required' });
   if (!['passenger', 'driver'].includes(role))
     return res.status(400).json({ message: 'Invalid role' });
+  const phone = normalizePhone(phoneRaw);
   if (!PHONE_RE.test(phone))
     return res.status(400).json({ message: 'Enter a valid Pakistani mobile number' });
   if (password.length < 6)
@@ -39,12 +41,12 @@ export const register = async (req, res) => {
       return res.status(400).json({ message: 'Drivers must provide a valid vehicle type and number' });
   }
 
-  if (await User.findOne({ phone: phone.trim() }))
+  if (await User.findOne({ phone }))
     return res.status(409).json({ message: 'Phone number already registered' });
 
   const user = await User.create({
     name: name.trim(),
-    phone: phone.trim(),
+    phone,
     password,
     role,
     vehicle:
@@ -56,13 +58,27 @@ export const register = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  const { phone, password } = req.body;
+  const { phone, password, role, remember } = req.body;
   if (!isStr(phone) || !isStr(password) || !phone || !password)
     return res.status(400).json({ message: 'Phone and password are required' });
-  const user = await User.findOne({ phone: phone.trim() }).select('+password');
+  const normalized = normalizePhone(phone);
+  if (!PHONE_RE.test(normalized))
+    return res.status(400).json({ message: 'Enter a valid Pakistani mobile number' });
+
+  // Also match accounts saved with the +92 form before numbers were normalised
+  const user = await User.findOne({
+    phone: { $in: [normalized, `+92${normalized.slice(1)}`] },
+  }).select('+password');
   if (!user || !(await user.matchPassword(password)))
     return res.status(401).json({ message: 'Invalid phone or password' });
-  send(res, 200, user);
+
+  // The Passenger / Captain tab on the login screen must match the account
+  if (role && user.role !== role)
+    return res.status(403).json({
+      message: `This number is registered as a ${user.role === 'driver' ? 'captain' : 'passenger'}. Switch to the ${user.role === 'driver' ? 'Captain' : 'Passenger'} tab.`,
+    });
+
+  send(res, 200, user, remember ? '30d' : '1d');
 };
 
 export const me = (req, res) => {

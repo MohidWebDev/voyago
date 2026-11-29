@@ -1,16 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, CircleCheck, EyeOff, Fingerprint, IdCard, Lock, PersonStanding, Car,
-  RadioTower, Route, Shield, ShieldCheck, Smartphone, User, Users,
+  RadioTower, Route, Shield, ShieldCheck, Smartphone, Users,
 } from 'lucide-react';
-import Logo from '../components/Logo';
-import { api } from '../api';
-
-const NAV = [
-  { href: '#journey', label: 'Book a Ride' },
-  { href: '#safety', label: 'Safety & Verification' },
-];
+import SiteHeader from '../components/SiteHeader';
+import SiteFooter from '../components/SiteFooter';
+import useStats from '../hooks/useStats';
 
 const CHIPS = [
   { icon: Fingerprint, text: 'Biometric & CNIC Vetted' },
@@ -38,42 +34,20 @@ function Bullets({ items }) {
 }
 
 export default function Welcome() {
-  const [stats, setStats] = useState(null);
+  const stats = useStats(); // live numbers; dashes if the API is unreachable
+  const { hash } = useLocation();
 
-  // Live numbers from the backend (falls back to dashes if the API is unreachable)
+  // Jump to a section when arriving via /#journey or /#safety
   useEffect(() => {
-    api('/stats').then(setStats).catch(() => setStats({}));
-  }, []);
+    if (hash) document.querySelector(hash)?.scrollIntoView();
+  }, [hash]);
 
   const rides = stats?.ridesCompleted;
   const rating = stats?.captainRating;
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-brand/5 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
-          <Link to="/"><Logo /></Link>
-          <nav className="hidden gap-1 rounded-full bg-lavender/70 p-1 text-sm font-medium md:flex">
-            {NAV.map((n, i) => (
-              <a key={n.href} href={n.href}
-                className={`rounded-full px-4 py-2 ${i === 0 ? 'bg-white text-brand shadow-sm' : 'text-gray-700 hover:text-brand'}`}>
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            <a href="tel:1099"
-              className="hidden items-center gap-2 rounded-full bg-mint/60 px-3 py-1.5 text-xs font-bold tracking-wide text-mint-dark sm:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-mint-dark" /> HELPLINE 1099
-            </a>
-            <Link to="/login" aria-label="Sign in"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-dark">
-              <User size={18} />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
         {/* Trust banner */}
@@ -210,22 +184,7 @@ export default function Welcome() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-lavender/60">
-        <div className="mx-auto max-w-7xl space-y-4 px-4 py-8 text-xs text-gray-600 sm:px-8">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="shrink-0 text-mint-dark" size={22} />
-            <div>
-              <p className="font-bold text-ink">100% Women-Driven &amp; Biometrically Verified</p>
-              <p>Monitored trips with continuous 24/7 National Emergency Command Link</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap justify-between gap-2">
-            <p>© {new Date().getFullYear()} Voyago Technologies Pakistan. Dedicated to dignity, freedom, and women empowerment.</p>
-            <p>Lahore • Karachi • Islamabad • Rawalpindi</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

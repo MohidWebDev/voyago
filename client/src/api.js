@@ -2,9 +2,14 @@
 export const API_URL = import.meta.env.VITE_API_URL || '';
 const TOKEN_KEY = 'voyago_token';
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t) =>
-  t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+// "Keep me signed in" uses localStorage; otherwise the token lives only for the browser session
+export const getToken = () =>
+  localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+export const setToken = (t, remember = true) => {
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  if (t) (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t);
+};
 
 export async function api(path, { method = 'GET', body } = {}) {
   const token = getToken();

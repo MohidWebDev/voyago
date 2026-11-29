@@ -16,14 +16,15 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const authenticate = async (path, body) => {
+  const authenticate = async (path, body, remember = true) => {
     const data = await api(path, { method: 'POST', body });
-    setToken(data.token);
+    setToken(data.token, remember);
     setUser(data.user);
     return data.user;
   };
 
-  const login = (phone, password) => authenticate('/auth/login', { phone, password });
+  const login = (phone, password, { role, remember = true } = {}) =>
+    authenticate('/auth/login', { phone, password, role, remember }, remember);
   const register = (form) => authenticate('/auth/register', form);
   const refreshUser = () => api('/auth/me').then((d) => setUser(d.user)).catch(() => {});
   const logout = () => {
