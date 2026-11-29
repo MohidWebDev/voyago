@@ -6,7 +6,7 @@ import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
 
 // Hero photo (Pexels, free to use). If the link ever stops working the pink panel is shown instead.
-const HERO_URL = 'https://images.pexels.com/photos/4606400/pexels-photo-4606400.jpeg?auto=compress&cs=tinysrgb&w=1000';
+const HERO_URL = 'https://images.pexels.com/photos/28771743/pexels-photo-28771743.jpeg?auto=compress&cs=tinysrgb&w=1000';
 
 const CHIPS = [
   { icon: Fingerprint, text: 'Biometric & CNIC Vetted' },
@@ -128,8 +128,8 @@ export default function Welcome() {
               {/* Photo (see HERO_URL above) */}
               {heroOk && (
                 <>
-                  <img src={HERO_URL} alt="A smiling woman riding in a taxi" onError={() => setHeroOk(false)} referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-cover object-[72%_68%]" />
+                  <img src={HERO_URL} alt="A woman in a traditional Pakistani dress and dupatta" onError={() => setHeroOk(false)} referrerPolicy="no-referrer"
+                    className="absolute inset-0 h-full w-full object-cover object-[60%_18%]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
                 </>
               )}
