@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, LogOut, User } from 'lucide-react';
+import { ChevronDown, LogOut, User, UserCog } from 'lucide-react';
 import Logo from './Logo';
 import Rating from './Rating';
 import { useAuth } from '../context/AuthContext';
@@ -55,6 +55,12 @@ export default function AppHeader() {
             </button>
             {open && (
               <div className="absolute right-0 mt-2 w-44 rounded-xl bg-white p-1 shadow-lg ring-1 ring-black/5">
+                {user.role === 'passenger' && (
+                  <Link to="/profile" onClick={() => setOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-lavender">
+                    <UserCog size={16} /> My Profile
+                  </Link>
+                )}
                 <button onClick={logout}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50">
                   <LogOut size={16} /> Logout

@@ -7,6 +7,7 @@ import cors from 'cors';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import rideRoutes from './routes/rideRoutes.js';
+import profileRoutes from './routes/profileRoutes.js';
 import placeRoutes from './routes/placeRoutes.js';
 import driverRoutes from './routes/driverRoutes.js';
 import { track } from './controllers/trackController.js';
@@ -33,6 +34,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/places', placeRoutes);
+app.use('/api/profile', profileRoutes);
 
 // In production, serve the built React app from the same server
 if (process.env.NODE_ENV === 'production') {

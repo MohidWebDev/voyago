@@ -7,6 +7,7 @@ import CaptainSignup from './pages/CaptainSignup';
 import PassengerSignup from './pages/PassengerSignup';
 import PassengerDashboard from './pages/PassengerDashboard';
 import TrackRide from './pages/TrackRide';
+import PassengerProfile from './pages/PassengerProfile';
 import History from './pages/History';
 import DriverDashboard from './pages/DriverDashboard';
 
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/passenger" element={<ProtectedRoute role="passenger"><PassengerDashboard /></ProtectedRoute>} />
       <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
       <Route path="/track/:token" element={<TrackRide />} />
+      <Route path="/profile" element={<ProtectedRoute role="passenger"><PassengerProfile /></ProtectedRoute>} />
       <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

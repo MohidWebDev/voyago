@@ -12,7 +12,7 @@ export function initSocket(httpServer, origin) {
     try {
       const { id } = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
       const user = await User.findById(id);
-      if (!user) throw new Error('no user');
+      if (!user || user.deletedAt) throw new Error('no user');
       socket.user = user;
       next();
     } catch {

@@ -5,7 +5,7 @@ import { normalizePhone, PHONE_RE } from '../utils/phone.js';
 const signToken = (id, expiresIn = '7d') =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn });
 
-const publicUser = (u) => {
+export const publicUser = (u) => {
   const o = u.toObject ? u.toObject() : u;
   return {
     id: o._id,
@@ -16,6 +16,8 @@ const publicUser = (u) => {
     ratingCount: o.ratingCount,
     vehicle: o.vehicle,
     savedPlaces: o.savedPlaces || {},
+    emergencyContact: o.emergencyContact?.phone ? o.emergencyContact : null,
+    createdAt: o.createdAt,
   };
 };
 

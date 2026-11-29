@@ -92,6 +92,7 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | POST | `/api/rides/:id/rate` | any | `{stars, comment, tags, tip}`: tags and the cash tip are used by passengers rating a captain |
 | POST | `/api/rides/:id/paid` | passenger | Confirm the cash was handed to the captain |
 | POST | `/api/rides/:id/collected` | driver | Confirm the cash was received |
+| GET / PATCH / DELETE | `/api/profile` | any | Profile with ride count; update name, mobile number (needs current password), saved places and emergency guardian; close the account (needs password) |
 | GET | `/api/drivers/me` | driver | Online status |
 | PATCH | `/api/drivers/status` | driver | `{online, lat, lng}` |
 | GET | `/api/drivers/requests` | driver | Nearby open requests |
