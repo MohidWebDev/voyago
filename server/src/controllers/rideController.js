@@ -6,7 +6,7 @@ import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
 
 const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
 const PEOPLE = [
-  { path: 'driver', select: 'name phone rating ratingCount vehicle' },
+  { path: 'driver', select: 'name phone rating ratingCount vehicle location' },
   { path: 'passenger', select: 'name phone rating ratingCount' },
 ];
 
@@ -95,5 +95,6 @@ export const cancelRide = async (req, res) => {
   pending.forEach((o) => emitToUser(o.driver, 'offer:rejected', { rideId: ride._id }));
   emitToDrivers('ride:removed', { rideId: ride._id });
   if (ride.driver) emitToUser(ride.driver, 'ride:cancelled', { rideId: ride._id });
+  emitToUser(ride.passenger, 'ride:updated', { rideId: ride._id });
   res.json({ ride });
 };

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Layout from '../components/Layout';
 import RequestCard from '../components/RequestCard';
-import MapPicker from '../components/MapPicker';
+import DriverRide from '../components/DriverRide';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket, useSocketEvents } from '../context/SocketContext';
@@ -24,6 +24,8 @@ export default function DriverDashboard() {
   const [activeRide, setActiveRide] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [myPos, setMyPos] = useState(null);
+  const [notice, setNotice] = useState('');
   const [ready, setReady] = useState(false);
   const lastSent = useRef(0);
 
@@ -55,6 +57,7 @@ export default function DriverDashboard() {
     if (!online || !socket || !navigator.geolocation) return;
     const id = navigator.geolocation.watchPosition(
       (p) => {
+        setMyPos({ lat: p.coords.latitude, lng: p.coords.longitude });
         if (Date.now() - lastSent.current < 5000) return;
         lastSent.current = Date.now();
         socket.emit('driver:location', { lat: p.coords.latitude, lng: p.coords.longitude });
@@ -70,11 +73,15 @@ export default function DriverDashboard() {
     'ride:removed': loadRequests,
     'offer:rejected': loadRequests,
     'ride:accepted': () => { loadActive(); loadRequests(); },
-    'ride:cancelled': () => { loadActive(); loadRequests(); },
+    'ride:cancelled': () => {
+      loadActive().then(() => setNotice('The passenger cancelled the ride.'));
+      loadRequests();
+    },
   });
 
   const toggle = async () => {
     setError('');
+    setNotice('');
     setBusy(true);
     try {
       if (!online) {
@@ -91,6 +98,14 @@ export default function DriverDashboard() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleRideChange = (r) => {
+    if (r.status === 'completed') setNotice(`Ride completed. Collect Rs ${r.finalFare} in cash. Nice work!`);
+    else if (r.status === 'cancelled') setNotice('Ride cancelled.');
+    else { setActiveRide(r); return; }
+    setActiveRide(null);
+    loadRequests();
   };
 
   const v = user.vehicle || {};
@@ -110,19 +125,12 @@ export default function DriverDashboard() {
       </div>
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
+      {notice && !ride && (
+        <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>
+      )}
+
       {ride ? (
-        <div className="space-y-3">
-          <div className="rounded-xl bg-white p-4 shadow">
-            <p className="text-lg font-semibold">Current ride (Rs {ride.finalFare})</p>
-            <p className="mt-1 text-sm">Passenger: <b>{ride.passenger?.name}</b></p>
-            <a href={`tel:${ride.passenger?.phone}`} className="text-sm text-brand underline">📞 {ride.passenger?.phone}</a>
-            <p className="mt-2 text-sm">📍 {ride.pickup.address}</p>
-            <p className="text-sm">🏁 {ride.dropoff.address}</p>
-          </div>
-          <MapPicker height={240}
-            pickup={{ lat: ride.pickup.location.coordinates[1], lng: ride.pickup.location.coordinates[0] }}
-            dropoff={{ lat: ride.dropoff.location.coordinates[1], lng: ride.dropoff.location.coordinates[0] }} />
-        </div>
+        <DriverRide ride={ride} myPos={myPos} onChange={handleRideChange} />
       ) : !online ? (
         <p className="rounded-xl bg-white p-6 text-center text-gray-500 shadow">
           Go online to start receiving ride requests near you.

@@ -16,8 +16,11 @@ export default function PassengerDashboard() {
   }, []);
 
   const handleChange = useCallback((r) => {
-    if (r.status === 'cancelled') { setNotice('Your ride was cancelled.'); setRide(null); }
-    else if (r.status === 'completed') { setNotice('Ride completed. Thanks for riding with Voyago!'); setRide(null); }
+    if (r.status === 'cancelled') {
+      setNotice(r.cancelledBy === 'driver' ? 'The driver cancelled the ride. You can request a new one.' : 'Your ride was cancelled.');
+      setRide(null);
+    }
+    else if (r.status === 'completed') { setNotice(`Ride completed. Please pay Rs ${r.finalFare} in cash. Thanks for riding with Voyago!`); setRide(null); }
     else setRide(r);
   }, []);
 

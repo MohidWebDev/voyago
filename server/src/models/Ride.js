@@ -28,6 +28,8 @@ const rideSchema = new mongoose.Schema(
       enum: ['requested', 'accepted', 'arrived', 'in_progress', 'completed', 'cancelled'],
       default: 'requested',
     },
+    startedAt: Date,
+    completedAt: Date,
     cancelledBy: { type: String, enum: ['passenger', 'driver'] },
   },
   { timestamps: true }
@@ -35,5 +37,6 @@ const rideSchema = new mongoose.Schema(
 
 rideSchema.index({ 'pickup.location': '2dsphere' });
 rideSchema.index({ passenger: 1, status: 1 });
+rideSchema.index({ driver: 1, status: 1 });
 
 export default mongoose.model('Ride', rideSchema);

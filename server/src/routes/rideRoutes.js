@@ -5,6 +5,7 @@ import {
   estimate, createRide, getActiveRide, getRide, cancelRide,
 } from '../controllers/rideController.js';
 import { createOffer, listOffers, acceptOffer, rejectOffer } from '../controllers/offerController.js';
+import { updateStatus, driverCancel } from '../controllers/tripController.js';
 
 const router = Router();
 router.use(protect);
@@ -13,6 +14,10 @@ router.post('/', requireRole('passenger'), asyncHandler(createRide));
 router.get('/active', requireRole('passenger'), asyncHandler(getActiveRide));
 router.get('/:id', asyncHandler(getRide));
 router.patch('/:id/cancel', requireRole('passenger'), asyncHandler(cancelRide));
+
+// Trip progress (driver)
+router.patch('/:id/status', requireRole('driver'), asyncHandler(updateStatus));
+router.patch('/:id/driver-cancel', requireRole('driver'), asyncHandler(driverCancel));
 
 // Bidding
 router.post('/:id/offers', requireRole('driver'), asyncHandler(createOffer));

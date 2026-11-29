@@ -7,8 +7,8 @@ import Rating from './Rating';
 
 const STATUS_TEXT = {
   requested: 'Finding drivers near you…',
-  accepted: 'Your driver is on the way',
-  arrived: 'Your driver has arrived',
+  accepted: 'Your driver is on the way 🚗',
+  arrived: 'Your driver has arrived! 📍',
   in_progress: 'Ride in progress',
 };
 
@@ -24,7 +24,18 @@ export default function ActiveRide({ ride, onChange }) {
     return () => clearInterval(t);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useSocketEvents({ 'ride:updated': refresh, 'ride:cancelled': refresh });
+  // Live driver position: starts from the stored one, then follows socket updates
+  const stored = ride.driver?.location?.coordinates;
+  const [driverPos, setDriverPos] = useState(null);
+  useEffect(() => {
+    if (stored && !driverPos) setDriverPos({ lat: stored[1], lng: stored[0] });
+  }, [stored?.[0], stored?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useSocketEvents({
+    'ride:updated': refresh,
+    'ride:cancelled': refresh,
+    'driver:location': (p) => p.rideId === ride._id && setDriverPos({ lat: p.lat, lng: p.lng }),
+  });
 
   const cancel = async () => {
     if (!window.confirm('Cancel this ride?')) return;
@@ -73,7 +84,8 @@ export default function ActiveRide({ ride, onChange }) {
         </div>
       )}
 
-      <MapPicker pickup={{ lat: plat, lng: plng }} dropoff={{ lat: dlat, lng: dlng }} height={240} />
+      <MapPicker pickup={{ lat: plat, lng: plng }} dropoff={{ lat: dlat, lng: dlng }}
+        driver={ride.status === 'requested' ? null : driverPos} fitKey={ride.status} height={260} />
 
       <div className="space-y-1 rounded-xl bg-white p-4 text-sm shadow">
         <p>📍 {ride.pickup.address}</p>

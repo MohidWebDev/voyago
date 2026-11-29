@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import User from './models/User.js';
+import Ride from './models/Ride.js';
 
 let io;
 
@@ -31,6 +32,12 @@ export function initSocket(httpServer, origin) {
           { _id },
           { location: { type: 'Point', coordinates: [lng, lat] } }
         ).catch(() => {});
+        // Forward live position to the passenger of the driver's current ride
+        const ride = await Ride.findOne({
+          driver: _id,
+          status: { $in: ['accepted', 'arrived', 'in_progress'] },
+        }).select('passenger').catch(() => null);
+        if (ride) emitToUser(ride.passenger, 'driver:location', { rideId: ride._id, lat, lng });
       });
     }
   });
