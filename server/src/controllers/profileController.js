@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import User from '../models/User.js';
 import Ride from '../models/Ride.js';
+import Offer from '../models/Offer.js';
 import { publicUser } from './authController.js';
 import { normalizePhone, PHONE_RE } from '../utils/phone.js';
 import { DRIVER_ACTIVE } from './driverController.js';
@@ -14,11 +15,21 @@ export const getProfile = async (req, res) => {
     [req.user.role === 'driver' ? 'driver' : 'passenger']: req.user._id,
     status: 'completed',
   });
-  res.json({ user: publicUser(req.user), ridesCompleted });
+  const out = { user: publicUser(req.user), ridesCompleted };
+  if (req.user.role === 'driver') {
+    // Share of decided offers that passengers accepted
+    const stats = await Offer.aggregate([
+      { $match: { driver: req.user._id, status: { $in: ['accepted', 'rejected'] } } },
+      { $group: { _id: '$status', n: { $sum: 1 } } },
+    ]);
+    const n = Object.fromEntries(stats.map((x) => [x._id, x.n]));
+    out.offers = { accepted: n.accepted || 0, decided: (n.accepted || 0) + (n.rejected || 0) };
+  }
+  res.json(out);
 };
 
 export const updateProfile = async (req, res) => {
-  const { name, phone, currentPassword, savedPlaces, emergencyContact } = req.body;
+  const { name, phone, currentPassword, savedPlaces, emergencyContact, vehicle } = req.body;
   const user = await User.findById(req.user._id).select('+password');
 
   if (name !== undefined) {
@@ -74,6 +85,20 @@ export const updateProfile = async (req, res) => {
         autoShare: c.autoShare !== false,
       });
     }
+  }
+
+  if (vehicle !== undefined) {
+    if (user.role !== 'driver') return res.status(400).json({ message: 'Not available for your account' });
+    if (!['bike', 'rickshaw', 'car'].includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
+      return res.status(400).json({ message: 'Enter a valid vehicle type and plate number' });
+    const changed = vehicle.type !== user.vehicle?.type;
+    if (changed && (await Ride.findOne({ driver: user._id, status: { $in: DRIVER_ACTIVE } })))
+      return res.status(409).json({ message: 'Finish your current ride before changing your vehicle type' });
+    user.vehicle = {
+      type: vehicle.type,
+      number: vehicle.number.trim().toUpperCase().slice(0, 20),
+      model: isStr(vehicle.model) && vehicle.model.trim() ? vehicle.model.trim().slice(0, 40) : undefined,
+    };
   }
 
   await user.save();
