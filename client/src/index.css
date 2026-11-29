@@ -2,10 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
+/* ---------- Base: smooth scrolling, scrollbar, fast hover transitions ---------- */
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; scrollbar-width: thin; scrollbar-color: #D01A4D #F4F1FA; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #F4F1FA; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(#F2527A, #A8123C); border-radius: 999px; border: 2px solid #F4F1FA; }
+
+  /* every interactive element eases between states quickly */
+  a, button, input, select, textarea, summary {
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease,
+      box-shadow 0.22s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, filter 0.18s ease;
+  }
+  button:not(:disabled), [role='button'], select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+/* Lenis (smooth wheel scrolling) housekeeping */
+html.lenis, html.lenis body { height: auto; }
+/* Lenis does the easing itself, so the browser's own smooth scrolling must be off while it is active */
+html.lenis, .lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 @layer components {
   .input { @apply w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand; }
   .btn { @apply w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60; }
+
+  /* cards that lift on hover */
+  .card-hover { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease; }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 22px 44px -20px rgba(208, 26, 77, 0.35); }
 }
 
+/* Buttons and pill links: a small lift on hover and a press effect on click */
+@media (hover: hover) {
+  button:not(:disabled)[class*='bg-brand']:hover,
+  a[class*='bg-brand']:hover,
+  a[class*='bg-white'][class*='rounded-full']:hover:not(nav a),
+  button:not(:disabled)[class*='bg-lavender']:hover,
+  button:not(:disabled)[class*='bg-mint']:hover {
+    transform: translateY(-1px);
+  }
+}
+button:not(:disabled):active, a[class*='rounded-full']:active { transform: scale(0.97); }
+nav a:hover { transform: none; }
+
+/* Scroll-reveal: set by ScrollEffects, removed again once the element has appeared */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: opacity, transform;
+}
+[data-reveal][data-in] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  [data-reveal] { opacity: 1; transform: none; }
+}

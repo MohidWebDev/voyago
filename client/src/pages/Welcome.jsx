@@ -4,6 +4,7 @@ import { ArrowRight, CircleCheck, EyeOff, Fingerprint, IdCard, PersonStanding, C
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
+import { scrollToSection } from '../smoothScroll';
 
 // Hero photo: client/public/hero.webp. If it ever fails to load, the pink panel is shown instead.
 const HERO_URL = '/hero.webp';
@@ -38,13 +39,19 @@ function Bullets({ items }) {
 
 export default function Welcome() {
   const stats = useStats(); // live numbers; dashes if the API is unreachable
-  const { hash } = useLocation();
+  const location = useLocation();
   const [heroOk, setHeroOk] = useState(true);
 
-  // Jump to a section when arriving via /#journey or /#safety
+  // Arriving from another page via "Book a Ride" / "Safety & Verification": scroll to that section once
   useEffect(() => {
-    if (hash) document.querySelector(hash)?.scrollIntoView();
-  }, [hash]);
+    const id = location.state?.scrollTo || location.hash.slice(1);
+    if (!id) return undefined;
+    const t = setTimeout(() => {
+      scrollToSection(id);
+      window.history.replaceState({}, '', '/'); // keep the URL clean, without adding a history entry
+    }, 120);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rides = stats?.ridesCompleted;
   const rating = stats?.captainRating;
@@ -67,19 +74,19 @@ export default function Welcome() {
 
             <div className="mt-6 grid gap-2 sm:grid-cols-3">
               {CHIPS.map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-2 rounded-lg bg-white px-3 py-3 text-xs font-medium shadow-sm">
+                <div key={text} className="card-hover flex items-center gap-2 rounded-lg bg-white px-3 py-3 text-xs font-medium shadow-sm">
                   <Icon size={16} className="shrink-0 text-brand" /> {text}
                 </div>
               ))}
             </div>
 
             {/* Role choice */}
-            <div id="journey" className="mt-10 scroll-mt-24">
+            <div id="journey" className="mt-10">
               <div className="mb-3 flex items-end justify-between text-xs">
                 <h2 className="font-bold uppercase tracking-wide">Choose your journey</h2>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="flex flex-col rounded-3xl bg-white p-6 shadow-lg shadow-brand/5">
+                <div className="card-hover flex flex-col rounded-3xl bg-white p-6 shadow-lg shadow-brand/5">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand">
                     <PersonStanding size={24} />
                   </span>
@@ -96,7 +103,7 @@ export default function Welcome() {
                   </Link>
                 </div>
 
-                <div className="flex flex-col rounded-3xl bg-lavender p-6">
+                <div className="card-hover flex flex-col rounded-3xl bg-lavender p-6">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mint text-mint-dark">
                     <Car size={24} />
                   </span>
@@ -127,12 +134,12 @@ export default function Welcome() {
 
           {/* Visual + live stats */}
           <aside>
-            <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-6 shadow-xl shadow-brand/10 lg:min-h-[520px]">
+            <div className="group relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-6 shadow-xl shadow-brand/10 lg:min-h-[520px]">
               {/* Photo (see HERO_URL above) */}
               {heroOk && (
                 <>
                   <img src={HERO_URL} alt="A smiling woman in a dupatta riding in the back of a taxi" onError={() => setHeroOk(false)}
-                    className="absolute inset-0 h-full w-full object-cover object-[12%_45%]" />
+                    className="absolute inset-0 h-full w-full object-cover object-[12%_45%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25" />
                 </>
               )}
@@ -143,13 +150,13 @@ export default function Welcome() {
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-white p-4 text-center shadow-sm">
+              <div className="card-hover rounded-xl bg-white p-4 text-center shadow-sm">
                 <p className="text-2xl font-extrabold text-brand">
                   {rides == null ? '–' : rides.toLocaleString()}
                 </p>
                 <p className="text-xs text-gray-500">Rides safely completed</p>
               </div>
-              <div className="rounded-xl bg-white p-4 text-center shadow-sm">
+              <div className="card-hover rounded-xl bg-white p-4 text-center shadow-sm">
                 <p className="text-2xl font-extrabold text-mint-dark">
                   {rating == null ? '–' : <>{rating.toFixed(2)} / 5</>}
                 </p>
@@ -160,12 +167,12 @@ export default function Welcome() {
         </section>
 
         {/* Safety */}
-        <section id="safety" className="scroll-mt-24 py-12 text-center">
+        <section id="safety" className="py-12 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-brand">Uncompromising security</p>
           <h2 className="mt-2 text-2xl font-extrabold">Built Around Her Sacred Safety</h2>
           <div className="mt-8 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
             {SAFETY.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-xl bg-white p-5 shadow-sm">
+              <div key={title} className="card-hover rounded-xl bg-white p-5 shadow-sm">
                 <Icon className="text-mint-dark" size={26} />
                 <h3 className="mt-4 text-lg font-bold">{title}</h3>
                 <p className="mt-2 text-sm text-gray-600">{text}</p>

@@ -138,7 +138,7 @@ export default function PassengerProfile() {
     try {
       await api('/profile', { method: 'DELETE', body: { password: delPw } });
       logout();
-      navigate('/');
+      navigate('/', { replace: true });
     } catch (e) { setMsg({ type: 'error', text: e.message }); setDeleting(false); setDelPw(''); setBusy(false); }
   };
 
@@ -280,7 +280,7 @@ export default function PassengerProfile() {
                 <Save size={18} /> {busy ? 'Saving…' : 'Save Changes'}
               </button>
               <button onClick={discard} disabled={!dirty} className="rounded-full bg-lavender px-6 py-4 font-semibold hover:bg-brand-light disabled:opacity-50">Discard</button>
-              <button onClick={() => { logout(); navigate('/'); }} className="ml-auto flex items-center gap-2 font-semibold text-brand hover:underline">
+              <button onClick={() => { logout(); navigate('/', { replace: true }); }} className="ml-auto flex items-center gap-2 font-semibold text-brand hover:underline">
                 <LogOut size={18} /> Logout
               </button>
             </div>
@@ -294,8 +294,8 @@ export default function PassengerProfile() {
       </main>
 
       {deleting && (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
+        <div className="fixed inset-0 z-[2000] flex animate-fade-in items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm animate-modal-in rounded-2xl bg-white p-5 shadow-lg">
             <h2 className="text-lg font-extrabold">Delete your account?</h2>
             <p className="mt-2 text-sm text-gray-600">
               This closes your account and removes your saved places and guardian. You will no longer be able to log in. Enter your password to confirm.

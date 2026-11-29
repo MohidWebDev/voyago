@@ -189,7 +189,7 @@ export default function CaptainProfile() {
                 <Save size={18} /> {busy ? 'Saving…' : 'Save Changes'}
               </button>
               <button onClick={discard} disabled={!dirty} className="rounded-full bg-lavender px-6 py-4 font-semibold hover:bg-brand-light disabled:opacity-50">Discard</button>
-              <button onClick={() => { logout(); navigate('/'); }} className="ml-auto flex items-center gap-2 font-semibold text-brand hover:underline">
+              <button onClick={() => { logout(); navigate('/', { replace: true }); }} className="ml-auto flex items-center gap-2 font-semibold text-brand hover:underline">
                 <LogOut size={18} /> Logout
               </button>
             </div>

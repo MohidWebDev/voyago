@@ -63,7 +63,7 @@ export default function AppHeader() {
             </button>
 
             {open && (
-              <div role="menu" className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl bg-white text-ink shadow-xl shadow-brand/20 ring-1 ring-black/5">
+              <div role="menu" className="absolute right-0 mt-3 w-64 origin-top-right animate-pop-in overflow-hidden rounded-2xl bg-white text-ink shadow-xl shadow-brand/20 ring-1 ring-black/5">
                 <div className="bg-gradient-to-br from-brand-light to-lavender p-4">
                   <p className="font-extrabold">{user.name}</p>
                   <p className="mt-1 flex items-center gap-2 text-xs">

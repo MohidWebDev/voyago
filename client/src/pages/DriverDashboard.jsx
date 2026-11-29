@@ -26,7 +26,7 @@ const rs = (n) => `PKR ${Number(n || 0).toLocaleString()}`;
 
 function Stat({ label, value, sub, icon: Icon, tone }) {
   return (
-    <div className="rounded-[2rem] bg-white p-5 shadow-sm">
+    <div className="card-hover rounded-[2rem] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between">
         <p className="text-sm text-gray-600">{label}</p>
         <span className={`flex h-10 w-10 items-center justify-center rounded-full ${tone}`}><Icon size={18} /></span>

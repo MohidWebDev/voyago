@@ -135,7 +135,7 @@ export default function PassengerHistory() {
           const who = r.cancelledBy === (isDriver ? 'driver' : 'passenger') ? 'You'
             : r.cancelledBy === 'system' ? null : (isDriver ? 'Passenger' : 'Captain');
           return (
-            <div key={r._id} className="rounded-[2rem] bg-white p-5 shadow-sm">
+            <div key={r._id} className="card-hover rounded-[2rem] bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-mono text-sm text-brand">#{tripCode(r)}</b>

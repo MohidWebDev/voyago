@@ -47,7 +47,7 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
   const toggle = (id) => setTags((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
+    <div data-reveal-group className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
       {/* Summary */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">

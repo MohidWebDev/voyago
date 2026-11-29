@@ -32,7 +32,7 @@ export default function Login() {
     setBusy(true);
     try {
       const u = await login(`0${digits}`, password, { role, remember });
-      navigate(`/${u.role}`);
+      navigate(`/${u.role}`, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

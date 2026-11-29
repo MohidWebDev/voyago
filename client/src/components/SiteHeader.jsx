@@ -3,28 +3,46 @@ import { Link, useLocation } from 'react-router-dom';
 import { Car, LogIn, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
 import Logo from './Logo';
 import useScrolled from '../hooks/useScrolled';
+import useSectionNav from '../hooks/useSectionNav';
 
 // Header shared by the public pages (welcome, login, sign-up)
 export default function SiteHeader() {
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
   const scrolled = useScrolled();
+  const { goTo, goHome } = useSectionNav();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname, hash]);
+  const [section, setSection] = useState('journey'); // which welcome-page section is on screen
+  useEffect(() => setOpen(false), [pathname]);
+
+  // Scroll-spy: highlight the nav item of the section being read (welcome page only)
+  useEffect(() => {
+    if (pathname !== '/') return undefined;
+    const update = () => {
+      const safety = document.getElementById('safety');
+      const top = safety ? safety.getBoundingClientRect().top : Infinity;
+      setSection(top < window.innerHeight * 0.5 ? 'safety' : 'journey');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [pathname]);
 
   const items = [
-    { to: '/#journey', label: 'Book a Ride', icon: Car, active: pathname === '/' && hash !== '#safety' },
-    { to: '/#safety', label: 'Safety & Verification', icon: ShieldCheck, active: pathname === '/' && hash === '#safety' },
+    { id: 'journey', label: 'Book a Ride', icon: Car, active: pathname === '/' && section === 'journey' },
+    { id: 'safety', label: 'Safety & Verification', icon: ShieldCheck, active: pathname === '/' && section === 'safety' },
   ];
+  // Plain links (so "open in new tab" still works) that scroll smoothly instead of changing the URL
+  const sectionLink = (id) => (e) => { e.preventDefault(); goTo(id); };
   const onLogin = pathname === '/login';
 
   return (
     <header className={`sticky top-0 z-[1100] bg-gradient-to-r from-[#B8123F] via-brand to-[#A8123C] text-white transition-shadow ${scrolled ? 'shadow-xl shadow-brand/40' : 'shadow-md shadow-brand/25'}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
-        <Link to="/" aria-label="Voyago home"><Logo light /></Link>
+        <Link to="/" onClick={goHome} aria-label="Voyago home"><Logo light /></Link>
 
         <nav className="hidden items-center gap-1 rounded-full bg-white/15 p-1 text-sm font-medium ring-1 ring-white/20 md:flex">
-          {items.map(({ to, label, icon: Icon, active }) => (
-            <Link key={to} to={to}
+          {items.map(({ id, label, icon: Icon, active }) => (
+            <Link key={id} to="/" onClick={sectionLink(id)}
               className={`flex items-center gap-2 rounded-full px-4 py-2 transition ${active ? 'bg-white text-brand shadow-sm' : 'text-white/90 hover:bg-white/15 hover:text-white'}`}>
               <Icon size={15} /> {label}
             </Link>
@@ -49,10 +67,10 @@ export default function SiteHeader() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="border-t border-white/15 bg-[#A8123C] px-4 pb-5 pt-3 shadow-lg md:hidden">
+        <div className="animate-slide-down border-t border-white/15 bg-[#A8123C] px-4 pb-5 pt-3 shadow-lg md:hidden">
           <nav className="space-y-1">
-            {items.map(({ to, label, icon: Icon, active }) => (
-              <Link key={to} to={to}
+            {items.map(({ id, label, icon: Icon, active }) => (
+              <Link key={id} to="/" onClick={sectionLink(id)}
                 className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${active ? 'bg-white text-brand' : 'text-white hover:bg-white/10'}`}>
                 <Icon size={18} /> {label}
               </Link>

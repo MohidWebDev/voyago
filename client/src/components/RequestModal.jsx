@@ -48,7 +48,7 @@ export default function RequestModal({ ride, onClose, onSent, onDismiss }) {
   const set = (n) => setCounter(Math.max(50, Math.round(n)));
 
   return (
-    <div className="fixed inset-0 z-[1500] overflow-y-auto bg-page">
+    <div className="fixed inset-0 z-[1500] animate-fade-in overflow-y-auto bg-page">
       <div className="pointer-events-none fixed inset-0 opacity-40 blur-[2px]">
         <MapPicker height="100%" zoomControl={false} className="!rounded-none"
           pickup={{ lat: plat, lng: plng }} dropoff={{ lat: dlat, lng: dlng }} />
@@ -71,7 +71,7 @@ export default function RequestModal({ ride, onClose, onSent, onDismiss }) {
         </div>
 
         {/* Card */}
-        <div className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+        <div className="mt-6 animate-modal-in overflow-hidden rounded-[2rem] bg-white shadow-2xl">
           <div className="h-1.5 bg-gradient-to-r from-brand to-mint-dark" />
           <div className="space-y-5 p-5 sm:p-7">
             <div className="flex items-center justify-between gap-3">

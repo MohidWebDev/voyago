@@ -52,7 +52,7 @@ export default function CaptainSignup() {
         name: name.trim(), phone: `0${digits}`, password, role: 'driver', femaleConfirmed: true,
         vehicle: { type: vehicleType, number: plate.trim(), model: model.trim() },
       });
-      navigate(`/${u.role}`);
+      navigate(`/${u.role}`, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

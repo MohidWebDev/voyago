@@ -104,7 +104,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div data-reveal-group className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         {/* Map */}
         <div className="min-w-0 space-y-4">
           <div className="relative overflow-hidden rounded-[2rem] shadow-xl shadow-brand/10">

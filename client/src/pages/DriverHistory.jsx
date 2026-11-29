@@ -138,7 +138,7 @@ export default function DriverHistory() {
           const waited = Math.max(1, Math.round((new Date(r.updatedAt) - new Date(r.createdAt)) / 60000));
           const payout = (r.finalFare || 0) + (r.tip || 0);
           return (
-            <div key={r._id} className="rounded-[2rem] bg-white p-5 shadow-sm">
+            <div key={r._id} className="card-hover rounded-[2rem] bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-mono text-lg text-ink">#{tripCode(r)}</b>

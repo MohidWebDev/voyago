@@ -21,8 +21,8 @@ export default function RatePrompt({ ride, who, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-lg">
+    <div className="fixed inset-0 z-[2000] flex animate-fade-in items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-sm animate-modal-in rounded-xl bg-white p-5 shadow-lg">
         <h2 className="text-lg font-semibold">How was your ride with {who}?</h2>
         <div className="my-3 flex justify-center gap-1 text-4xl">
           {[1, 2, 3, 4, 5].map((n) => (

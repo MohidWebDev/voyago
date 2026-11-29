@@ -30,7 +30,7 @@ export default function RequestCard({ ride, onSent, onDismiss, onOpen }) {
   };
 
   return (
-    <div className="rounded-[2rem] bg-white p-5 shadow-sm">
+    <div className="card-hover rounded-[2rem] bg-white p-5 shadow-sm">
       <div className="flex cursor-pointer items-center gap-3" onClick={onOpen}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-extrabold text-brand">
           {(ride.passenger?.name || '?')[0]}

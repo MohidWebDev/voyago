@@ -1,6 +1,7 @@
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import ScrollEffects from './components/ScrollEffects';
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
 import CaptainSignup from './pages/CaptainSignup';
@@ -30,17 +31,24 @@ function Home() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<SignupRoute />} />
-      <Route path="/passenger" element={<ProtectedRoute role="passenger"><PassengerDashboard /></ProtectedRoute>} />
-      <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
-      <Route path="/track/:token" element={<TrackRide />} />
-      <Route path="/profile" element={<ProtectedRoute><ProfileRoute /></ProtectedRoute>} />
-      <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      {/* soft fade whenever the page changes */}
+      <div key={pathname} className="animate-fade-in">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<SignupRoute />} />
+          <Route path="/passenger" element={<ProtectedRoute role="passenger"><PassengerDashboard /></ProtectedRoute>} />
+          <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfileRoute /></ProtectedRoute>} />
+          <Route path="/track/:token" element={<TrackRide />} />
+          <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+      <ScrollEffects />
+    </>
   );
 }

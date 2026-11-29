@@ -40,7 +40,7 @@ export default function PassengerSignup() {
       const u = await register({
         name: name.trim(), phone: `0${digits}`, password, role: 'passenger', femaleConfirmed: true,
       });
-      navigate(`/${u.role}`);
+      navigate(`/${u.role}`, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

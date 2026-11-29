@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
+import useSectionNav from '../hooks/useSectionNav';
 
 const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi'];
 
@@ -20,6 +21,7 @@ const A = ({ to, children }) => (
 
 export default function SiteFooter() {
   const { user, logout } = useAuth();
+  const { goTo } = useSectionNav();
   const isDriver = user?.role === 'driver';
 
   return (
@@ -53,8 +55,8 @@ export default function SiteFooter() {
               </>
             ) : (
               <>
-                <A to="/#journey">Book a Ride</A>
-                <A to="/#safety">Safety &amp; Verification</A>
+                <li><Link to="/" onClick={(e) => { e.preventDefault(); goTo('journey'); }} className="inline-block transition hover:translate-x-0.5 hover:text-brand">Book a Ride</Link></li>
+                <li><Link to="/" onClick={(e) => { e.preventDefault(); goTo('safety'); }} className="inline-block transition hover:translate-x-0.5 hover:text-brand">Safety &amp; Verification</Link></li>
                 <A to="/register?role=driver">Become a Captain</A>
               </>
             )}
