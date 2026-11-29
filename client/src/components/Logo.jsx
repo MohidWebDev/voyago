@@ -1,37 +1,64 @@
 import { useId } from 'react';
 
-// Same artwork as public/favicon.svg
+// Voyago mark: a "V" drawn as a route, ending in a destination node, with a rider dot inside.
+// Same artwork as public/favicon.svg. `light` is the white-tile version for the crimson navbar.
 export function LogoMark({ size = 36, className = '', light = false }) {
   const id = useId().replace(/:/g, '');
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F2527A" />
-          <stop offset="1" stopColor="#A8123C" />
+          <stop offset="0" stopColor="#F6618A" />
+          <stop offset=".55" stopColor="#D01A4D" />
+          <stop offset="1" stopColor="#9E0F38" />
         </linearGradient>
-        <radialGradient id={`r${id}`} cx=".25" cy=".15" r=".8">
-          <stop offset="0" stopColor="#fff" stopOpacity=".35" />
+        <linearGradient id={`v${id}`} x1="0" y1="0" x2="1" y2="1">
+          {light ? (
+            <>
+              <stop offset="0" stopColor="#E0305F" />
+              <stop offset="1" stopColor="#A8123C" />
+            </>
+          ) : (
+            <>
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="1" stopColor="#FFD9E4" />
+            </>
+          )}
+        </linearGradient>
+        <radialGradient id={`s${id}`} cx=".2" cy=".1" r=".9">
+          <stop offset="0" stopColor="#fff" stopOpacity=".3" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="64" height="64" rx="18" fill={light ? '#fff' : `url(#g${id})`} />
-      {!light && <rect width="64" height="64" rx="18" fill={`url(#r${id})`} />}
-      <path d="M11 52c10-1 13-12 21-12s11 8 21 3" fill="none" stroke={light ? '#D01A4D' : '#fff'} strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.5 6.5" />
-      <path d="M32 9c-8.4 0-15.2 6.6-15.2 14.8C16.8 35.6 32 50 32 50s15.2-14.4 15.2-26.2C47.2 15.6 40.4 9 32 9z" fill={light ? `url(#g${id})` : '#fff'} />
-      <circle cx="32" cy="23.6" r="6.4" fill={light ? '#fff' : '#C2185B'} />
-      {!light && <circle cx="30.2" cy="21.8" r="1.8" fill="#fff" fillOpacity=".7" />}
+      {light ? (
+        <rect width="64" height="64" rx="18" fill="#fff" />
+      ) : (
+        <>
+          <rect width="64" height="64" rx="18" fill={`url(#g${id})`} />
+          <rect width="64" height="64" rx="18" fill={`url(#s${id})`} />
+          <rect x="1" y="1" width="62" height="62" rx="17" fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="1.2" />
+        </>
+      )}
+      <polyline points="14.5,18.5 31,47.5 47,16" fill="none" stroke={`url(#v${id})`} strokeWidth="8.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="47.5" cy="16" r="7.8" fill={light ? '#D01A4D' : '#fff'} />
+      <circle cx="47.5" cy="16" r="3.2" fill={light ? '#fff' : '#D01A4D'} />
+      <circle cx="31" cy="30.5" r="3.9" fill={light ? '#19B77F' : '#7FEFC4'} />
     </svg>
   );
 }
 
-// `light` is for use on the crimson navbar (white mark and white wordmark)
-export default function Logo({ className = '', size = 38, light = false }) {
+// Mark + two-tone wordmark + small "PK" tag. `light` is for the crimson navbar.
+export default function Logo({ className = '', size = 40, light = false }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark size={size} light={light} className={light ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.25)]' : 'drop-shadow-[0_4px_10px_rgba(208,26,77,0.35)]'} />
-      <span className={`text-2xl font-extrabold tracking-tight ${light ? 'text-white' : 'bg-gradient-to-r from-brand to-[#A8123C] bg-clip-text text-transparent'}`}>
-        Voyago
+      <LogoMark size={size} light={light}
+        className={light ? 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.25)]' : 'drop-shadow-[0_4px_10px_rgba(208,26,77,0.35)]'} />
+      <span className="text-[1.65rem] font-extrabold leading-none tracking-tight">
+        <span className={light ? 'text-white' : 'text-ink'}>Voy</span>
+        <span className={light ? 'text-pink-200' : 'text-brand'}>ago</span>
+      </span>
+      <span className={`hidden self-start rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest sm:inline-block ${light ? 'bg-white/20 text-white' : 'bg-brand-light text-brand'}`}>
+        PK
       </span>
     </span>
   );
