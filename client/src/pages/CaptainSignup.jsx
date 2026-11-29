@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, IdCard, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, Info, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, IdCard, Hash, CarFront } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
-import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
 import { GLASS } from '../glass';
 import HeroCaption from '../components/HeroCaption';
@@ -83,7 +82,10 @@ export default function CaptainSignup() {
               </p>
 
               <div className="mt-6">
-                <label htmlFor="name" className="mb-2 block text-sm font-semibold">Full Name (As on CNIC)</label>
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <label htmlFor="name" className="font-semibold">Full Name</label>
+                  <span className="text-xs text-gray-500">As on CNIC</span>
+                </div>
                 <div className={field}>
                   <IdCard size={18} className="text-gray-400" />
                   <input id="name" autoComplete="name" placeholder="e.g. Ayesha Tariq" value={name}
@@ -94,13 +96,18 @@ export default function CaptainSignup() {
               <div className="mt-5">
                 <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number</label>
                 <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
+                  <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
+                </p>
               </div>
 
               <div className="mt-5">
-                <label htmlFor="pw" className="mb-2 block text-sm font-semibold">Create Password</label>
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <label htmlFor="pw" className="font-semibold">Create Password</label>
+                  <span className="text-xs text-gray-500">Min. 8 characters</span>
+                </div>
                 <PasswordInput value={password} onChange={setPassword} autoComplete="new-password"
-                  placeholder="At least 8 characters with letters & numbers" />
-                <PasswordStrength password={password} />
+                  placeholder="Create a strong password" />
               </div>
 
               <div className="mt-6">
@@ -134,11 +141,13 @@ export default function CaptainSignup() {
                 </div>
               </div>
 
-              <label className="mt-6 flex items-start gap-3 text-sm font-medium">
-                <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}
-                  className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
-                I confirm I am a female driver holding a valid driving license registering as a Voyago Captain.
-              </label>
+              <div className="mt-6 rounded-xl bg-lavender/60 p-4">
+                <label className="flex items-start gap-3 text-sm font-medium">
+                  <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
+                  I confirm I am a female driver holding a valid driving license registering as a Voyago Captain.
+                </label>
+              </div>
 
               {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 

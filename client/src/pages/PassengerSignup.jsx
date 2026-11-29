@@ -5,7 +5,6 @@ import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
-import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
 import { GLASS } from '../glass';
 import HeroCaption from '../components/HeroCaption';
@@ -64,7 +63,7 @@ export default function PassengerSignup() {
 
               <div className="mt-6">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="name" className="font-semibold">Full Name</label>
+                  <label htmlFor="name" className="font-semibold">Full Name <span className="text-brand">*</span></label>
                   <span className="text-xs text-gray-500">As on CNIC</span>
                 </div>
                 <div className="flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2">
@@ -76,7 +75,7 @@ export default function PassengerSignup() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number</label>
+                <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number <span className="text-brand">*</span></label>
                 <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
                 <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
                   <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
@@ -85,12 +84,11 @@ export default function PassengerSignup() {
 
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="pw" className="font-semibold">Create Password</label>
+                  <label htmlFor="pw" className="font-semibold">Create Password <span className="text-brand">*</span></label>
                   <span className="text-xs text-gray-500">Min. 8 characters</span>
                 </div>
                 <PasswordInput value={password} onChange={setPassword} autoComplete="new-password"
                   placeholder="Create a strong password" />
-                <PasswordStrength password={password} />
               </div>
 
               <div className="mt-6 rounded-xl bg-lavender/60 p-4">

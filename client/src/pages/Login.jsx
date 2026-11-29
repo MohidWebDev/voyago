@@ -80,7 +80,7 @@ export default function Login() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="pw" className="mb-2 block text-sm font-semibold">Voyago Access Key <span className="text-brand">*</span></label>
+                <label htmlFor="pw" className="mb-2 block text-sm font-semibold">Password <span className="text-brand">*</span></label>
                 <PasswordInput value={password} onChange={setPassword}
                   placeholder="Enter your confidential password" autoComplete="current-password" />
               </div>
