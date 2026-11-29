@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft, ArrowRight, BadgeCheck, Fingerprint, Headset, IdCard, Info, Lock, MapPinned,
-  ShieldCheck, ShieldPlus,
-} from 'lucide-react';
+import { ArrowRight, BadgeCheck, Fingerprint, IdCard, Info, MapPinned, ShieldCheck } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -14,7 +11,6 @@ import { useAuth } from '../context/AuthContext';
 const FEATURES = [
   { icon: Fingerprint, tone: 'bg-mint text-mint-dark', title: 'CNIC & Biometric Security', text: 'Every captain and passenger is verified to guarantee a strictly women-only ecosystem.' },
   { icon: MapPinned, tone: 'bg-brand-light text-brand', title: 'Instant Family Live-Tracking', text: 'One-tap WhatsApp & SMS live trip sharing with your chosen guardians.' },
-  { icon: Headset, tone: 'bg-lavender text-indigo-700', title: '24/7 Female Response Desk', text: 'Real-time trip anomaly detection paired with dedicated female monitoring operators.' },
 ];
 
 export default function PassengerSignup() {
@@ -53,24 +49,11 @@ export default function PassengerSignup() {
       <SiteHeader />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <Link to="/login" className="flex items-center gap-2 font-medium hover:text-brand">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light text-brand"><ArrowLeft size={16} /></span>
-            Back to Login
-          </Link>
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold text-mint-dark">
-            <ShieldCheck size={14} /> NADRA &amp; Police Integrated
-          </span>
-        </div>
-
         <section className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
           {/* Form */}
           <div className="min-w-0 rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5 sm:p-10">
             <form onSubmit={submit}>
-              <span className="inline-flex items-center gap-2 rounded-full bg-brand-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-brand">
-                <span className="h-2 w-2 rounded-full bg-brand" /> Passenger Signup
-              </span>
-              <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">Join Voyago&apos;s Secure Network</h1>
+              <h1 className="text-3xl font-extrabold sm:text-4xl">Join Voyago&apos;s Secure Network</h1>
               <p className="mt-2 text-sm text-gray-600">Dignified, 100% women-driven urban mobility in Pakistan.</p>
 
               <div className="mt-6">
@@ -119,17 +102,13 @@ export default function PassengerSignup() {
 
               <button disabled={busy}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-60">
-                {busy ? 'Creating account…' : <>Create Passenger Account <ArrowRight size={18} /></>}
+                {busy ? 'Creating account…' : <>Create Account <ArrowRight size={18} /></>}
               </button>
 
               <p className="mt-5 text-center text-sm text-gray-600">
-                Already have an account? <Link to="/login" className="font-bold text-brand hover:underline">Log in here</Link>
+                Already have an account? <Link to="/login" className="font-bold text-brand hover:underline">Log in</Link>
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-lavender/60 px-4 py-3 text-xs text-gray-600">
-                <span className="flex items-center gap-1.5"><Lock size={13} className="text-brand" /> 256-bit End-to-End Encryption</span>
-                <span className="flex items-center gap-1.5"><ShieldPlus size={13} className="text-brand" /> Safe &amp; Confidential Access</span>
-              </div>
             </form>
           </div>
 
