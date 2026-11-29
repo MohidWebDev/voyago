@@ -139,13 +139,7 @@ export default function Welcome() {
               <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
                 <span className={`h-2 w-2 rounded-full ${heroOk ? 'bg-mint shadow-[0_0_8px_2px_rgba(127,239,196,0.8)]' : 'bg-mint-dark'}`} /> Verified Safe Corridor
               </span>
-              {!heroOk && <ShieldCheck className="mx-auto text-brand/80" size={120} strokeWidth={1.2} />}
-              <div className={`relative flex items-center gap-3 rounded-2xl p-3.5 text-sm font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/85 backdrop-blur'}`}>
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${heroOk ? 'bg-white/25 text-white ring-1 ring-white/40' : 'bg-mint/60 text-mint-dark'}`}>
-                  <ShieldCheck size={17} />
-                </span>
-                Verified Passenger &amp; Captain Network
-              </div>
+              {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={120} strokeWidth={1.2} />}
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
