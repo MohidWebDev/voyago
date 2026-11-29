@@ -3,6 +3,7 @@ import { Banknote, CalendarDays, CircleCheck, Navigation, Power, ShieldCheck, Tr
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import RequestCard from '../components/RequestCard';
+import RequestModal from '../components/RequestModal';
 import DriverRide from '../components/DriverRide';
 import RatePrompt from '../components/RatePrompt';
 import MapPicker from '../components/MapPicker';
@@ -42,6 +43,7 @@ export default function DriverDashboard() {
   const [online, setOnline] = useState(false);
   const [requests, setRequests] = useState([]);
   const [dismissed, setDismissed] = useState([]);
+  const [openId, setOpenId] = useState(null); // request shown in the detail / counter-offer view
   const [activeRide, setActiveRide] = useState(null);
   const [earnings, setEarnings] = useState(null);
   const [error, setError] = useState('');
@@ -135,8 +137,17 @@ export default function DriverDashboard() {
     loadRequests();
   };
 
+  // If the open request is taken, cancelled or expired, close the detail view
+  useEffect(() => {
+    if (openId && ready && !requests.some((r) => r._id === openId)) {
+      setOpenId(null);
+      setNotice('That request is no longer available.');
+    }
+  }, [requests, openId, ready]);
+
   const v = user.vehicle || {};
   const visible = requests.filter((r) => !dismissed.includes(r._id));
+  const opened = requests.find((r) => r._id === openId);
   const avg = earnings?.week.rides ? Math.round(earnings.week.amount / earnings.week.rides) : 0;
 
   return (
@@ -210,7 +221,7 @@ export default function DriverDashboard() {
                 <p className="rounded-[2rem] bg-white p-8 text-center text-gray-500 shadow-sm">Waiting for ride requests nearby…</p>
               ) : (
                 visible.map((r) => (
-                  <RequestCard key={r._id} ride={r} onSent={loadRequests}
+                  <RequestCard key={r._id} ride={r} onSent={loadRequests} onOpen={() => setOpenId(r._id)}
                     onDismiss={() => setDismissed((d) => [...d, r._id])} />
                 ))
               )}
@@ -255,6 +266,10 @@ export default function DriverDashboard() {
       </main>
 
       <SiteFooter />
+      {opened && (
+        <RequestModal ride={opened} onClose={() => setOpenId(null)} onSent={loadRequests}
+          onDismiss={() => setDismissed((d) => [...d, opened._id])} />
+      )}
       {toRate && (
         <RatePrompt ride={toRate} who={toRate.passenger?.name || 'your passenger'} onClose={() => setToRate(null)} />
       )}

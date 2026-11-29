@@ -7,6 +7,7 @@ import { api } from '../api';
 import { useSocketEvents } from '../context/SocketContext';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
+import useCountdown from '../hooks/useCountdown';
 
 const WINDOW_MS = 5 * 60 * 1000;
 const RAISE = 50;
@@ -22,17 +23,6 @@ const SHIELD = [
   { icon: IdCard, title: 'NADRA Matched', text: 'Captain verified prior to dispatch' },
 ];
 
-function useCountdown(expiresAt) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const left = Math.max(0, (expiresAt ? new Date(expiresAt).getTime() : now + WINDOW_MS) - now);
-  const s = Math.ceil(left / 1000);
-  return { left, text: `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` };
-}
-
 export default function FindingDrivers({ ride, onChange, onBack, onCancelled }) {
   const [offers, setOffers] = useState([]);
   const [nearby, setNearby] = useState(null);
@@ -40,7 +30,9 @@ export default function FindingDrivers({ ride, onChange, onBack, onCancelled }) 
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
   const [busy, setBusy] = useState(false);
-  const { left, text } = useCountdown(ride.expiresAt);
+  const left = useCountdown(ride.expiresAt);
+  const secs = Math.ceil(left / 1000);
+  const text = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
 
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;

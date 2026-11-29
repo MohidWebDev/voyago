@@ -8,7 +8,7 @@ const shortName = (n = '') => {
   return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0];
 };
 
-export default function RequestCard({ ride, onSent, onDismiss }) {
+export default function RequestCard({ ride, onSent, onDismiss, onOpen }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const offer = ride.myOffer;
@@ -31,7 +31,7 @@ export default function RequestCard({ ride, onSent, onDismiss }) {
 
   return (
     <div className="rounded-[2rem] bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-3">
+      <div className="flex cursor-pointer items-center gap-3" onClick={onOpen}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-extrabold text-brand">
           {(ride.passenger?.name || '?')[0]}
         </span>
@@ -41,6 +41,7 @@ export default function RequestCard({ ride, onSent, onDismiss }) {
             {ride.passengerRides} completed ride{ride.passengerRides === 1 ? '' : 's'} • {ride.pickupDistanceKm} km from you
           </p>
         </div>
+        <span className="ml-auto text-xs font-semibold text-brand hover:underline">View details</span>
       </div>
 
       <div className="mt-4 rounded-2xl bg-lavender/60 p-4 text-sm">
