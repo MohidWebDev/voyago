@@ -19,3 +19,14 @@ export async function reverseGeocode(lat, lng) {
 }
 
 export const DEFAULT_CENTER = [31.5204, 74.3587]; // Lahore
+
+// Road-distance estimate (straight line x 1.3), same formula as the server
+export function distanceKm(a, b) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.3;
+}
+export const etaMinutes = (km) => Math.max(1, Math.round((km / 25) * 60));
+export const formatDistance = (km) => (km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)} km`);

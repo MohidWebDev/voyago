@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import rideRoutes from './routes/rideRoutes.js';
 import placeRoutes from './routes/placeRoutes.js';
 import driverRoutes from './routes/driverRoutes.js';
+import { track } from './controllers/trackController.js';
 import { getStats } from './controllers/statsController.js';
 import asyncHandler from './middleware/asyncHandler.js';
 import { initSocket } from './socket.js';
@@ -27,6 +28,7 @@ app.use(express.json({ limit: '50kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', app: 'Voyago' }));
 app.get('/api/stats', asyncHandler(getStats));
+app.get('/api/track/:token', asyncHandler(track));
 app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
 app.use('/api/drivers', driverRoutes);

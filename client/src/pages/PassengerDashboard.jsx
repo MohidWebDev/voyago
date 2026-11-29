@@ -41,45 +41,48 @@ export default function PassengerDashboard() {
     } else setRide(r);
   }, []);
 
+  // Once a captain is assigned the ride screen takes over the whole page (own status banner)
+  const assigned = ride && ride.status !== 'requested';
+
   return (
     <div className="min-h-screen">
       <AppHeader />
 
-      <div className="bg-lavender/60">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-8">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-flex items-center gap-2 rounded-full bg-mint/70 px-3 py-1 font-semibold text-mint-dark">
-              <ShieldCheck size={14} /> 100% Women-Only Platform • Biometrically Verified Female Captains
-            </span>
-            <span className="text-gray-600">Active in Lahore, Karachi &amp; Islamabad</span>
-          </div>
-          <span className="flex items-center gap-1.5 font-semibold text-brand">
-            <Shield size={14} /> Safe Guard Punjab &amp; Sindh Police Integrated
-          </span>
-        </div>
-      </div>
-
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
-        {notice && !ride && (
-          <p className="mb-4 rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>
-        )}
-        {loading ? <p>Loading…</p> : ride ? (
-          ride.status === 'requested' ? (
-            <ActiveRide ride={ride} onChange={handleChange}
-              onBack={() => { setRide(null); setStep(draft ? 'offer' : 'route'); }}
-              onCancelled={() => { setRide(null); setDraft(null); setStep('route'); setNotice('Your ride was cancelled.'); }} />
-          ) : (
-            <div className="mx-auto max-w-3xl">
-              <ActiveRide ride={ride} onChange={handleChange} />
+      {assigned ? (
+        <ActiveRide ride={ride} onChange={handleChange} />
+      ) : (
+        <>
+          <div className="bg-lavender/60">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-8">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="inline-flex items-center gap-2 rounded-full bg-mint/70 px-3 py-1 font-semibold text-mint-dark">
+                  <ShieldCheck size={14} /> 100% Women-Only Platform • Biometrically Verified Female Captains
+                </span>
+                <span className="text-gray-600">Active in Lahore, Karachi &amp; Islamabad</span>
+              </div>
+              <span className="flex items-center gap-1.5 font-semibold text-brand">
+                <Shield size={14} /> Safe Guard Punjab &amp; Sindh Police Integrated
+              </span>
             </div>
-          )
-        ) : step === 'offer' && draft ? (
-          <ChooseRide draft={draft} onBack={() => setStep('route')}
-            onCreated={(r) => { setNotice(''); setRide(r); }} />
-        ) : (
-          <BookRide initial={draft} onContinue={(d) => { setNotice(''); setDraft(d); setStep('offer'); }} />
-        )}
-      </main>
+          </div>
+
+          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
+            {notice && !ride && (
+              <p className="mb-4 rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>
+            )}
+            {loading ? <p>Loading…</p> : ride ? (
+              <ActiveRide ride={ride} onChange={handleChange}
+                onBack={() => { setRide(null); setStep(draft ? 'offer' : 'route'); }}
+                onCancelled={() => { setRide(null); setDraft(null); setStep('route'); setNotice('Your ride was cancelled.'); }} />
+            ) : step === 'offer' && draft ? (
+              <ChooseRide draft={draft} onBack={() => setStep('route')}
+                onCreated={(r) => { setNotice(''); setRide(r); }} />
+            ) : (
+              <BookRide initial={draft} onContinue={(d) => { setNotice(''); setDraft(d); setStep('offer'); }} />
+            )}
+          </main>
+        </>
+      )}
 
       <SiteFooter />
       {toRate && (

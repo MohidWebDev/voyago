@@ -32,6 +32,9 @@ const rideSchema = new mongoose.Schema(
     completedAt: Date,
     cancelledBy: { type: String, enum: ['passenger', 'driver', 'system'] },
     expiresAt: Date, // end of the window in which captains can respond
+    startPin: { type: String, select: false }, // 4-digit code the passenger gives the captain to start the ride
+    pinAttempts: { type: Number, default: 0 },
+    shareToken: { type: String, index: true }, // public live-tracking link for family
   },
   { timestamps: true }
 );

@@ -1,6 +1,8 @@
 import Ride from '../models/Ride.js';
 import Offer from '../models/Offer.js';
+import crypto from 'crypto';
 import { distanceKm } from '../utils/fare.js';
+import { present } from './rideController.js';
 import { emitToUser, emitToDrivers } from '../socket.js';
 import { DRIVER_ACTIVE } from './driverController.js';
 
@@ -83,9 +85,15 @@ export const acceptOffer = async (req, res) => {
   // Atomic: only succeeds if the ride is still waiting for a driver
   const ride = await Ride.findOneAndUpdate(
     { _id: req.params.id, passenger: req.user._id, status: 'requested', expiresAt: { $gt: new Date() } },
-    { status: 'accepted', driver: offer.driver, finalFare: offer.price },
+    {
+      status: 'accepted',
+      driver: offer.driver,
+      finalFare: offer.price,
+      startPin: String(crypto.randomInt(1000, 10000)),
+      shareToken: crypto.randomBytes(12).toString('hex'),
+    },
     { new: true }
-  );
+  ).select('+startPin');
   if (!ride) return res.status(409).json({ message: 'This ride can no longer accept offers' });
 
   offer.status = 'accepted';
@@ -96,8 +104,7 @@ export const acceptOffer = async (req, res) => {
 
   emitToDrivers('ride:removed', { rideId: ride._id });
   emitToUser(offer.driver, 'ride:accepted', { rideId: ride._id });
-  await ride.populate('driver', DRIVER_FIELDS);
-  res.json({ ride });
+  res.json({ ride: await present(ride) });
 };
 
 // Passenger: decline one offer

@@ -20,6 +20,7 @@ const navLink = (lat, lng) =>
 export default function DriverRide({ ride, myPos, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [pin, setPin] = useState('');
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;
   const next = NEXT[ride.status];
@@ -34,7 +35,10 @@ export default function DriverRide({ ride, myPos, onChange }) {
   const advance = () =>
     run(async () => {
       if (next.status === 'completed' && !window.confirm(`Complete the ride and collect Rs ${ride.finalFare}?`)) return ride;
-      const d = await api(`/rides/${ride._id}/status`, { method: 'PATCH', body: { status: next.status } });
+      const body = { status: next.status };
+      if (next.status === 'in_progress') body.pin = pin;
+      const d = await api(`/rides/${ride._id}/status`, { method: 'PATCH', body });
+      setPin('');
       return d.ride;
     });
 
@@ -67,7 +71,20 @@ export default function DriverRide({ ride, myPos, onChange }) {
         pickup={{ lat: plat, lng: plng }} dropoff={{ lat: dlat, lng: dlng }} />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {next && <button className="btn" disabled={busy} onClick={advance}>{next.label}</button>}
+      {ride.status === 'arrived' && (
+        <div className="rounded-xl bg-white p-4 shadow">
+          <label htmlFor="pin" className="mb-1 block text-sm font-semibold">Passenger&apos;s 4-digit start PIN</label>
+          <input id="pin" inputMode="numeric" maxLength={4} placeholder="••••" value={pin} autoComplete="off"
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            className="input text-center font-mono text-2xl tracking-[0.5em]" />
+          <p className="mt-1 text-xs text-gray-500">Ask her for the PIN shown on her screen before you start.</p>
+        </div>
+      )}
+      {next && (
+        <button className="btn" disabled={busy || (ride.status === 'arrived' && pin.length !== 4)} onClick={advance}>
+          {next.label}
+        </button>
+      )}
       {toPickup && (
         <button onClick={cancel} disabled={busy}
           className="w-full rounded-lg border border-red-500 py-2.5 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60">

@@ -70,21 +70,35 @@ export const createRide = async (req, res) => {
   res.status(201).json({ ride });
 };
 
+// Ride as sent to the client: people populated, captain's trip count added, and the start PIN
+// only for the passenger
+export async function present(ride, { forDriver = false } = {}) {
+  await ride.populate(PEOPLE);
+  const out = ride.toObject();
+  if (forDriver) {
+    delete out.startPin;
+    delete out.shareToken;
+  }
+  delete out.pinAttempts;
+  if (ride.driver)
+    out.driverTrips = await Ride.countDocuments({ driver: ride.driver._id, status: 'completed' });
+  return out;
+}
+
 export const getActiveRide = async (req, res) => {
   await expireStale({ passenger: req.user._id });
-  const ride = await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }).populate(PEOPLE);
-  res.json({ ride });
+  const ride = await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }).select('+startPin');
+  res.json({ ride: ride ? await present(ride) : null });
 };
 
 export const getRide = async (req, res) => {
   await expireStale({ _id: req.params.id });
-  const ride = await Ride.findById(req.params.id);
+  const ride = await Ride.findById(req.params.id).select('+startPin');
   if (!ride) return res.status(404).json({ message: 'Ride not found' });
   const uid = String(req.user._id);
   if (String(ride.passenger) !== uid && String(ride.driver) !== uid)
     return res.status(403).json({ message: 'Not your ride' });
-  await ride.populate(PEOPLE);
-  res.json({ ride });
+  res.json({ ride: await present(ride, { forDriver: String(ride.driver) === uid }) });
 };
 
 export const cancelRide = async (req, res) => {

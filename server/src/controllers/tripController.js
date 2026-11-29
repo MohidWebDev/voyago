@@ -13,6 +13,20 @@ export const updateStatus = async (req, res) => {
   const { status } = req.body;
   if (!FLOW[status]) return res.status(400).json({ message: 'Invalid status' });
 
+  // Starting the ride needs the passenger's 4-digit PIN (limited to 5 wrong tries)
+  if (status === 'in_progress') {
+    const current = await Ride.findOne({ _id: req.params.id, driver: req.user._id, status: 'arrived' })
+      .select('+startPin');
+    if (!current)
+      return res.status(409).json({ message: 'This step is not available for the ride right now' });
+    if ((current.pinAttempts || 0) >= 5)
+      return res.status(429).json({ message: 'Too many incorrect PIN attempts. Please cancel the ride.' });
+    if (String(req.body.pin) !== current.startPin) {
+      await Ride.updateOne({ _id: current._id }, { $inc: { pinAttempts: 1 } });
+      return res.status(400).json({ message: 'Incorrect PIN. Ask the passenger for her 4-digit start PIN.' });
+    }
+  }
+
   const set = { status };
   if (status === 'in_progress') set.startedAt = new Date();
   if (status === 'completed') set.completedAt = new Date();
