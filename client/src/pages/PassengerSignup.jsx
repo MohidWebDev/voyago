@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Fingerprint, IdCard, Info, MapPinned, ShieldCheck } from 'lucide-react';
-import SiteHeader from '../components/SiteHeader';
-import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
@@ -17,8 +15,8 @@ const FEATURES = [
   { icon: MapPinned, tone: 'bg-brand-light text-brand', title: 'Instant Family Live-Tracking', text: 'One-tap WhatsApp & SMS live trip sharing with your chosen guardians.' },
 ];
 
-export default function PassengerSignup() {
-  const { user, register } = useAuth();
+export function PassengerForm() {
+  const { register } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [digits, setDigits] = useState('');
@@ -26,9 +24,6 @@ export default function PassengerSignup() {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [heroOk, setHeroOk] = useState(true);
-
-  if (user) return <Navigate to={`/${user.role}`} replace />;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -50,74 +45,71 @@ export default function PassengerSignup() {
   };
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
+      <form onSubmit={submit}>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Join Voyago&apos;s Secure Network</h1>
+        <p className="mt-2 text-sm text-gray-600">Dignified, 100% women-driven urban mobility in Pakistan.</p>
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-8">
-        <section className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          {/* Form */}
-          <div className="min-w-0 rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5 sm:p-10">
-            <form onSubmit={submit}>
-              <h1 className="text-3xl font-extrabold sm:text-4xl">Join Voyago&apos;s Secure Network</h1>
-              <p className="mt-2 text-sm text-gray-600">Dignified, 100% women-driven urban mobility in Pakistan.</p>
-
-              <div className="mt-6">
-                <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="name" className="font-semibold">Full Name <span className="text-brand">*</span></label>
-                  <span className="text-xs text-gray-500">As on CNIC</span>
-                </div>
-                <div className="flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2">
-                  <IdCard size={18} className="text-gray-400" />
-                  <input id="name" autoComplete="name" placeholder="e.g. Fatima Zahra" value={name}
-                    onChange={(e) => setName(e.target.value)} required maxLength={60}
-                    className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-gray-400" />
-                </div>
-              </div>
-
-              <div className="mt-5">
-                <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number <span className="text-brand">*</span></label>
-                <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
-                  <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
-                </p>
-              </div>
-
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="pw" className="font-semibold">Create Password <span className="text-brand">*</span></label>
-                  <span className="text-xs text-gray-500">Min. 8 characters</span>
-                </div>
-                <PasswordInput value={password} onChange={setPassword} autoComplete="new-password"
-                  placeholder="Create a strong password" />
-              </div>
-
-              <div className="mt-6 rounded-xl bg-lavender/60 p-4">
-                <label className="flex items-start gap-3 text-sm font-medium">
-                  <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
-                  I confirm I am a female passenger registering for Voyago
-                </label>
-                <p className="ml-8 mt-1 text-xs text-gray-500">
-                  By registering, you agree to our Safety Charter and Terms of Service.
-                </p>
-              </div>
-
-              {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-
-              <button disabled={busy}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-60">
-                {busy ? 'Creating account…' : <>Create Account <ArrowRight size={18} /></>}
-              </button>
-
-              <p className="mt-5 text-center text-sm text-gray-600">
-                Already have an account? <Link to="/login" className="font-bold text-brand hover:underline">Log in</Link>
-              </p>
-
-            </form>
+        <div className="mt-6">
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <label htmlFor="name" className="font-semibold">Full Name <span className="text-brand">*</span></label>
+            <span className="text-xs text-gray-500">As on CNIC</span>
           </div>
+          <div className="flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2">
+            <IdCard size={18} className="text-gray-400" />
+            <input id="name" autoComplete="name" placeholder="e.g. Fatima Zahra" value={name}
+              onChange={(e) => setName(e.target.value)} required maxLength={60}
+              className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-gray-400" />
+          </div>
+        </div>
 
-          {/* Side */}
-          <aside className="min-w-0 space-y-3">
+        <div className="mt-5">
+          <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number <span className="text-brand">*</span></label>
+          <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
+            <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
+          </p>
+        </div>
+
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <label htmlFor="pw" className="font-semibold">Create Password <span className="text-brand">*</span></label>
+            <span className="text-xs text-gray-500">Min. 8 characters</span>
+          </div>
+          <PasswordInput value={password} onChange={setPassword} autoComplete="new-password"
+            placeholder="Create a strong password" />
+        </div>
+
+        <div className="mt-6 rounded-xl bg-lavender/60 p-4">
+          <label className="flex items-start gap-3 text-sm font-medium">
+            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
+            I confirm I am a female passenger registering for Voyago
+          </label>
+          <p className="ml-8 mt-1 text-xs text-gray-500">
+            By registering, you agree to our Safety Charter and Terms of Service.
+          </p>
+        </div>
+
+        {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+        <button disabled={busy}
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-60">
+          {busy ? 'Creating account…' : <>Create Account <ArrowRight size={18} /></>}
+        </button>
+
+        <p className="mt-5 text-center text-sm text-gray-600">
+          Already have an account? <Link to="/login" className="font-bold text-brand hover:underline">Log in</Link>
+        </p>
+
+      </form>
+  );
+}
+
+export function PassengerSide() {
+  const [heroOk, setHeroOk] = useState(true);
+
+  return (
+    <>
             <div className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[470px]">
               {heroOk && (
                 <>
@@ -144,12 +136,6 @@ export default function PassengerSignup() {
               </div>
             ))}
 
-          </aside>
-        </section>
-        <div className="h-10" />
-      </main>
-
-      <SiteFooter />
-    </div>
+</>
   );
 }

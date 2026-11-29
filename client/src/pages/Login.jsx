@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Car, PersonStanding, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Car, ShieldCheck } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
+import RoleSwitch from '../components/RoleSwitch';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
@@ -41,14 +42,6 @@ export default function Login() {
     }
   };
 
-  // Plain function (not a component) so the buttons keep their DOM nodes and can animate
-  const tab = (id, Icon, label) => (
-    <button type="button" key={id} onClick={() => { setRole(id); setError(''); }} aria-pressed={role === id}
-      className={`relative z-10 flex flex-1 items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold transition-colors duration-300 ${role === id ? 'text-brand' : 'text-gray-600 hover:text-brand'}`}>
-      <Icon size={16} /> {label}
-    </button>
-  );
-
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -64,13 +57,7 @@ export default function Login() {
                 certified female captains across Pakistan.
               </p>
 
-              <div className="relative mt-6 flex max-w-md gap-1 rounded-full bg-lavender p-1">
-                {/* the white pill slides to the selected side */}
-                <span aria-hidden="true"
-                  className={`absolute bottom-1 left-1 top-1 w-[calc((100%-0.75rem)/2)] rounded-full bg-white shadow-md shadow-brand/10 transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${role === 'driver' ? 'translate-x-[calc(100%+0.25rem)]' : 'translate-x-0'}`} />
-                {tab('passenger', PersonStanding, 'Passenger')}
-                {tab('driver', Car, 'Captain')}
-              </div>
+              <RoleSwitch value={role} onChange={(r) => { setRole(r); setError(''); }} className="mt-6" />
 
               <div className="mt-6">
                 <div className="mb-2 flex items-center justify-between text-sm">
