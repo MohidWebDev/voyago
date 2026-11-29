@@ -1,20 +1,15 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  ArrowLeft, ArrowRight, BadgeCheck, Car, Lock, PersonStanding,
-  ShieldCheck, Users,
-} from 'lucide-react';
+import { ArrowRight, BadgeCheck, Car, Lock, PersonStanding, ShieldCheck, Users } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
-import useStats from '../hooks/useStats';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const stats = useStats();
   const [params] = useSearchParams();
   const [role, setRole] = useState(params.get('role') === 'driver' ? 'driver' : 'passenger');
   const [digits, setDigits] = useState(''); // the 10 digits after +92
@@ -52,19 +47,6 @@ export default function Login() {
       <SiteHeader />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <div className="flex items-center gap-2">
-            <Link to="/" className="flex items-center gap-1.5 font-medium hover:text-brand">
-              <ArrowLeft size={14} /> Back to Home
-            </Link>
-            <span className="h-1.5 w-1.5 rounded-full bg-brand/30" />
-            <span className="font-medium">Secure Sign In</span>
-          </div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold text-mint-dark">
-            <span className="h-2 w-2 rounded-full bg-mint-dark" /> NADRA Verified Shield Active
-          </span>
-        </div>
-
         <section className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
           {/* Form card */}
           <div className="relative overflow-hidden rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5 sm:p-10">
@@ -72,11 +54,7 @@ export default function Login() {
             <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-mint/30 blur-3xl" />
 
             <form onSubmit={submit} className="relative">
-              <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wide text-brand">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-light"><Lock size={18} /></span>
-                Safe &amp; Confidential Access
-              </div>
-              <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">Welcome Back</h1>
+              <h1 className="text-3xl font-extrabold sm:text-4xl">Welcome Back</h1>
               <p className="mt-2 max-w-lg text-sm text-gray-600">
                 Log in to your secure Voyago sanctuary. Reserved exclusively for women passengers and
                 certified female captains across Pakistan.
@@ -90,7 +68,6 @@ export default function Login() {
               <div className="mt-6">
                 <div className="mb-2 flex items-center justify-between text-sm">
                   <label htmlFor="phone" className="font-semibold">Registered Mobile Number <span className="text-brand">*</span></label>
-                  <span className="hidden items-center gap-1 text-xs text-mint-dark sm:flex"><BadgeCheck size={14} /> NADRA Linked</span>
                 </div>
                 <PhoneInput value={digits} onChange={setDigits} />
               </div>
@@ -111,13 +88,13 @@ export default function Login() {
 
               <button disabled={busy}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-60">
-                {busy ? 'Logging in…' : <>Log In Securely <ArrowRight size={18} /></>}
+                {busy ? 'Logging in…' : <>Log In <ArrowRight size={18} /></>}
               </button>
 
               <p className="mt-6 text-center text-sm text-gray-600">
                 First time using Voyago?{' '}
                 <Link to={`/register?role=${role}`} className="font-bold text-brand underline">
-                  Create your Woman-Verified Profile
+                  Create Account
                 </Link>
               </p>
 
@@ -136,26 +113,7 @@ export default function Login() {
                   <BadgeCheck size={14} className="text-brand" /> 100% Women-Only Platform
                 </span>
               </div>
-              <ShieldCheck className="mx-auto my-6 text-brand/80" size={110} strokeWidth={1.2} />
-              <div className="space-y-3">
-                <div className="rounded-2xl bg-white/90 p-4 backdrop-blur">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand">Our Sacred Promise</p>
-                  <p className="mt-2 text-sm text-gray-700">
-                    "Every ride is tracked with live biometric checkpoints and managed by all-women control
-                    centers for uncompromised dignity."
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 rounded-2xl bg-brand-dark py-3 text-center text-white">
-                  <div>
-                    <p className="text-lg font-extrabold">{stats?.ridesCompleted == null ? '–' : stats.ridesCompleted.toLocaleString()}</p>
-                    <p className="text-xs text-white/70">Safe Rides</p>
-                  </div>
-                  <div>
-                    <p className="text-lg font-extrabold">{stats?.captainRating == null ? '–' : `${stats.captainRating.toFixed(2)} ★`}</p>
-                    <p className="text-xs text-white/70">Trust Score</p>
-                  </div>
-                </div>
-              </div>
+              <ShieldCheck className="m-auto text-brand/80" size={110} strokeWidth={1.2} />
             </div>
 
             <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
