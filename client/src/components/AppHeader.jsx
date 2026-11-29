@@ -34,37 +34,37 @@ export default function AppHeader() {
 
   const link = (n, cls) => (
     <Link key={n.to} to={n.to}
-      className={`${cls} flex items-center justify-center gap-2 rounded-full px-4 py-2 transition ${pathname === n.to ? 'bg-white text-brand shadow-sm' : 'text-gray-700 hover:bg-white/60 hover:text-brand'}`}>
+      className={`${cls} flex items-center justify-center gap-2 rounded-full px-4 py-2 transition ${pathname === n.to ? 'bg-white text-brand shadow-sm' : 'text-white/90 hover:bg-white/15 hover:text-white'}`}>
       <n.icon size={15} /> {n.label}
     </Link>
   );
 
   return (
-    <header className={`sticky top-0 z-[1100] bg-white/80 backdrop-blur-xl transition-shadow ${scrolled ? 'shadow-[0_10px_30px_-14px_rgba(208,26,77,0.35)]' : 'shadow-none'}`}>
-      <div className="h-[3px] bg-gradient-to-r from-brand via-pink-400 to-mint" />
+    <header className={`sticky top-0 z-[1100] bg-gradient-to-r from-[#B8123F] via-brand to-[#A8123C] text-white transition-shadow ${scrolled ? 'shadow-xl shadow-brand/40' : 'shadow-md shadow-brand/25'}`}>
+      <div className="h-[3px] bg-gradient-to-r from-pink-200 via-white/70 to-mint" />
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
-        <Link to="/" aria-label="Voyago home"><Logo /></Link>
+        <Link to="/" aria-label="Voyago home"><Logo light /></Link>
 
-        <nav className="hidden items-center gap-1 rounded-full bg-lavender/70 p-1 text-sm font-medium ring-1 ring-brand/5 md:flex">
+        <nav className="hidden items-center gap-1 rounded-full bg-white/15 p-1 text-sm font-medium ring-1 ring-white/20 md:flex">
           {items.map((n) => link(n, ''))}
         </nav>
 
         <div className="flex items-center gap-3">
           <div className="relative" ref={menuRef}>
             <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
-              className="flex items-center gap-2 rounded-full bg-lavender/70 py-1 pl-1 pr-3 ring-1 ring-brand/5 transition hover:bg-lavender">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#F2527A] to-[#A8123C] text-sm font-extrabold text-white shadow-sm">
+              className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1 pr-3 text-white ring-1 ring-white/20 transition hover:bg-white/25">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-extrabold text-brand shadow-sm">
                 {user.name[0].toUpperCase()}
               </span>
               <span className="hidden text-left leading-tight sm:block">
                 <span className="block text-sm font-semibold">{shortName}</span>
-                <Rating value={user.rating} />
+                <Rating value={user.rating} light />
               </span>
-              <ChevronDown size={14} className={`text-gray-500 transition ${open ? 'rotate-180' : ''}`} />
+              <ChevronDown size={14} className={`text-white/80 transition ${open ? 'rotate-180' : ''}`} />
             </button>
 
             {open && (
-              <div role="menu" className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl bg-white shadow-xl shadow-brand/10 ring-1 ring-black/5">
+              <div role="menu" className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl bg-white text-ink shadow-xl shadow-brand/20 ring-1 ring-black/5">
                 <div className="bg-gradient-to-br from-brand-light to-lavender p-4">
                   <p className="font-extrabold">{user.name}</p>
                   <p className="mt-1 flex items-center gap-2 text-xs">
@@ -86,7 +86,7 @@ export default function AppHeader() {
       </div>
 
       {/* Phones: the two main pages as a segmented control */}
-      <nav className="mx-4 mb-3 grid grid-cols-2 gap-1 rounded-full bg-lavender/70 p-1 text-sm font-medium ring-1 ring-brand/5 md:hidden">
+      <nav className="mx-4 mb-3 grid grid-cols-2 gap-1 rounded-full bg-white/15 p-1 text-sm font-medium ring-1 ring-white/20 md:hidden">
         {items.map((n) => link(n, ''))}
       </nav>
     </header>

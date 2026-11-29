@@ -1,8 +1,8 @@
-export default function Rating({ value, count }) {
-  if (!value) return <span className="text-xs text-gray-500">New</span>;
+export default function Rating({ value, count, light = false }) {
+  if (!value) return <span className={`text-xs ${light ? 'text-white/80' : 'text-gray-500'}`}>New</span>;
   return (
     <span className="text-sm">
-      ⭐ {value.toFixed(1)}{count ? <span className="text-gray-500"> ({count})</span> : null}
+      ⭐ {value.toFixed(1)}{count ? <span className={light ? 'text-white/70' : 'text-gray-500'}> ({count})</span> : null}
     </span>
   );
 }

@@ -1,9 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  ArrowRight, CircleCheck, EyeOff, Fingerprint, IdCard, Lock, PersonStanding, Car,
-  RadioTower, Route, Shield, ShieldCheck, Smartphone, Users,
-} from 'lucide-react';
+import { ArrowRight, CircleCheck, EyeOff, Fingerprint, IdCard, PersonStanding, Car, RadioTower, Route, Shield, ShieldCheck, Smartphone, Users } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
@@ -36,6 +33,7 @@ function Bullets({ items }) {
 export default function Welcome() {
   const stats = useStats(); // live numbers; dashes if the API is unreachable
   const { hash } = useLocation();
+  const [heroOk, setHeroOk] = useState(true);
 
   // Jump to a section when arriving via /#journey or /#safety
   useEffect(() => {
@@ -50,27 +48,10 @@ export default function Welcome() {
       <SiteHeader />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
-        {/* Trust banner */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 shadow-sm">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mint text-mint-dark">
-              <ShieldCheck size={18} />
-            </span>
-            <b>NADRA Verified &amp; 100% Female Drivers</b>
-            <span className="hidden text-gray-500 sm:inline">• Active in Lahore, Karachi &amp; Islamabad</span>
-          </div>
-          <span className="flex items-center gap-1.5 text-xs font-bold text-brand">
-            <Shield size={14} /> Women-to-Women Mobility Sanctuary
-          </span>
-        </div>
-
         {/* Hero */}
         <section className="grid gap-10 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:py-14">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-light px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-brand">
-              <Lock size={12} /> Zero strangers. Verified safe haven.
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
               Every Ride, <em className="font-serif font-bold text-brand">Safe</em> &amp; Dignified.
             </h1>
             <p className="mt-5 max-w-xl text-gray-600">
@@ -90,7 +71,6 @@ export default function Welcome() {
             <div id="journey" className="mt-10 scroll-mt-24">
               <div className="mb-3 flex items-end justify-between text-xs">
                 <h2 className="font-bold uppercase tracking-wide">Choose your journey</h2>
-                <span className="text-gray-500">Tap to enter instant access</span>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="flex flex-col rounded-3xl bg-white p-6 shadow-lg shadow-brand/5">
@@ -141,12 +121,20 @@ export default function Welcome() {
 
           {/* Visual + live stats */}
           <aside>
-            <div className="relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-6 shadow-xl shadow-brand/10 lg:min-h-[480px]">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold">
+            <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-6 shadow-xl shadow-brand/10 lg:min-h-[520px]">
+              {/* Photo: put your image at client/public/hero.jpg (falls back to the pink panel if it is missing) */}
+              {heroOk && (
+                <>
+                  <img src="/hero.jpg" alt="A woman riding safely with a Voyago captain" onError={() => setHeroOk(false)}
+                    className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+                </>
+              )}
+              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold">
                 <span className="h-2 w-2 rounded-full bg-mint-dark" /> Verified Safe Corridor
               </span>
-              <ShieldCheck className="mx-auto text-brand/80" size={120} strokeWidth={1.2} />
-              <div className="flex items-center gap-2 rounded-2xl bg-white/80 p-3 text-sm font-semibold backdrop-blur">
+              {!heroOk && <ShieldCheck className="mx-auto text-brand/80" size={120} strokeWidth={1.2} />}
+              <div className="relative flex items-center gap-2 rounded-2xl bg-white/85 p-3 text-sm font-semibold backdrop-blur">
                 <ShieldCheck size={18} className="text-mint-dark" /> Verified Passenger &amp; Captain Network
               </div>
             </div>
