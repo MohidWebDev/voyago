@@ -41,6 +41,8 @@ export const register = async (req, res) => {
   if (femaleConfirmed !== true)
     return res.status(400).json({ message: 'Voyago is for women only. Please confirm to continue.' });
   if (role === 'driver') {
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password))
+      return res.status(400).json({ message: 'Password must include letters and numbers' });
     if (!['bike', 'rickshaw', 'car'].includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
       return res.status(400).json({ message: 'Drivers must provide a valid vehicle type and number' });
   }
@@ -56,7 +58,11 @@ export const register = async (req, res) => {
     role,
     vehicle:
       role === 'driver'
-        ? { type: vehicle.type, number: vehicle.number.trim(), model: isStr(vehicle.model) ? vehicle.model.trim() : undefined }
+        ? {
+            type: vehicle.type,
+            number: vehicle.number.trim().toUpperCase().slice(0, 20),
+            model: isStr(vehicle.model) && vehicle.model.trim() ? vehicle.model.trim().slice(0, 40) : undefined,
+          }
         : undefined,
   });
   send(res, 201, user);

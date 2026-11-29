@@ -3,16 +3,16 @@ import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Welcome from './pages/Welcome';
 import Login from './pages/Login';
-import Register from './pages/Register';
+import CaptainSignup from './pages/CaptainSignup';
 import PassengerSignup from './pages/PassengerSignup';
 import PassengerDashboard from './pages/PassengerDashboard';
 import History from './pages/History';
 import DriverDashboard from './pages/DriverDashboard';
 
-// Passenger sign-up has its own screen; the captain screen will replace the old form
+// Each role has its own sign-up screen, chosen by ?role=
 function SignupRoute() {
   const [params] = useSearchParams();
-  return params.get('role') === 'driver' ? <Register /> : <PassengerSignup />;
+  return params.get('role') === 'driver' ? <CaptainSignup /> : <PassengerSignup />;
 }
 
 function Home() {

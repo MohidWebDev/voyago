@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Car, Headset, Lock, PersonStanding,
   ShieldCheck, Users,
@@ -15,7 +15,8 @@ export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const stats = useStats();
-  const [role, setRole] = useState('passenger');
+  const [params] = useSearchParams();
+  const [role, setRole] = useState(params.get('role') === 'driver' ? 'driver' : 'passenger');
   const [digits, setDigits] = useState(''); // the 10 digits after +92
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);

@@ -8,24 +8,8 @@ import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
+import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
-
-// 0-4 score: length, mixed case, digit, symbol
-function strength(pw) {
-  let n = 0;
-  if (pw.length >= 8) n++;
-  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) n++;
-  if (/\d/.test(pw)) n++;
-  if (/[^A-Za-z0-9]/.test(pw)) n++;
-  return n;
-}
-const LEVELS = [
-  { label: 'Too short', color: 'bg-gray-300', text: 'text-gray-500' },
-  { label: 'Weak', color: 'bg-red-500', text: 'text-red-600' },
-  { label: 'Fair', color: 'bg-amber-400', text: 'text-amber-600' },
-  { label: 'Good', color: 'bg-lime-500', text: 'text-lime-700' },
-  { label: 'Strong & Encrypted', color: 'bg-mint-dark', text: 'text-mint-dark' },
-];
 
 const FEATURES = [
   { icon: Fingerprint, tone: 'bg-mint text-mint-dark', title: 'CNIC & Biometric Security', text: 'Every captain and passenger is verified to guarantee a strictly women-only ecosystem.' },
@@ -44,10 +28,6 @@ export default function PassengerSignup() {
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to={`/${user.role}`} replace />;
-
-  const score = password ? Math.max(strength(password), 1) : 0;
-  const level = password.length < 8 ? LEVELS[password ? 1 : 0] : LEVELS[score];
-  const bars = password.length < 8 ? (password ? 1 : 0) : score;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -121,14 +101,7 @@ export default function PassengerSignup() {
                 </div>
                 <PasswordInput value={password} onChange={setPassword} autoComplete="new-password"
                   placeholder="Create a strong password" />
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="grid flex-1 grid-cols-4 gap-2">
-                    {[1, 2, 3, 4].map((i) => (
-                      <span key={i} className={`h-1.5 rounded-full ${i <= bars ? level.color : 'bg-gray-200'}`} />
-                    ))}
-                  </div>
-                  {password && <span className={`text-xs font-semibold ${level.text}`}>{level.label}</span>}
-                </div>
+                <PasswordStrength password={password} />
               </div>
 
               <div className="mt-6 rounded-xl bg-lavender/60 p-4">
