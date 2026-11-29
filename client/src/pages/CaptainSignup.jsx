@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Heart, Headset, IdCard, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, Headset, IdCard, Hash, CarFront } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
+import { GLASS } from '../glass';
+import HeroCaption from '../components/HeroCaption';
+
+// Photo for the side panel: client/public/captain-hero.webp, falling back to the login photo, then to the pink panel
+const HERO_URLS = ['/captain-hero.webp', '/login-hero.webp'];
 
 const VEHICLES = [
   { id: 'bike', label: 'Bike / Scooty', icon: Bike },
@@ -35,6 +40,8 @@ export default function CaptainSignup() {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [heroIdx, setHeroIdx] = useState(0); // which photo is showing; past the end = no photo
+  const heroOk = heroIdx < HERO_URLS.length;
 
   if (user) return <Navigate to={`/${user.role}`} replace />;
 
@@ -149,39 +156,33 @@ export default function CaptainSignup() {
           </div>
 
           {/* Side */}
-          <aside className="min-w-0 space-y-4">
-            <div className="flex min-h-[320px] flex-col justify-between rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[480px]">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold">
-                <BadgeCheck size={14} className="text-brand" /> 100% Women-Only Community
+          <aside className="min-w-0 space-y-3">
+            <div className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[470px]">
+              {heroOk && (
+                <>
+                  <img src={HERO_URLS[heroIdx]} alt="A captain greeting a passenger beside her car"
+                    onError={() => setHeroIdx((i) => i + 1)}
+                    className="absolute inset-0 h-full w-full object-cover object-[30%_50%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
+                </>
+              )}
+              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
+                <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Community
               </span>
-              <Car className="mx-auto text-brand/80" size={100} strokeWidth={1.2} />
-              <div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-xs font-bold text-mint-dark">
-                  <span className="h-2 w-2 rounded-full bg-mint-dark" /> Daily Payouts
-                </span>
-                <p className="mt-3 text-xl font-bold leading-snug">
-                  &ldquo;Drive respectfully on your schedule with 100% female passengers and guaranteed security dispatch.&rdquo;
-                </p>
-              </div>
+              {!heroOk && <Car className="m-auto text-brand/80" size={100} strokeWidth={1.2} />}
+              <HeroCaption onPhoto={heroOk} label="Drive with Dignity"
+                quote="Drive respectfully on your schedule with 100% female passengers and guaranteed security dispatch." />
             </div>
 
-            <div className="rounded-[2rem] bg-white p-5 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-bold">Why Women Choose to Drive with Voyago</h2>
-                <Heart size={20} className="shrink-0 text-brand" />
+            {WHY.map(({ icon: Icon, tone, title, text }) => (
+              <div key={title} className="flex items-start gap-4 rounded-2xl bg-white p-4 shadow-sm">
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon size={20} /></span>
+                <div>
+                  <p className="font-bold">{title}</p>
+                  <p className="mt-1 text-sm text-gray-600">{text}</p>
+                </div>
               </div>
-              <div className="space-y-3">
-                {WHY.map(({ icon: Icon, tone, title, text }) => (
-                  <div key={title} className="flex items-start gap-4 rounded-xl bg-lavender/50 p-4">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon size={20} /></span>
-                    <div>
-                      <p className="font-bold">{title}</p>
-                      <p className="mt-1 text-sm text-gray-600">{text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            ))}
           </aside>
         </section>
         <div className="h-10" />
