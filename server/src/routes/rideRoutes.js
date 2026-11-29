@@ -5,12 +5,14 @@ import {
   estimate, createRide, getActiveRide, getRide, cancelRide,
 } from '../controllers/rideController.js';
 import { createOffer, listOffers, acceptOffer, rejectOffer } from '../controllers/offerController.js';
+import { nearby } from '../controllers/nearbyController.js';
 import { updateStatus, driverCancel } from '../controllers/tripController.js';
 import { getHistory, rateRide } from '../controllers/historyController.js';
 
 const router = Router();
 router.use(protect);
 router.post('/estimate', requireRole('passenger'), estimate);
+router.post('/nearby', requireRole('passenger'), asyncHandler(nearby));
 router.post('/', requireRole('passenger'), asyncHandler(createRide));
 router.get('/active', requireRole('passenger'), asyncHandler(getActiveRide));
 router.get('/history', asyncHandler(getHistory)); // before '/:id'

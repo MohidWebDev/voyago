@@ -9,4 +9,3 @@ html { scroll-behavior: smooth; }
   .btn { @apply w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60; }
 }
 
-.dropoff-marker { filter: hue-rotate(150deg); }

@@ -11,6 +11,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['passenger', 'driver'], required: true },
     rating: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
+    // Passenger shortcuts (Home / Office / University)
+    savedPlaces: {
+      home: { address: String, lat: Number, lng: Number },
+      office: { address: String, lat: Number, lng: Number },
+      uni: { address: String, lat: Number, lng: Number },
+    },
     // Driver-only live state
     isOnline: { type: Boolean, default: false },
     location: {

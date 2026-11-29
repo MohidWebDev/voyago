@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import Layout from '../components/Layout';
-import RequestRide from '../components/RequestRide';
+import { Shield, ShieldCheck } from 'lucide-react';
+import AppHeader from '../components/AppHeader';
+import SiteFooter from '../components/SiteFooter';
+import BookRide from '../components/BookRide';
 import ActiveRide from '../components/ActiveRide';
 import RatePrompt from '../components/RatePrompt';
 import { api } from '../api';
@@ -19,26 +21,50 @@ export default function PassengerDashboard() {
 
   const handleChange = useCallback((r) => {
     if (r.status === 'cancelled') {
-      setNotice(r.cancelledBy === 'driver' ? 'The driver cancelled the ride. You can request a new one.' : 'Your ride was cancelled.');
+      setNotice(r.cancelledBy === 'driver' ? 'The captain cancelled the ride. You can request a new one.' : 'Your ride was cancelled.');
       setRide(null);
-    }
-    else if (r.status === 'completed') {
-      setToRate(r); setNotice(`Ride completed. Please pay Rs ${r.finalFare} in cash. Thanks for riding with Voyago!`); setRide(null); }
-    else setRide(r);
+    } else if (r.status === 'completed') {
+      setToRate(r);
+      setNotice(`Ride completed. Please pay PKR ${r.finalFare} in cash. Thanks for riding with Voyago!`);
+      setRide(null);
+    } else setRide(r);
   }, []);
 
   return (
-    <Layout title={ride ? 'Your ride' : 'Book a ride'}>
-      {notice && !ride && (
-        <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>
-      )}
-      {loading ? <p>Loading…</p> : ride
-        ? <ActiveRide ride={ride} onChange={handleChange} />
-        : <RequestRide onCreated={(r) => { setNotice(''); setRide(r); }} />}
+    <div className="min-h-screen">
+      <AppHeader />
+
+      <div className="bg-lavender/60">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-8">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-2 rounded-full bg-mint/70 px-3 py-1 font-semibold text-mint-dark">
+              <ShieldCheck size={14} /> 100% Women-Only Platform • Biometrically Verified Female Captains
+            </span>
+            <span className="text-gray-600">Active in Lahore, Karachi &amp; Islamabad</span>
+          </div>
+          <span className="flex items-center gap-1.5 font-semibold text-brand">
+            <Shield size={14} /> Safe Guard Punjab &amp; Sindh Police Integrated
+          </span>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
+        {notice && !ride && (
+          <p className="mb-4 rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>
+        )}
+        {loading ? <p>Loading…</p> : ride ? (
+          <div className="mx-auto max-w-3xl">
+            <ActiveRide ride={ride} onChange={handleChange} />
+          </div>
+        ) : (
+          <BookRide onCreated={(r) => { setNotice(''); setRide(r); }} />
+        )}
+      </main>
+
+      <SiteFooter />
       {toRate && (
-        <RatePrompt ride={toRate} who={toRate.driver?.name || 'your driver'}
-          onClose={() => setToRate(null)} />
+        <RatePrompt ride={toRate} who={toRate.driver?.name || 'your captain'} onClose={() => setToRate(null)} />
       )}
-    </Layout>
+    </div>
   );
 }

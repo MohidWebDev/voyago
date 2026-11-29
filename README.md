@@ -73,7 +73,10 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | POST | `/api/auth/register` | | `name, phone, password, role, vehicle{type,number,model}` (driver) |
 | POST | `/api/auth/login` | | `phone, password` |
 | GET | `/api/auth/me` | any | Current user |
-| POST | `/api/rides/estimate` | passenger | Distance and suggested fare per vehicle |
+| GET | `/api/stats` | public | Completed rides and average captain rating |
+| POST | `/api/rides/estimate` | passenger | Distance, duration and suggested fare per vehicle |
+| POST | `/api/rides/nearby` | passenger | `{lat, lng}`: free captains within 5 km, ETA per vehicle, closest captain |
+| PUT / DELETE | `/api/places/:key` | passenger | Save or remove a Home / Office / University shortcut (`home`, `office`, `uni`) |
 | POST | `/api/rides` | passenger | Request a ride |
 | GET | `/api/rides/active` | passenger | Current active ride |
 | GET | `/api/rides/history` | any | Past rides |

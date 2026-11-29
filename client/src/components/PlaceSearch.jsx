@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { searchPlaces } from '../geo';
 
-// Text box with Nominatim suggestions. `value` is the chosen address text.
-export default function PlaceSearch({ label, value, active, onFocus, onSelect, extra }) {
+// Rounded text field with Nominatim suggestions. `value` is the chosen address text.
+export default function PlaceSearch({ id, placeholder, icon: Icon, value, active, onFocus, onSelect }) {
   const [text, setText] = useState(value || '');
   const [results, setResults] = useState([]);
 
@@ -16,20 +16,16 @@ export default function PlaceSearch({ label, value, active, onFocus, onSelect, e
 
   return (
     <div className="relative">
-      <div className="flex gap-2">
-        <input
-          className={`input ${active ? 'ring-2 ring-brand' : ''}`}
-          placeholder={label}
-          value={text}
-          onFocus={onFocus}
+      <div className={`flex items-center gap-3 rounded-full bg-white px-4 py-3 shadow-sm ring-brand ${active ? 'ring-2' : 'ring-1 ring-brand/10'}`}>
+        {Icon && <Icon size={18} className="shrink-0 text-brand" />}
+        <input id={id} placeholder={placeholder} value={text} onFocus={onFocus}
           onChange={(e) => setText(e.target.value)}
-        />
-        {extra}
+          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400" />
       </div>
       {results.length > 0 && (
-        <ul className="absolute z-[1000] mt-1 max-h-56 w-full overflow-auto rounded-lg border bg-white shadow">
+        <ul className="absolute z-[1000] mt-1 max-h-56 w-full overflow-auto rounded-xl border bg-white shadow-lg">
           {results.map((r, i) => (
-            <li key={i} className="cursor-pointer px-3 py-2 text-sm hover:bg-gray-100"
+            <li key={i} className="cursor-pointer px-4 py-2 text-sm hover:bg-brand-light"
               onClick={() => { setResults([]); onSelect(r); }}>
               {r.address}
             </li>

@@ -31,7 +31,8 @@ export const estimate = (req, res) => {
     return res.status(400).json({ message: 'Valid pickup and dropoff are required' });
   const km = distanceKm([pickup.lng, pickup.lat], [dropoff.lng, dropoff.lat]);
   const fares = Object.fromEntries(VEHICLE_TYPES.map((t) => [t, suggestFare(t, km)]));
-  res.json({ distanceKm: km, fares });
+  // ~30 km/h average city speed
+  res.json({ distanceKm: km, durationMin: Math.max(2, Math.round((km / 30) * 60)), fares });
 };
 
 export const createRide = async (req, res) => {

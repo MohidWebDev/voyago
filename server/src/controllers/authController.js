@@ -5,19 +5,22 @@ import { normalizePhone, PHONE_RE } from '../utils/phone.js';
 const signToken = (id, expiresIn = '7d') =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn });
 
-const send = (res, status, user, expiresIn) =>
-  res.status(status).json({
-    token: signToken(user._id, expiresIn),
-    user: {
-      id: user._id,
-      name: user.name,
-      phone: user.phone,
-      role: user.role,
-      rating: user.rating,
-      vehicle: user.vehicle,
-    },
-  });
+const publicUser = (u) => {
+  const o = u.toObject ? u.toObject() : u;
+  return {
+    id: o._id,
+    name: o.name,
+    phone: o.phone,
+    role: o.role,
+    rating: o.rating,
+    ratingCount: o.ratingCount,
+    vehicle: o.vehicle,
+    savedPlaces: o.savedPlaces || {},
+  };
+};
 
+const send = (res, status, user, expiresIn) =>
+  res.status(status).json({ token: signToken(user._id, expiresIn), user: publicUser(user) });
 
 const isStr = (v) => typeof v === 'string';
 
@@ -92,9 +95,4 @@ export const login = async (req, res) => {
   send(res, 200, user, remember ? '30d' : '1d');
 };
 
-export const me = (req, res) => {
-  const u = req.user;
-  res.json({
-    user: { id: u._id, name: u.name, phone: u.phone, role: u.role, rating: u.rating, vehicle: u.vehicle },
-  });
-};
+export const me = (req, res) => res.json({ user: publicUser(req.user) });

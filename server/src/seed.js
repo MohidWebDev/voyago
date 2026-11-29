@@ -18,7 +18,7 @@ for (const u of demo) {
     console.log(`exists  ${u.phone} (${u.role})`);
     continue;
   }
-  await User.create({ ...u, password: PASSWORD });
+  await User.create({ ...u, password: PASSWORD, femaleConfirmed: true });
   console.log(`created ${u.phone} (${u.role}) ${u.name}`);
 }
 console.log(`\nAll demo accounts use the password: ${PASSWORD}`);
