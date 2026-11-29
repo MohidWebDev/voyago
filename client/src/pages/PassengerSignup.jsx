@@ -7,6 +7,10 @@ import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
+import { GLASS } from '../glass';
+
+// Photo for the side panel: client/public/signup-hero.webp (the pink panel is shown if it is missing)
+const HERO_URL = '/signup-hero.webp';
 
 const FEATURES = [
   { icon: Fingerprint, tone: 'bg-mint text-mint-dark', title: 'CNIC & Biometric Security', text: 'Every captain and passenger is verified to guarantee a strictly women-only ecosystem.' },
@@ -22,6 +26,7 @@ export default function PassengerSignup() {
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [heroOk, setHeroOk] = useState(true);
 
   if (user) return <Navigate to={`/${user.role}`} replace />;
 
@@ -114,14 +119,22 @@ export default function PassengerSignup() {
 
           {/* Side */}
           <aside className="min-w-0 space-y-3">
-            <div className="flex min-h-[320px] flex-col justify-between rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[420px]">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold">
-                <BadgeCheck size={14} className="text-brand" /> 100% Women-Only Community
+            <div className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-light via-pink-100 to-lavender p-5 shadow-xl shadow-brand/10 lg:min-h-[470px]">
+              {heroOk && (
+                <>
+                  <img src={HERO_URL} alt="A smiling woman checking her phone beside a car on a busy city street"
+                    onError={() => setHeroOk(false)}
+                    className="absolute inset-0 h-full w-full object-cover object-[58%_25%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
+                </>
+              )}
+              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
+                <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Community
               </span>
-              <ShieldCheck className="mx-auto text-brand/80" size={100} strokeWidth={1.2} />
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-brand">A Dignified Circle of Trust</p>
-                <p className="mt-2 text-xl font-bold leading-snug">
+              {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={100} strokeWidth={1.2} />}
+              <div className="relative">
+                <p className={`text-[11px] font-bold uppercase tracking-wide ${heroOk ? 'text-pink-200 [text-shadow:0_1px_2px_rgba(0,0,0,0.4)]' : 'text-brand'}`}>A Dignified Circle of Trust</p>
+                <p className={`mt-2 text-xl font-bold leading-snug ${heroOk ? 'text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]' : ''}`}>
                   &quot;Travel freely, safely, and without compromise across every neighborhood.&quot;
                 </p>
               </div>
