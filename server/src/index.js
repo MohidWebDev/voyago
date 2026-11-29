@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
+import rideRoutes from './routes/rideRoutes.js';
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
@@ -10,6 +11,7 @@ app.use(express.json());
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', app: 'Voyago' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/rides', rideRoutes);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 // eslint-disable-next-line no-unused-vars

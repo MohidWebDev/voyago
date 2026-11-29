@@ -1,14 +1,34 @@
+import { useCallback, useEffect, useState } from 'react';
 import Layout from '../components/Layout';
-import { useAuth } from '../context/AuthContext';
+import RequestRide from '../components/RequestRide';
+import ActiveRide from '../components/ActiveRide';
+import { api } from '../api';
 
 export default function PassengerDashboard() {
-  const { user } = useAuth();
+  const [ride, setRide] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    api('/rides/active')
+      .then((d) => setRide(d.ride))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleChange = useCallback((r) => {
+    if (r.status === 'cancelled') { setNotice('Your ride was cancelled.'); setRide(null); }
+    else if (r.status === 'completed') { setNotice('Ride completed. Thanks for riding with Voyago!'); setRide(null); }
+    else setRide(r);
+  }, []);
+
   return (
-    <Layout title="Passenger Dashboard">
-      <div className="rounded-xl bg-white p-6 shadow">
-        <p className="text-lg">Welcome, {user.name} 👋</p>
-        <p className="mt-2 text-gray-500">Ride requests are coming in Phase 2.</p>
-      </div>
+    <Layout title={ride ? 'Your ride' : 'Book a ride'}>
+      {notice && !ride && (
+        <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>
+      )}
+      {loading ? <p>Loading…</p> : ride
+        ? <ActiveRide ride={ride} onChange={handleChange} />
+        : <RequestRide onCreated={(r) => { setNotice(''); setRide(r); }} />}
     </Layout>
   );
 }

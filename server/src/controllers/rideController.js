@@ -1,0 +1,82 @@
+import Ride from '../models/Ride.js';
+import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
+
+const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
+
+const validPoint = (p) =>
+  p &&
+  typeof p.address === 'string' &&
+  p.address.trim() &&
+  Number.isFinite(p.lat) &&
+  Number.isFinite(p.lng) &&
+  Math.abs(p.lat) <= 90 &&
+  Math.abs(p.lng) <= 180;
+
+const toGeo = (p) => ({
+  address: p.address.trim(),
+  location: { type: 'Point', coordinates: [p.lng, p.lat] },
+});
+
+// Price estimates for every vehicle type for a given pickup/dropoff
+export const estimate = (req, res) => {
+  const { pickup, dropoff } = req.body;
+  if (!validPoint(pickup) || !validPoint(dropoff))
+    return res.status(400).json({ message: 'Valid pickup and dropoff are required' });
+  const km = distanceKm([pickup.lng, pickup.lat], [dropoff.lng, dropoff.lat]);
+  const fares = Object.fromEntries(VEHICLE_TYPES.map((t) => [t, suggestFare(t, km)]));
+  res.json({ distanceKm: km, fares });
+};
+
+export const createRide = async (req, res) => {
+  const { pickup, dropoff, vehicleType, offeredFare } = req.body;
+  if (!validPoint(pickup) || !validPoint(dropoff))
+    return res.status(400).json({ message: 'Valid pickup and dropoff are required' });
+  if (!VEHICLE_TYPES.includes(vehicleType))
+    return res.status(400).json({ message: 'Invalid vehicle type' });
+  const fare = Number(offeredFare);
+  if (!Number.isFinite(fare) || fare < 50 || fare > 100000)
+    return res.status(400).json({ message: 'Enter a fare between Rs 50 and Rs 100,000' });
+
+  if (await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }))
+    return res.status(409).json({ message: 'You already have an active ride' });
+
+  const km = distanceKm([pickup.lng, pickup.lat], [dropoff.lng, dropoff.lat]);
+  if (km < 0.2)
+    return res.status(400).json({ message: 'Pickup and dropoff are too close' });
+
+  const ride = await Ride.create({
+    passenger: req.user._id,
+    pickup: toGeo(pickup),
+    dropoff: toGeo(dropoff),
+    vehicleType,
+    distanceKm: km,
+    suggestedFare: suggestFare(vehicleType, km),
+    offeredFare: Math.round(fare),
+  });
+  res.status(201).json({ ride });
+};
+
+export const getActiveRide = async (req, res) => {
+  const ride = await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } });
+  res.json({ ride });
+};
+
+export const getRide = async (req, res) => {
+  const ride = await Ride.findById(req.params.id);
+  if (!ride) return res.status(404).json({ message: 'Ride not found' });
+  const uid = String(req.user._id);
+  if (String(ride.passenger) !== uid && String(ride.driver) !== uid)
+    return res.status(403).json({ message: 'Not your ride' });
+  res.json({ ride });
+};
+
+export const cancelRide = async (req, res) => {
+  const ride = await Ride.findOne({ _id: req.params.id, passenger: req.user._id });
+  if (!ride) return res.status(404).json({ message: 'Ride not found' });
+  if (!['requested', 'accepted', 'arrived'].includes(ride.status))
+    return res.status(400).json({ message: 'This ride can no longer be cancelled' });
+  ride.status = 'cancelled';
+  ride.cancelledBy = 'passenger';
+  await ride.save();
+  res.json({ ride });
+};

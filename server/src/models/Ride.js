@@ -1,0 +1,39 @@
+import mongoose from 'mongoose';
+
+const pointSchema = new mongoose.Schema(
+  {
+    address: { type: String, required: true, trim: true },
+    // GeoJSON order: [lng, lat]
+    location: {
+      type: { type: String, enum: ['Point'], default: 'Point' },
+      coordinates: { type: [Number], required: true },
+    },
+  },
+  { _id: false }
+);
+
+const rideSchema = new mongoose.Schema(
+  {
+    passenger: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    driver: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    pickup: { type: pointSchema, required: true },
+    dropoff: { type: pointSchema, required: true },
+    vehicleType: { type: String, enum: ['bike', 'rickshaw', 'car'], required: true },
+    distanceKm: { type: Number, required: true },
+    suggestedFare: { type: Number, required: true },
+    offeredFare: { type: Number, required: true },
+    finalFare: { type: Number },
+    status: {
+      type: String,
+      enum: ['requested', 'accepted', 'arrived', 'in_progress', 'completed', 'cancelled'],
+      default: 'requested',
+    },
+    cancelledBy: { type: String, enum: ['passenger', 'driver'] },
+  },
+  { timestamps: true }
+);
+
+rideSchema.index({ 'pickup.location': '2dsphere' });
+rideSchema.index({ passenger: 1, status: 1 });
+
+export default mongoose.model('Ride', rideSchema);
