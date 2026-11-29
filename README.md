@@ -79,7 +79,7 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | PUT / DELETE | `/api/places/:key` | passenger | Save or remove a Home / Office / University shortcut (`home`, `office`, `uni`) |
 | POST | `/api/rides` | passenger | Request a ride |
 | GET | `/api/rides/active` | passenger | Current active ride |
-| GET | `/api/rides/history` | any | Past rides |
+| GET | `/api/rides/history` | any | Past rides (latest 200) with your rating on each, plus totals (trips, km, amount, average rating given) |
 | GET | `/api/rides/:id` | any | Ride details |
 | PATCH | `/api/rides/:id/fare` | passenger | `{offeredFare}`: raise the offer on an open request (restarts the 5-minute window) |
 | PATCH | `/api/rides/:id/cancel` | passenger | Cancel before the trip starts |

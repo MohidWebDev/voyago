@@ -2,21 +2,47 @@ import Ride from '../models/Ride.js';
 import Rating from '../models/Rating.js';
 import User from '../models/User.js';
 
-// Past (completed/cancelled) rides for the logged-in user, either role
+// Past (completed/cancelled) rides for the logged-in user, either role, with totals
 export const getHistory = async (req, res) => {
   const me = req.user;
-  const field = me.role === 'driver' ? 'driver' : 'passenger';
+  const isDriver = me.role === 'driver';
+  const field = isDriver ? 'driver' : 'passenger';
+  const otherField = isDriver ? 'passenger' : 'driver';
+
   const rides = await Ride.find({ [field]: me._id, status: { $in: ['completed', 'cancelled'] } })
     .sort({ createdAt: -1 })
-    .limit(50)
-    .populate('driver', 'name rating vehicle')
-    .populate('passenger', 'name rating');
+    .limit(200)
+    .populate('driver', 'name rating ratingCount vehicle')
+    .populate('passenger', 'name rating ratingCount');
 
-  const given = await Rating.find({ from: me._id, ride: { $in: rides.map((r) => r._id) } });
+  const [given, counts, [totals], [avg]] = await Promise.all([
+    Rating.find({ from: me._id, ride: { $in: rides.map((r) => r._id) } }),
+    // How many rides the other person has completed in total
+    Ride.aggregate([
+      { $match: { [otherField]: { $in: rides.map((r) => r[otherField]?._id).filter(Boolean) }, status: 'completed' } },
+      { $group: { _id: `$${otherField}`, n: { $sum: 1 } } },
+    ]),
+    Ride.aggregate([
+      { $match: { [field]: me._id, status: 'completed' } },
+      { $group: { _id: null, trips: { $sum: 1 }, km: { $sum: '$distanceKm' }, amount: { $sum: { $add: ['$finalFare', { $ifNull: ['$tip', 0] }] } } } },
+    ]),
+    Rating.aggregate([{ $match: { from: me._id } }, { $group: { _id: null, avg: { $avg: '$stars' } } }]),
+  ]);
   const byRide = Object.fromEntries(given.map((g) => [String(g.ride), g]));
+  const tripsBy = Object.fromEntries(counts.map((c) => [String(c._id), c.n]));
 
   res.json({
-    rides: rides.map((r) => ({ ...r.toObject(), myRating: byRide[String(r._id)] || null })),
+    rides: rides.map((r) => ({
+      ...r.toObject(),
+      myRating: byRide[String(r._id)] || null,
+      otherTrips: tripsBy[String(r[otherField]?._id)] || 0,
+    })),
+    summary: {
+      trips: totals?.trips || 0,
+      km: Math.round((totals?.km || 0) * 10) / 10,
+      amount: totals?.amount || 0,
+      avgGiven: avg ? Math.round(avg.avg * 100) / 100 : null,
+    },
   });
 };
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Shield, ShieldCheck } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
@@ -15,6 +16,16 @@ export default function PassengerDashboard() {
   const [completed, setCompleted] = useState(null); // finished ride shown on the summary / rating page
   const [draft, setDraft] = useState(null); // route + vehicle chosen on the booking screen
   const [step, setStep] = useState('route'); // 'route' -> 'offer'
+  const { state: navState } = useLocation();
+
+  // "Rebook This Trip" from My Rides arrives with the old route prefilled
+  useEffect(() => {
+    if (navState?.rebook) {
+      setDraft(navState.rebook);
+      setStep('route');
+      window.history.replaceState({}, '');
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     api('/rides/active')
