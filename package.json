@@ -6,7 +6,8 @@
     "dev": "concurrently -n api,web -c green,blue \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "seed": "npm run seed --prefix server",
     "build": "npm run build --prefix client",
-    "start": "NODE_ENV=production npm start --prefix server"
+    "start": "NODE_ENV=production npm start --prefix server",
+    "seed:reset": "npm run seed:reset --prefix server"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

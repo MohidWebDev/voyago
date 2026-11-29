@@ -19,7 +19,7 @@ Requires Node 18+ and MongoDB (local, or a free MongoDB Atlas cluster).
 ```bash
 npm run install:all          # installs root, server and client dependencies
 cp server/.env.example server/.env   # then edit server/.env
-npm run seed                 # optional: creates demo accounts
+npm run seed                 # optional: demo users, rides, offers and ratings (npm run seed:reset to redo it)
 npm run dev                  # API on :5000, web app on http://localhost:5173
 ```
 
@@ -38,8 +38,10 @@ Generate a secret with:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Demo accounts (after `npm run seed`)
-Password for all: `password123`
+## Demo data (after `npm run seed`)
+50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 69 rides (56 completed, 10 cancelled, 3 open requests), 86 offers and 89 ratings. Run `npm run seed:reset` to wipe the demo data and add it again.
+
+Password for all accounts: `password123`
 
 | Role | Phone | Vehicle |
 |---|---|---|

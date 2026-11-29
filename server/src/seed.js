@@ -1,25 +1,52 @@
-// Creates demo accounts so you can try the app quickly. Safe to re-run.
+// Fills the database with demo data (50 users, rides, offers and ratings).
+//   npm run seed            add the demo data (skips anything that already exists)
+//   npm run seed -- --reset remove the previous demo data first, then add it again
 import 'dotenv/config';
+import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import User from './models/User.js';
+import Ride from './models/Ride.js';
+import Offer from './models/Offer.js';
+import Rating from './models/Rating.js';
+import { buildData, PASSWORD } from './seedData.js';
 
-const PASSWORD = 'password123';
-const demo = [
-  { name: 'Ali Passenger', phone: '03001111111', role: 'passenger' },
-  { name: 'Bilal Passenger', phone: '03001111112', role: 'passenger' },
-  { name: 'Usman Car Driver', phone: '03002222222', role: 'driver', vehicle: { type: 'car', number: 'LEA-1234', model: 'Suzuki Cultus' } },
-  { name: 'Hamza Bike Rider', phone: '03003333333', role: 'driver', vehicle: { type: 'bike', number: 'LEB-5678', model: 'Honda CD70' } },
-  { name: 'Kamran Rickshaw', phone: '03004444444', role: 'driver', vehicle: { type: 'rickshaw', number: 'LRC-9012' } },
-];
+const reset = process.argv.includes('--reset');
 
 await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/voyago');
-for (const u of demo) {
-  if (await User.findOne({ phone: u.phone })) {
-    console.log(`exists  ${u.phone} (${u.role})`);
-    continue;
-  }
-  await User.create({ ...u, password: PASSWORD, femaleConfirmed: true });
-  console.log(`created ${u.phone} (${u.role}) ${u.name}`);
+const hashed = await bcrypt.hash(PASSWORD, 10); // hashed once, shared by every demo account
+const data = buildData(hashed);
+const phones = data.users.map((u) => u.phone);
+
+const existing = await User.find({ phone: { $in: phones } }).select('_id');
+if (existing.length && reset) {
+  const ids = existing.map((u) => u._id);
+  const rideIds = (await Ride.find({ $or: [{ passenger: { $in: ids } }, { driver: { $in: ids } }] }).select('_id')).map((r) => r._id);
+  await Rating.deleteMany({ $or: [{ ride: { $in: rideIds } }, { from: { $in: ids } }, { to: { $in: ids } }] });
+  await Offer.deleteMany({ $or: [{ ride: { $in: rideIds } }, { driver: { $in: ids } }] });
+  await Ride.deleteMany({ _id: { $in: rideIds } });
+  await User.deleteMany({ _id: { $in: ids } });
+  console.log(`Removed the previous demo data (${ids.length} users, ${rideIds.length} rides).`);
+} else if (existing.length) {
+  console.log(`Demo data is already in the database (${existing.length} of ${phones.length} demo users found).`);
+  console.log('Run  npm run seed -- --reset  to wipe it and add it again.');
+  await mongoose.disconnect();
+  process.exit(0);
 }
-console.log(`\nAll demo accounts use the password: ${PASSWORD}`);
+
+await User.collection.insertMany(data.users);
+await Ride.collection.insertMany(data.rides);
+await Offer.collection.insertMany(data.offers);
+if (data.ratings.length) await Rating.collection.insertMany(data.ratings);
+await User.syncIndexes().catch(() => {});
+
+const count = (arr, f) => arr.filter(f).length;
+console.log('\nDemo data added:');
+console.log(`  Users    ${data.users.length}  (${count(data.users, (u) => u.role === 'passenger')} passengers, ${count(data.users, (u) => u.role === 'driver')} captains, ${count(data.users, (u) => u.isOnline)} online)`);
+console.log(`  Rides    ${data.rides.length}  (${count(data.rides, (r) => r.status === 'completed')} completed, ${count(data.rides, (r) => r.status === 'cancelled')} cancelled, ${count(data.rides, (r) => r.status === 'requested')} open requests)`);
+console.log(`  Offers   ${data.offers.length}`);
+console.log(`  Ratings  ${data.ratings.length}`);
+console.log(`  Total    ${data.users.length + data.rides.length + data.offers.length + data.ratings.length} documents`);
+console.log(`\nEvery demo account uses the password: ${PASSWORD}`);
+console.log('  Passenger  03001111111  (Fatima Zahra)   |  03001111112 (Ayesha Khan)');
+console.log('  Captain    03002222222  (car)            |  03003333333 (bike)  |  03004444444 (rickshaw)');
 await mongoose.disconnect();
