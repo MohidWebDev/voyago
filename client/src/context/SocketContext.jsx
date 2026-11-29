@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
-import { getToken } from '../api';
+import { API_URL, getToken } from '../api';
 import { useAuth } from './AuthContext';
 
 const SocketContext = createContext(null);
@@ -12,7 +12,7 @@ export function SocketProvider({ children }) {
 
   useEffect(() => {
     if (!user) return;
-    const s = io({ auth: { token: getToken() } });
+    const s = io(API_URL || undefined, { auth: { token: getToken() } });
     setSocket(s);
     return () => { s.disconnect(); setSocket(null); };
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps

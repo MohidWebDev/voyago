@@ -1,77 +1,100 @@
-# Voyago
+# Voyago 🚗
 
-A simple ride-sharing app (inDrive-style fare bidding) built with the MERN stack.
+A simple ride-sharing app in the style of inDrive and Yango: the passenger offers a fare, nearby drivers accept it or counter, and the passenger picks the offer they like. Built with the MERN stack, with real-time updates over Socket.IO. Payment is cash only.
 
-## Status
-- [x] Phase 1: Setup and auth (register/login, JWT, role-based dashboards)
-- [x] Phase 2: Ride requests (map, fare estimate, passenger offer, cancel)
-- [x] Phase 3: Driver bidding (online toggle, nearby requests, offers, accept)
-- [x] Phase 4: Live ride (driver status steps, live tracking, driver cancel)
-- [x] Phase 5: History, ratings and driver earnings
-- [ ] Phase 6: Polish
+## Features
+- Passenger and driver accounts (phone and password, JWT)
+- Passenger: pick pickup and destination on the map or by search, choose a vehicle (bike, rickshaw or car), see a suggested fare, and set their own offer
+- Driver: go online, see nearby requests for their vehicle type (within 5 km), accept the fare or send a counter-offer
+- Passenger sees offers live (driver, rating, vehicle, price) and accepts one
+- Live ride: Arrived → Start → Complete, live driver location on the passenger's map, cancel for both sides
+- Ride history, 1–5 star ratings with comments, driver earnings (today, 7 days, all time)
+
+## Tech
+React (Vite), Tailwind, React Router, Leaflet and OpenStreetMap (no API key) · Node, Express, Socket.IO · MongoDB with Mongoose · JWT and bcrypt
 
 ## Setup
-Requires Node 18+ and a running MongoDB (local or Atlas).
+Requires Node 18+ and MongoDB (local, or a free MongoDB Atlas cluster).
 
 ```bash
-# API
-cd server
-cp .env.example .env   # edit MONGO_URI / JWT_SECRET
-npm install
-npm run dev            # http://localhost:5000
-
-# Client (new terminal)
-cd client
-npm install
-npm run dev            # http://localhost:5173
+npm run install:all          # installs root, server and client dependencies
+cp server/.env.example server/.env   # then edit server/.env
+npm run seed                 # optional: creates demo accounts
+npm run dev                  # API on :5000, web app on http://localhost:5173
 ```
 
-## API (Phase 1)
-| Method | Route | Description |
+### Environment variables (`server/.env`)
+| Variable | Required | Description |
 |---|---|---|
-| POST | `/api/auth/register` | `name, phone, password, role, vehicle{type,number,model}` (driver) |
-| POST | `/api/auth/login` | `phone, password` |
-| GET | `/api/auth/me` | Current user (Bearer token) |
+| `MONGO_URI` | yes | MongoDB connection string, e.g. `mongodb://127.0.0.1:27017/voyago` or your Atlas URI |
+| `JWT_SECRET` | yes | Long random string used to sign login tokens |
+| `PORT` | no | API port (default `5000`) |
+| `CLIENT_URL` | no | Web app origin allowed by CORS and sockets (default `http://localhost:5173`) |
 
-## API (Phase 2, passenger only, Bearer token)
-| Method | Route | Description |
+The client needs no variables in development. If you host the API separately, set `VITE_API_URL` in `client/.env` (see `client/.env.example`).
+
+Generate a secret with:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+## Demo accounts (after `npm run seed`)
+Password for all: `password123`
+
+| Role | Phone | Vehicle |
 |---|---|---|
-| POST | `/api/rides/estimate` | `pickup{lat,lng,address}, dropoff` → distance and suggested fare per vehicle |
-| POST | `/api/rides` | `pickup, dropoff, vehicleType, offeredFare` → creates a ride request |
-| GET | `/api/rides/active` | Current active ride (or `null`) |
-| GET | `/api/rides/:id` | Ride details (passenger or driver of that ride) |
-| PATCH | `/api/rides/:id/cancel` | Cancel before the trip starts |
+| Passenger | 03001111111 | |
+| Passenger | 03001111112 | |
+| Driver | 03002222222 | Car |
+| Driver | 03003333333 | Bike |
+| Driver | 03004444444 | Rickshaw |
 
-## API (Phase 3)
-Drivers (`/api/drivers`, driver role):
-| Method | Route | Description |
-|---|---|---|
-| GET | `/me` | Online status |
-| PATCH | `/status` | `{online, lat, lng}` go online/offline |
-| GET | `/requests` | Open ride requests within 5 km for your vehicle type |
-| GET | `/active-ride` | Your current accepted ride |
+## Trying a full ride
+1. Open the app in two browser windows (one normal, one incognito). Log in as a passenger in one and a driver in the other.
+2. **Driver:** click **Go online** and allow location access. In Chrome DevTools → Sensors you can set a fake location (for example Lahore: 31.5204, 74.3587).
+3. **Passenger:** set a pickup within 5 km of the driver and a destination, choose the driver's vehicle type, adjust the fare and click **Find a driver**.
+4. **Driver:** the request appears. Accept the fare or send a counter.
+5. **Passenger:** accept an offer. Then the driver uses *I've arrived* → *Start ride* → *Complete ride*.
+6. Both sides can rate each other and see the ride in **History**.
 
-Bidding (`/api/rides/:id/offers`):
+Browsers only share location on `localhost` or HTTPS.
+
+## Production
+```bash
+npm run build     # builds the client
+npm start         # serves API and built client from one server (NODE_ENV=production)
+```
+
+## API
+All routes except register/login need `Authorization: Bearer <token>`.
+
 | Method | Route | Role | Description |
 |---|---|---|---|
-| POST | `/offers` | driver | `{price}`: accept the fare or counter (one offer per ride, re-sending updates it) |
-| GET | `/offers` | passenger | Pending offers |
-| POST | `/offers/:offerId/accept` | passenger | Assigns the driver |
-| POST | `/offers/:offerId/reject` | passenger | Declines an offer |
-
-Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `offer:new`, `offer:rejected`, `ride:accepted`, `ride:cancelled`; drivers emit `driver:location`.
-
-## API (Phase 4)
-| Method | Route | Role | Description |
-|---|---|---|---|
-| PATCH | `/api/rides/:id/status` | driver | `{status}`: `arrived` → `in_progress` → `completed` (in that order) |
+| POST | `/api/auth/register` | | `name, phone, password, role, vehicle{type,number,model}` (driver) |
+| POST | `/api/auth/login` | | `phone, password` |
+| GET | `/api/auth/me` | any | Current user |
+| POST | `/api/rides/estimate` | passenger | Distance and suggested fare per vehicle |
+| POST | `/api/rides` | passenger | Request a ride |
+| GET | `/api/rides/active` | passenger | Current active ride |
+| GET | `/api/rides/history` | any | Past rides |
+| GET | `/api/rides/:id` | any | Ride details |
+| PATCH | `/api/rides/:id/cancel` | passenger | Cancel before the trip starts |
+| POST | `/api/rides/:id/offers` | driver | `{price}`: accept or counter |
+| GET | `/api/rides/:id/offers` | passenger | Pending offers |
+| POST | `/api/rides/:id/offers/:offerId/accept` | passenger | Assign the driver |
+| POST | `/api/rides/:id/offers/:offerId/reject` | passenger | Decline an offer |
+| PATCH | `/api/rides/:id/status` | driver | `{status}`: `arrived`, `in_progress`, `completed` |
 | PATCH | `/api/rides/:id/driver-cancel` | driver | Cancel before the trip starts |
+| POST | `/api/rides/:id/rate` | any | `{stars, comment}` |
+| GET | `/api/drivers/me` | driver | Online status |
+| PATCH | `/api/drivers/status` | driver | `{online, lat, lng}` |
+| GET | `/api/drivers/requests` | driver | Nearby open requests |
+| GET | `/api/drivers/active-ride` | driver | Current ride |
+| GET | `/api/drivers/earnings` | driver | Earnings summary |
 
-New socket events: `ride:updated` (to the passenger on status changes) and `driver:location` (driver position forwarded to the passenger during a ride).
+Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `offer:new`, `offer:rejected`, `ride:accepted`, `ride:updated`, `ride:cancelled`, `driver:location`; drivers emit `driver:location`.
 
-## API (Phase 5)
-| Method | Route | Role | Description |
-|---|---|---|---|
-| GET | `/api/rides/history` | both | Completed and cancelled rides, with your own rating on each |
-| POST | `/api/rides/:id/rate` | both | `{stars 1-5, comment}`: rate the other party once per completed ride |
-| GET | `/api/drivers/earnings` | driver | Today, last 7 days and all-time cash totals |
+## Notes and limitations
+- Fares are suggestions based on straight-line distance × 1.3; there is no turn-by-turn routing.
+- Phone numbers are not verified by OTP, and there are no push notifications or admin panel.
+- Place search uses the public OpenStreetMap Nominatim service, which has usage limits. It's fine for demos, not for heavy traffic.
