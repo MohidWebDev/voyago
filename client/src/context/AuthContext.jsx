@@ -1,0 +1,38 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { api, getToken, setToken } from '../api';
+
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(!!getToken());
+
+  useEffect(() => {
+    if (!getToken()) return;
+    api('/auth/me')
+      .then((d) => setUser(d.user))
+      .catch(() => setToken(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const authenticate = async (path, body) => {
+    const data = await api(path, { method: 'POST', body });
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const login = (phone, password) => authenticate('/auth/login', { phone, password });
+  const register = (form) => authenticate('/auth/register', form);
+  const logout = () => {
+    setToken(null);
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
