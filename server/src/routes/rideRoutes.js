@@ -6,7 +6,7 @@ import {
 } from '../controllers/rideController.js';
 import { createOffer, listOffers, acceptOffer, rejectOffer } from '../controllers/offerController.js';
 import { nearby } from '../controllers/nearbyController.js';
-import { updateStatus, driverCancel } from '../controllers/tripController.js';
+import { updateStatus, driverCancel, confirmPaid } from '../controllers/tripController.js';
 import { getHistory, rateRide } from '../controllers/historyController.js';
 
 const router = Router();
@@ -23,6 +23,7 @@ router.patch('/:id/cancel', requireRole('passenger'), asyncHandler(cancelRide));
 
 // Trip progress (driver)
 router.patch('/:id/status', requireRole('driver'), asyncHandler(updateStatus));
+router.post('/:id/paid', requireRole('passenger'), asyncHandler(confirmPaid));
 router.patch('/:id/driver-cancel', requireRole('driver'), asyncHandler(driverCancel));
 
 // Bidding

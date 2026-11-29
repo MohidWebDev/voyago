@@ -24,6 +24,10 @@ export const getHistory = async (req, res) => {
 export const rateRide = async (req, res) => {
   const stars = Number(req.body.stars);
   const comment = (req.body.comment || '').toString().slice(0, 300);
+  const TAGS = ['punctual', 'respectful', 'clean', 'navigation'];
+  const tags = Array.isArray(req.body.tags) ? [...new Set(req.body.tags.filter((t) => TAGS.includes(t)))] : [];
+  const tip = Math.round(Number(req.body.tip) || 0);
+  if (tip < 0 || tip > 5000) return res.status(400).json({ message: 'Tip must be between Rs 0 and Rs 5,000' });
   if (!Number.isInteger(stars) || stars < 1 || stars > 5)
     return res.status(400).json({ message: 'Rating must be 1 to 5 stars' });
 
@@ -38,11 +42,15 @@ export const rateRide = async (req, res) => {
   else return res.status(403).json({ message: 'Not your ride' });
 
   try {
-    await Rating.create({ ride: ride._id, from: req.user._id, to, stars, comment });
+    await Rating.create({ ride: ride._id, from: req.user._id, to, stars, comment, tags });
   } catch (e) {
     if (e.code === 11000) return res.status(409).json({ message: 'You already rated this ride' });
     throw e;
   }
+
+  // A passenger's tip is recorded once, on the ride (paid in cash with the fare)
+  if (tip > 0 && String(ride.passenger) === me)
+    await Ride.updateOne({ _id: ride._id, tip: { $exists: false } }, { tip });
 
   // Running average, updated atomically with an aggregation-pipeline update
   await User.updateOne({ _id: to }, [
@@ -74,8 +82,8 @@ export const getEarnings = async (req, res) => {
   startOfWeek.setDate(startOfDay.getDate() - 6); // last 7 days incl. today
 
   const rides = await Ride.find({ driver: req.user._id, status: 'completed' })
-    .select('finalFare completedAt');
-  const sum = (list) => list.reduce((t, r) => t + (r.finalFare || 0), 0);
+    .select('finalFare tip completedAt');
+  const sum = (list) => list.reduce((t, r) => t + (r.finalFare || 0) + (r.tip || 0), 0);
   const inRange = (from) => rides.filter((r) => r.completedAt && r.completedAt >= from);
 
   res.json({

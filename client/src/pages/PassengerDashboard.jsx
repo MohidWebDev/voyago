@@ -5,14 +5,14 @@ import SiteFooter from '../components/SiteFooter';
 import BookRide from '../components/BookRide';
 import ChooseRide from '../components/ChooseRide';
 import ActiveRide from '../components/ActiveRide';
-import RatePrompt from '../components/RatePrompt';
+import RideCompleted from '../components/RideCompleted';
 import { api } from '../api';
 
 export default function PassengerDashboard() {
   const [ride, setRide] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
-  const [toRate, setToRate] = useState(null);
+  const [completed, setCompleted] = useState(null); // finished ride shown on the summary / rating page
   const [draft, setDraft] = useState(null); // route + vehicle chosen on the booking screen
   const [step, setStep] = useState('route'); // 'route' -> 'offer'
 
@@ -33,8 +33,7 @@ export default function PassengerDashboard() {
       setDraft(null);
       setStep('route');
     } else if (r.status === 'completed') {
-      setToRate(r);
-      setNotice(`Ride completed. Please pay PKR ${r.finalFare} in cash. Thanks for riding with Voyago!`);
+      setCompleted(r);
       setRide(null);
       setDraft(null);
       setStep('route');
@@ -48,7 +47,16 @@ export default function PassengerDashboard() {
     <div className="min-h-screen">
       <AppHeader />
 
-      {assigned ? (
+      {completed ? (
+        <RideCompleted ride={completed}
+          onFinish={(msg) => { setCompleted(null); setDraft(null); setStep('route'); setNotice(msg); }}
+          onReturnRide={() => {
+            const pt = (p) => ({ address: p.address, lat: p.location.coordinates[1], lng: p.location.coordinates[0] });
+            setDraft({ pickup: pt(completed.dropoff), dropoff: pt(completed.pickup), vehicle: completed.vehicleType });
+            setStep('route');
+            setCompleted(null);
+          }} />
+      ) : assigned ? (
         <ActiveRide ride={ride} onChange={handleChange} />
       ) : (
         <>
@@ -85,9 +93,6 @@ export default function PassengerDashboard() {
       )}
 
       <SiteFooter />
-      {toRate && (
-        <RatePrompt ride={toRate} who={toRate.driver?.name || 'your captain'} onClose={() => setToRate(null)} />
-      )}
     </div>
   );
 }

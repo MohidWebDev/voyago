@@ -55,3 +55,14 @@ export const driverCancel = async (req, res) => {
   emitToUser(ride.passenger, 'ride:cancelled', { rideId: ride._id });
   res.json({ ride });
 };
+
+// Passenger: confirm the cash was handed to the captain
+export const confirmPaid = async (req, res) => {
+  const ride = await Ride.findOneAndUpdate(
+    { _id: req.params.id, passenger: req.user._id, status: 'completed' },
+    { $set: { paidAt: new Date() } },
+    { new: true }
+  );
+  if (!ride) return res.status(409).json({ message: 'Only completed rides can be marked as paid' });
+  res.json({ paidAt: ride.paidAt });
+};
