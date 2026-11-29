@@ -15,7 +15,7 @@ export const getHistory = async (req, res) => {
     .populate('driver', 'name rating ratingCount vehicle')
     .populate('passenger', 'name rating ratingCount');
 
-  const [given, counts, [totals], [avg]] = await Promise.all([
+  const [given, counts, [totals], [avg], received] = await Promise.all([
     Rating.find({ from: me._id, ride: { $in: rides.map((r) => r._id) } }),
     // How many rides the other person has completed in total
     Ride.aggregate([
@@ -27,7 +27,10 @@ export const getHistory = async (req, res) => {
       { $group: { _id: null, trips: { $sum: 1 }, km: { $sum: '$distanceKm' }, amount: { $sum: { $add: ['$finalFare', { $ifNull: ['$tip', 0] }] } } } },
     ]),
     Rating.aggregate([{ $match: { from: me._id } }, { $group: { _id: null, avg: { $avg: '$stars' } } }]),
+    // What the other person thought of me on each ride
+    Rating.find({ to: me._id, ride: { $in: rides.map((r) => r._id) } }),
   ]);
+  const receivedBy = Object.fromEntries(received.map((g) => [String(g.ride), g]));
   const byRide = Object.fromEntries(given.map((g) => [String(g.ride), g]));
   const tripsBy = Object.fromEntries(counts.map((c) => [String(c._id), c.n]));
 
@@ -35,6 +38,7 @@ export const getHistory = async (req, res) => {
     rides: rides.map((r) => ({
       ...r.toObject(),
       myRating: byRide[String(r._id)] || null,
+      ratingReceived: receivedBy[String(r._id)] || null,
       otherTrips: tripsBy[String(r[otherField]?._id)] || 0,
     })),
     summary: {
@@ -42,6 +46,8 @@ export const getHistory = async (req, res) => {
       km: Math.round((totals?.km || 0) * 10) / 10,
       amount: totals?.amount || 0,
       avgGiven: avg ? Math.round(avg.avg * 100) / 100 : null,
+      rating: me.rating,
+      ratingCount: me.ratingCount,
     },
   });
 };
