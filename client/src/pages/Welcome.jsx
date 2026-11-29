@@ -8,6 +8,9 @@ import useStats from '../hooks/useStats';
 // Hero photo: client/public/hero.webp. If it ever fails to load, the pink panel is shown instead.
 const HERO_URL = '/hero.webp';
 
+// Frosted-glass look for the badges that sit on the hero photo
+const GLASS = 'bg-white/15 backdrop-blur-xl border border-white/35 shadow-[0_8px_32px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.45)] [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]';
+
 const CHIPS = [
   { icon: Fingerprint, text: 'Biometric & CNIC Vetted' },
   { icon: Shield, text: 'Female-Only In-Cabin' },
@@ -128,17 +131,20 @@ export default function Welcome() {
               {/* Photo (see HERO_URL above) */}
               {heroOk && (
                 <>
-                  <img src={HERO_URL} alt="A smiling woman riding in a taxi" onError={() => setHeroOk(false)}
-                    className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+                  <img src={HERO_URL} alt="A smiling woman in a dupatta riding in the back of a taxi" onError={() => setHeroOk(false)}
+                    className="absolute inset-0 h-full w-full object-cover object-[12%_45%]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25" />
                 </>
               )}
-              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold">
-                <span className="h-2 w-2 rounded-full bg-mint-dark" /> Verified Safe Corridor
+              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
+                <span className={`h-2 w-2 rounded-full ${heroOk ? 'bg-mint shadow-[0_0_8px_2px_rgba(127,239,196,0.8)]' : 'bg-mint-dark'}`} /> Verified Safe Corridor
               </span>
               {!heroOk && <ShieldCheck className="mx-auto text-brand/80" size={120} strokeWidth={1.2} />}
-              <div className="relative flex items-center gap-2 rounded-2xl bg-white/85 p-3 text-sm font-semibold backdrop-blur">
-                <ShieldCheck size={18} className="text-mint-dark" /> Verified Passenger &amp; Captain Network
+              <div className={`relative flex items-center gap-3 rounded-2xl p-3.5 text-sm font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/85 backdrop-blur'}`}>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${heroOk ? 'bg-white/25 text-white ring-1 ring-white/40' : 'bg-mint/60 text-mint-dark'}`}>
+                  <ShieldCheck size={17} />
+                </span>
+                Verified Passenger &amp; Captain Network
               </div>
             </div>
 

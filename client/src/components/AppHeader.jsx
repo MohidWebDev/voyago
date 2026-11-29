@@ -41,7 +41,6 @@ export default function AppHeader() {
 
   return (
     <header className={`sticky top-0 z-[1100] bg-gradient-to-r from-[#B8123F] via-brand to-[#A8123C] text-white transition-shadow ${scrolled ? 'shadow-xl shadow-brand/40' : 'shadow-md shadow-brand/25'}`}>
-      <div className="h-[3px] bg-gradient-to-r from-pink-200 via-white/70 to-mint" />
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
         <Link to="/" aria-label="Voyago home"><Logo light /></Link>
 
