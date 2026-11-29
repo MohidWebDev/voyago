@@ -81,6 +81,7 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | GET | `/api/rides/active` | passenger | Current active ride |
 | GET | `/api/rides/history` | any | Past rides |
 | GET | `/api/rides/:id` | any | Ride details |
+| PATCH | `/api/rides/:id/fare` | passenger | `{offeredFare}`: raise the offer on an open request (restarts the 5-minute window) |
 | PATCH | `/api/rides/:id/cancel` | passenger | Cancel before the trip starts |
 | POST | `/api/rides/:id/offers` | driver | `{price}`: accept or counter |
 | GET | `/api/rides/:id/offers` | passenger | Pending offers |
@@ -98,6 +99,7 @@ All routes except register/login need `Authorization: Bearer <token>`.
 Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `offer:new`, `offer:rejected`, `ride:accepted`, `ride:updated`, `ride:cancelled`, `driver:location`; drivers emit `driver:location`.
 
 ## Notes and limitations
+- A ride request stays open for 5 minutes (raising the offer restarts the clock); after that it is cancelled automatically.
 - Fares are suggestions based on straight-line distance × 1.3; there is no turn-by-turn routing.
 - Phone numbers are not verified by OTP, and there are no push notifications or admin panel.
 - Place search uses the public OpenStreetMap Nominatim service, which has usage limits. It's fine for demos, not for heavy traffic.

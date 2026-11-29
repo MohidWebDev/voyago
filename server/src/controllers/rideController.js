@@ -2,6 +2,7 @@ import Ride from '../models/Ride.js';
 import Offer from '../models/Offer.js';
 import { emitToUser, emitToDrivers } from '../socket.js';
 import { findNearbyDrivers } from '../utils/nearby.js';
+import { expireStale, newExpiry } from '../utils/expiry.js';
 import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
 
 const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
@@ -45,6 +46,7 @@ export const createRide = async (req, res) => {
   if (!Number.isFinite(fare) || fare < 50 || fare > 100000)
     return res.status(400).json({ message: 'Enter a fare between Rs 50 and Rs 100,000' });
 
+  await expireStale({ passenger: req.user._id });
   if (await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }))
     return res.status(409).json({ message: 'You already have an active ride' });
 
@@ -60,6 +62,7 @@ export const createRide = async (req, res) => {
     distanceKm: km,
     suggestedFare: suggestFare(vehicleType, km),
     offeredFare: Math.round(fare),
+    expiresAt: newExpiry(),
   });
   // Let nearby online drivers with a matching vehicle know
   const drivers = await findNearbyDrivers(ride);
@@ -68,11 +71,13 @@ export const createRide = async (req, res) => {
 };
 
 export const getActiveRide = async (req, res) => {
+  await expireStale({ passenger: req.user._id });
   const ride = await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }).populate(PEOPLE);
   res.json({ ride });
 };
 
 export const getRide = async (req, res) => {
+  await expireStale({ _id: req.params.id });
   const ride = await Ride.findById(req.params.id);
   if (!ride) return res.status(404).json({ message: 'Ride not found' });
   const uid = String(req.user._id);
@@ -97,5 +102,25 @@ export const cancelRide = async (req, res) => {
   emitToDrivers('ride:removed', { rideId: ride._id });
   if (ride.driver) emitToUser(ride.driver, 'ride:cancelled', { rideId: ride._id });
   emitToUser(ride.passenger, 'ride:updated', { rideId: ride._id });
+  res.json({ ride });
+};
+
+// Passenger: raise the offered fare on a request that is still open (restarts the 5-minute window)
+export const raiseFare = async (req, res) => {
+  const fare = Math.round(Number(req.body.offeredFare));
+  if (!Number.isFinite(fare) || fare < 50 || fare > 100000)
+    return res.status(400).json({ message: 'Enter a fare between Rs 50 and Rs 100,000' });
+
+  const ride = await Ride.findOneAndUpdate(
+    { _id: req.params.id, passenger: req.user._id, status: 'requested', offeredFare: { $lt: fare } },
+    { offeredFare: fare, expiresAt: newExpiry() },
+    { new: true }
+  );
+  if (!ride)
+    return res.status(409).json({ message: 'The offer can only be raised on an open request' });
+
+  // Nearby captains reload their request lists and see the higher fare
+  const drivers = await findNearbyDrivers(ride);
+  drivers.forEach((d) => emitToUser(d._id, 'ride:new', { rideId: ride._id }));
   res.json({ ride });
 };

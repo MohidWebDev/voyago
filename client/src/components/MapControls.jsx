@@ -1,9 +1,9 @@
 import { Crosshair, Minus, Plus } from 'lucide-react';
 
 // Locate and zoom buttons floating over a Leaflet map (`map` is the Leaflet instance)
-export default function MapControls({ map, onLocate }) {
+export default function MapControls({ map, onLocate, bottom = 'bottom-4' }) {
   return (
-    <div className="absolute bottom-4 right-4 z-[500] flex flex-col gap-2">
+    <div className={`absolute ${bottom} right-4 z-[500] flex flex-col gap-2`}>
       <button onClick={onLocate} aria-label="Locate"
         className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand shadow hover:bg-brand-light">
         <Crosshair size={18} />

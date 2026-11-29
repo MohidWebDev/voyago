@@ -48,6 +48,7 @@ export const nearby = async (req, res) => {
 
   res.json({
     drivers: list.map(({ d, km }) => ({
+      id: d._id,
       lat: d.location.coordinates[1],
       lng: d.location.coordinates[0],
       vehicleType: d.vehicle?.type,

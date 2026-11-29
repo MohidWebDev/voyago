@@ -30,7 +30,8 @@ const rideSchema = new mongoose.Schema(
     },
     startedAt: Date,
     completedAt: Date,
-    cancelledBy: { type: String, enum: ['passenger', 'driver'] },
+    cancelledBy: { type: String, enum: ['passenger', 'driver', 'system'] },
+    expiresAt: Date, // end of the window in which captains can respond
   },
   { timestamps: true }
 );

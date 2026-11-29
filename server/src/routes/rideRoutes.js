@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { protect, requireRole } from '../middleware/auth.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 import {
-  estimate, createRide, getActiveRide, getRide, cancelRide,
+  estimate, createRide, getActiveRide, getRide, cancelRide, raiseFare,
 } from '../controllers/rideController.js';
 import { createOffer, listOffers, acceptOffer, rejectOffer } from '../controllers/offerController.js';
 import { nearby } from '../controllers/nearbyController.js';
@@ -18,6 +18,7 @@ router.get('/active', requireRole('passenger'), asyncHandler(getActiveRide));
 router.get('/history', asyncHandler(getHistory)); // before '/:id'
 router.get('/:id', asyncHandler(getRide));
 router.post('/:id/rate', asyncHandler(rateRide));
+router.patch('/:id/fare', requireRole('passenger'), asyncHandler(raiseFare));
 router.patch('/:id/cancel', requireRole('passenger'), asyncHandler(cancelRide));
 
 // Trip progress (driver)

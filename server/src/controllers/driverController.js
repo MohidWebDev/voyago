@@ -35,6 +35,7 @@ export const getRequests = async (req, res) => {
 
   const rides = await Ride.find({
     status: 'requested',
+    expiresAt: { $gt: new Date() },
     vehicleType: driver.vehicle.type,
     'pickup.location': { $geoWithin: { $centerSphere: [here, NEARBY_KM / EARTH_KM] } },
   })

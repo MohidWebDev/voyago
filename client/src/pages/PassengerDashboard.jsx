@@ -24,7 +24,11 @@ export default function PassengerDashboard() {
 
   const handleChange = useCallback((r) => {
     if (r.status === 'cancelled') {
-      setNotice(r.cancelledBy === 'driver' ? 'The captain cancelled the ride. You can request a new one.' : 'Your ride was cancelled.');
+      setNotice(
+        r.cancelledBy === 'driver' ? 'The captain cancelled the ride. You can request a new one.'
+          : r.cancelledBy === 'system' ? 'No captain accepted in time. Try again with a higher offer.'
+          : 'Your ride was cancelled.'
+      );
       setRide(null);
       setDraft(null);
       setStep('route');
@@ -60,9 +64,15 @@ export default function PassengerDashboard() {
           <p className="mb-4 rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>
         )}
         {loading ? <p>Loading…</p> : ride ? (
-          <div className="mx-auto max-w-3xl">
-            <ActiveRide ride={ride} onChange={handleChange} />
-          </div>
+          ride.status === 'requested' ? (
+            <ActiveRide ride={ride} onChange={handleChange}
+              onBack={() => { setRide(null); setStep(draft ? 'offer' : 'route'); }}
+              onCancelled={() => { setRide(null); setDraft(null); setStep('route'); setNotice('Your ride was cancelled.'); }} />
+          ) : (
+            <div className="mx-auto max-w-3xl">
+              <ActiveRide ride={ride} onChange={handleChange} />
+            </div>
+          )
         ) : step === 'offer' && draft ? (
           <ChooseRide draft={draft} onBack={() => setStep('route')}
             onCreated={(r) => { setNotice(''); setRide(r); }} />

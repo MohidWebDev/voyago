@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useSocketEvents } from '../context/SocketContext';
 import MapPicker from './MapPicker';
-import OffersList from './OffersList';
+import FindingDrivers from './FindingDrivers';
 import Rating from './Rating';
 
 const STATUS_TEXT = {
@@ -12,7 +12,7 @@ const STATUS_TEXT = {
   in_progress: 'Ride in progress',
 };
 
-export default function ActiveRide({ ride, onChange }) {
+export default function ActiveRide({ ride, onChange, onBack, onCancelled }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -50,6 +50,10 @@ export default function ActiveRide({ ride, onChange }) {
     }
   };
 
+  // Waiting for captains has its own screen
+  if (ride.status === 'requested')
+    return <FindingDrivers ride={ride} onChange={onChange} onBack={onBack} onCancelled={onCancelled} />;
+
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;
   const canCancel = ['requested', 'accepted', 'arrived'].includes(ride.status);
@@ -58,13 +62,8 @@ export default function ActiveRide({ ride, onChange }) {
   return (
     <div className="space-y-3">
       <div className="rounded-xl bg-white p-4 text-center shadow">
-        {ride.status === 'requested' && (
-          <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-brand" />
-        )}
         <p className="text-lg font-semibold">{STATUS_TEXT[ride.status]}</p>
       </div>
-
-      {ride.status === 'requested' && <OffersList ride={ride} onAccepted={onChange} />}
 
       {ride.status !== 'requested' && d && (
         <div className="rounded-xl bg-white p-4 shadow">
