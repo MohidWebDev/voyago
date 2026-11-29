@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Car, Lock, PersonStanding, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Car, PersonStanding, ShieldCheck } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { GLASS } from '../glass';
+import HeroCaption from '../components/HeroCaption';
 
 // Photo for the side panel: client/public/login-hero.webp (the pink panel is shown if it is missing)
 const HERO_URL = '/login-hero.webp';
@@ -55,10 +56,7 @@ export default function Login() {
       <main className="mx-auto max-w-7xl px-4 sm:px-8">
         <section className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
           {/* Form card */}
-          <div className="relative overflow-hidden rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5 sm:p-10">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-light/70 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-mint/30 blur-3xl" />
-
+          <div className="min-w-0 rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5 sm:p-10">
             <form onSubmit={submit} className="relative">
               <h1 className="text-3xl font-extrabold sm:text-4xl">Welcome Back</h1>
               <p className="mt-2 max-w-lg text-sm text-gray-600">
@@ -107,10 +105,6 @@ export default function Login() {
                 </Link>
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-full bg-lavender/60 px-4 py-3 text-xs text-gray-600">
-                <span className="flex items-center gap-1.5"><Lock size={13} className="text-brand" /> 256-bit Encrypted Session</span>
-                <span className="flex items-center gap-1.5"><Users size={13} className="text-brand" /> Exclusive Female Drivers &amp; Riders</span>
-              </div>
             </form>
           </div>
 
@@ -122,13 +116,14 @@ export default function Login() {
                   <img src={HERO_URL} alt="Two women greeting each other beside a white car on a quiet street"
                     onError={() => setHeroOk(false)}
                     className="absolute inset-0 h-full w-full object-cover object-[85%_50%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/35" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
                 </>
               )}
               <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
                 <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Platform
               </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={110} strokeWidth={1.2} />}
+              <HeroCaption onPhoto={heroOk} label="Your Ride Is Waiting" quote="Pick up where you left off and get moving, safely and on your terms." />
             </div>
 
             <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">

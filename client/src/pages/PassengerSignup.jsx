@@ -8,6 +8,7 @@ import PasswordInput from '../components/PasswordInput';
 import PasswordStrength from '../components/PasswordStrength';
 import { useAuth } from '../context/AuthContext';
 import { GLASS } from '../glass';
+import HeroCaption from '../components/HeroCaption';
 
 // Photo for the side panel: client/public/signup-hero.webp (the pink panel is shown if it is missing)
 const HERO_URL = '/signup-hero.webp';
@@ -132,12 +133,7 @@ export default function PassengerSignup() {
                 <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Community
               </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={100} strokeWidth={1.2} />}
-              <div className="relative">
-                <p className={`text-[11px] font-bold uppercase tracking-wide ${heroOk ? 'text-pink-200 [text-shadow:0_1px_2px_rgba(0,0,0,0.4)]' : 'text-brand'}`}>A Dignified Circle of Trust</p>
-                <p className={`mt-2 text-xl font-bold leading-snug ${heroOk ? 'text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]' : ''}`}>
-                  &quot;Travel freely, safely, and without compromise across every neighborhood.&quot;
-                </p>
-              </div>
+              <HeroCaption onPhoto={heroOk} label="A Dignified Circle of Trust" quote="Travel freely, safely, and without compromise across every neighborhood." />
             </div>
 
             {FEATURES.map(({ icon: Icon, tone, title, text }) => (

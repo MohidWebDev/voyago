@@ -5,6 +5,7 @@ import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
 import { GLASS } from '../glass';
+import HeroCaption from '../components/HeroCaption';
 import { scrollToSection } from '../smoothScroll';
 
 // Hero photo: client/public/hero.webp. If it ever fails to load, the pink panel is shown instead.
@@ -138,13 +139,14 @@ export default function Welcome() {
                 <>
                   <img src={HERO_URL} alt="A smiling woman in a dupatta riding in the back of a taxi" onError={() => setHeroOk(false)}
                     className="absolute inset-0 h-full w-full object-cover object-[12%_45%] transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25" />
                 </>
               )}
               <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
                 <span className={`h-2 w-2 rounded-full ${heroOk ? 'bg-mint shadow-[0_0_8px_2px_rgba(127,239,196,0.8)]' : 'bg-mint-dark'}`} /> Verified Safe Corridor
               </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={120} strokeWidth={1.2} />}
+              <HeroCaption onPhoto={heroOk} label="Rides Made for Her" quote="Book in seconds, ride with women, and arrive with a smile." />
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
