@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PassengerDashboard from './pages/PassengerDashboard';
+import History from './pages/History';
 import DriverDashboard from './pages/DriverDashboard';
 
 function Home() {
@@ -20,6 +21,7 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/passenger" element={<ProtectedRoute role="passenger"><PassengerDashboard /></ProtectedRoute>} />
       <Route path="/driver" element={<ProtectedRoute role="driver"><DriverDashboard /></ProtectedRoute>} />
+      <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

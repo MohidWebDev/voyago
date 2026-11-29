@@ -7,7 +7,7 @@ A simple ride-sharing app (inDrive-style fare bidding) built with the MERN stack
 - [x] Phase 2: Ride requests (map, fare estimate, passenger offer, cancel)
 - [x] Phase 3: Driver bidding (online toggle, nearby requests, offers, accept)
 - [x] Phase 4: Live ride (driver status steps, live tracking, driver cancel)
-- [ ] Phase 5: History and ratings
+- [x] Phase 5: History, ratings and driver earnings
 - [ ] Phase 6: Polish
 
 ## Setup
@@ -68,3 +68,10 @@ Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `offe
 | PATCH | `/api/rides/:id/driver-cancel` | driver | Cancel before the trip starts |
 
 New socket events: `ride:updated` (to the passenger on status changes) and `driver:location` (driver position forwarded to the passenger during a ride).
+
+## API (Phase 5)
+| Method | Route | Role | Description |
+|---|---|---|---|
+| GET | `/api/rides/history` | both | Completed and cancelled rides, with your own rating on each |
+| POST | `/api/rides/:id/rate` | both | `{stars 1-5, comment}`: rate the other party once per completed ride |
+| GET | `/api/drivers/earnings` | driver | Today, last 7 days and all-time cash totals |

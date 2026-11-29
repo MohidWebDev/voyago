@@ -1,0 +1,87 @@
+import Ride from '../models/Ride.js';
+import Rating from '../models/Rating.js';
+import User from '../models/User.js';
+
+// Past (completed/cancelled) rides for the logged-in user, either role
+export const getHistory = async (req, res) => {
+  const me = req.user;
+  const field = me.role === 'driver' ? 'driver' : 'passenger';
+  const rides = await Ride.find({ [field]: me._id, status: { $in: ['completed', 'cancelled'] } })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .populate('driver', 'name rating vehicle')
+    .populate('passenger', 'name rating');
+
+  const given = await Rating.find({ from: me._id, ride: { $in: rides.map((r) => r._id) } });
+  const byRide = Object.fromEntries(given.map((g) => [String(g.ride), g]));
+
+  res.json({
+    rides: rides.map((r) => ({ ...r.toObject(), myRating: byRide[String(r._id)] || null })),
+  });
+};
+
+// Rate the other person on a completed ride
+export const rateRide = async (req, res) => {
+  const stars = Number(req.body.stars);
+  const comment = (req.body.comment || '').toString().slice(0, 300);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5)
+    return res.status(400).json({ message: 'Rating must be 1 to 5 stars' });
+
+  const ride = await Ride.findById(req.params.id);
+  if (!ride || ride.status !== 'completed')
+    return res.status(400).json({ message: 'You can only rate completed rides' });
+
+  const me = String(req.user._id);
+  let to;
+  if (String(ride.passenger) === me) to = ride.driver;
+  else if (String(ride.driver) === me) to = ride.passenger;
+  else return res.status(403).json({ message: 'Not your ride' });
+
+  try {
+    await Rating.create({ ride: ride._id, from: req.user._id, to, stars, comment });
+  } catch (e) {
+    if (e.code === 11000) return res.status(409).json({ message: 'You already rated this ride' });
+    throw e;
+  }
+
+  // Running average, updated atomically with an aggregation-pipeline update
+  await User.updateOne({ _id: to }, [
+    {
+      $set: {
+        rating: {
+          $round: [
+            {
+              $divide: [
+                { $add: [{ $multiply: ['$rating', '$ratingCount'] }, stars] },
+                { $add: ['$ratingCount', 1] },
+              ],
+            },
+            2,
+          ],
+        },
+        ratingCount: { $add: ['$ratingCount', 1] },
+      },
+    },
+  ]);
+  res.status(201).json({ ok: true });
+};
+
+// Driver earnings summary (cash fares of completed rides)
+export const getEarnings = async (req, res) => {
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(startOfDay);
+  startOfWeek.setDate(startOfDay.getDate() - 6); // last 7 days incl. today
+
+  const rides = await Ride.find({ driver: req.user._id, status: 'completed' })
+    .select('finalFare completedAt');
+  const sum = (list) => list.reduce((t, r) => t + (r.finalFare || 0), 0);
+  const inRange = (from) => rides.filter((r) => r.completedAt && r.completedAt >= from);
+
+  res.json({
+    today: { rides: inRange(startOfDay).length, amount: sum(inRange(startOfDay)) },
+    week: { rides: inRange(startOfWeek).length, amount: sum(inRange(startOfWeek)) },
+    total: { rides: rides.length, amount: sum(rides) },
+  });
+};
+

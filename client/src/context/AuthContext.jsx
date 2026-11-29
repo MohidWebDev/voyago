@@ -25,13 +25,14 @@ export function AuthProvider({ children }) {
 
   const login = (phone, password) => authenticate('/auth/login', { phone, password });
   const register = (form) => authenticate('/auth/register', form);
+  const refreshUser = () => api('/auth/me').then((d) => setUser(d.user)).catch(() => {});
   const logout = () => {
     setToken(null);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

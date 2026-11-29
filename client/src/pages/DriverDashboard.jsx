@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Layout from '../components/Layout';
 import RequestCard from '../components/RequestCard';
+import RatePrompt from '../components/RatePrompt';
+import EarningsCard from '../components/EarningsCard';
 import DriverRide from '../components/DriverRide';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +28,8 @@ export default function DriverDashboard() {
   const [busy, setBusy] = useState(false);
   const [myPos, setMyPos] = useState(null);
   const [notice, setNotice] = useState('');
+  const [toRate, setToRate] = useState(null);
+  const [earningsKey, setEarningsKey] = useState(0);
   const [ready, setReady] = useState(false);
   const lastSent = useRef(0);
 
@@ -101,7 +105,11 @@ export default function DriverDashboard() {
   };
 
   const handleRideChange = (r) => {
-    if (r.status === 'completed') setNotice(`Ride completed. Collect Rs ${r.finalFare} in cash. Nice work!`);
+    if (r.status === 'completed') {
+      setToRate(r);
+      setEarningsKey((k) => k + 1);
+      setNotice(`Ride completed. Collect Rs ${r.finalFare} in cash. Nice work!`);
+    }
     else if (r.status === 'cancelled') setNotice('Ride cancelled.');
     else { setActiveRide(r); return; }
     setActiveRide(null);
@@ -113,6 +121,8 @@ export default function DriverDashboard() {
 
   return (
     <Layout title="Driver Dashboard">
+      <EarningsCard refreshKey={earningsKey} />
+
       <div className="mb-4 flex items-center justify-between rounded-xl bg-white p-4 shadow">
         <div>
           <p className="font-semibold">{online ? '🟢 You are online' : '⚪ You are offline'}</p>
@@ -144,6 +154,10 @@ export default function DriverDashboard() {
           <h2 className="font-semibold">Nearby requests ({requests.length})</h2>
           {requests.map((r) => <RequestCard key={r._id} ride={r} onSent={loadRequests} />)}
         </div>
+      )}
+      {toRate && (
+        <RatePrompt ride={toRate} who={toRate.passenger?.name || 'your passenger'}
+          onClose={() => setToRate(null)} />
       )}
     </Layout>
   );
