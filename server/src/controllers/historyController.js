@@ -24,7 +24,7 @@ export const getHistory = async (req, res) => {
 export const rateRide = async (req, res) => {
   const stars = Number(req.body.stars);
   const comment = (req.body.comment || '').toString().slice(0, 300);
-  const TAGS = ['punctual', 'respectful', 'clean', 'navigation'];
+  const TAGS = ['punctual', 'respectful', 'clean', 'navigation', 'location', 'payment'];
   const tags = Array.isArray(req.body.tags) ? [...new Set(req.body.tags.filter((t) => TAGS.includes(t)))] : [];
   const tip = Math.round(Number(req.body.tip) || 0);
   if (tip < 0 || tip > 5000) return res.status(400).json({ message: 'Tip must be between Rs 0 and Rs 5,000' });

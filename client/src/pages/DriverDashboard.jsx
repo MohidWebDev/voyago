@@ -5,7 +5,7 @@ import SiteFooter from '../components/SiteFooter';
 import RequestCard from '../components/RequestCard';
 import RequestModal from '../components/RequestModal';
 import DriverRide from '../components/DriverRide';
-import RatePrompt from '../components/RatePrompt';
+import DriverRideCompleted from '../components/DriverRideCompleted';
 import MapPicker from '../components/MapPicker';
 import Rating from '../components/Rating';
 import { api } from '../api';
@@ -51,7 +51,7 @@ export default function DriverDashboard() {
   const [ready, setReady] = useState(false);
   const [myPos, setMyPos] = useState(null);
   const [notice, setNotice] = useState('');
-  const [toRate, setToRate] = useState(null);
+  const [completed, setCompleted] = useState(null); // finished ride on the payment / rating page
   const lastSent = useRef(0);
 
   const loadRequests = useCallback(() => {
@@ -128,8 +128,7 @@ export default function DriverDashboard() {
 
   const handleRideChange = (r) => {
     if (r.status === 'completed') {
-      setToRate(r);
-      setNotice(`Ride completed. Collect Rs ${r.finalFare}${r.tip ? ' (plus any tip)' : ''} in cash. Nice work!`);
+      setCompleted({ ...r, passengerRides: activeRide?.passengerRides });
       loadEarnings();
     } else if (r.status === 'cancelled') setNotice('Ride cancelled.');
     else { setActiveRide((prev) => ({ ...r, passengerRides: prev?.passengerRides })); return; }
@@ -154,7 +153,10 @@ export default function DriverDashboard() {
     <div className="min-h-screen">
       <AppHeader />
 
-      {activeRide ? (
+      {completed ? (
+        <DriverRideCompleted ride={completed} earnings={earnings}
+          onFinish={(msg) => { setCompleted(null); setNotice(msg); loadRequests(); }} />
+      ) : activeRide ? (
         <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
       ) : (
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
@@ -267,9 +269,6 @@ export default function DriverDashboard() {
       {opened && (
         <RequestModal ride={opened} onClose={() => setOpenId(null)} onSent={loadRequests}
           onDismiss={() => setDismissed((d) => [...d, opened._id])} />
-      )}
-      {toRate && (
-        <RatePrompt ride={toRate} who={toRate.passenger?.name || 'your passenger'} onClose={() => setToRate(null)} />
       )}
     </div>
   );

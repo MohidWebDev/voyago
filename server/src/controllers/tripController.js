@@ -66,3 +66,14 @@ export const confirmPaid = async (req, res) => {
   if (!ride) return res.status(409).json({ message: 'Only completed rides can be marked as paid' });
   res.json({ paidAt: ride.paidAt });
 };
+
+// Captain: confirm the cash was received
+export const confirmCollected = async (req, res) => {
+  const ride = await Ride.findOneAndUpdate(
+    { _id: req.params.id, driver: req.user._id, status: 'completed' },
+    { $set: { collectedAt: new Date() } },
+    { new: true }
+  );
+  if (!ride) return res.status(409).json({ message: 'Only completed rides can be marked as collected' });
+  res.json({ collectedAt: ride.collectedAt });
+};

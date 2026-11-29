@@ -34,6 +34,7 @@ const rideSchema = new mongoose.Schema(
     expiresAt: Date, // end of the window in which captains can respond
     tip: Number, // optional cash tip the passenger promised the captain
     paidAt: Date, // passenger confirmed she handed over the cash
+    collectedAt: Date, // captain confirmed she received the cash
     startPin: { type: String, select: false }, // 4-digit code the passenger gives the captain to start the ride
     pinAttempts: { type: Number, default: 0 },
     shareToken: { type: String, index: true }, // public live-tracking link for family
