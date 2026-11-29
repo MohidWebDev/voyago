@@ -83,7 +83,7 @@ export default function CaptainSignup() {
 
               <div className="mt-6">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="name" className="font-semibold">Full Name</label>
+                  <label htmlFor="name" className="font-semibold">Full Name <span className="text-brand">*</span></label>
                   <span className="text-xs text-gray-500">As on CNIC</span>
                 </div>
                 <div className={field}>
@@ -94,7 +94,7 @@ export default function CaptainSignup() {
               </div>
 
               <div className="mt-5">
-                <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number</label>
+                <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number <span className="text-brand">*</span></label>
                 <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
                 <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
                   <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
@@ -103,7 +103,7 @@ export default function CaptainSignup() {
 
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="pw" className="font-semibold">Create Password</label>
+                  <label htmlFor="pw" className="font-semibold">Create Password <span className="text-brand">*</span></label>
                   <span className="text-xs text-gray-500">Min. 8 characters</span>
                 </div>
                 <PasswordInput value={password} onChange={setPassword} autoComplete="new-password"
@@ -124,7 +124,7 @@ export default function CaptainSignup() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="plate" className="mb-2 block text-sm font-semibold">Vehicle Plate Number</label>
+                  <label htmlFor="plate" className="mb-2 block text-sm font-semibold">Vehicle Plate Number <span className="text-brand">*</span></label>
                   <div className={field}>
                     <Hash size={18} className="text-gray-400" />
                     <input id="plate" placeholder="e.g. LEB-24-4589" value={plate} maxLength={20}
