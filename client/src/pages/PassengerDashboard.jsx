@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import SiteFooter from "../components/SiteFooter";
 import BookRide from "../components/BookRide";
@@ -15,7 +15,9 @@ export default function PassengerDashboard() {
   const [completed, setCompleted] = useState(null); // finished ride shown on the summary / rating page
   const [draft, setDraft] = useState(null); // route + vehicle chosen on the booking screen
   const [step, setStep] = useState("route"); // 'route' -> 'offer'
-  const { state: navState } = useLocation();
+  const location = useLocation();
+  const navState = location.state;
+  const navigate = useNavigate();
 
   // "Rebook This Trip" from My Rides arrives with the old route prefilled
   useEffect(() => {
@@ -25,6 +27,11 @@ export default function PassengerDashboard() {
       window.history.replaceState({}, "");
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Browser back/forward moves between the route and offer steps without losing the draft
+  useEffect(() => {
+    setStep(location.state?.step === "offer" ? "offer" : "route");
+  }, [location.state]);
 
   useEffect(() => {
     api("/rides/active")
@@ -113,7 +120,11 @@ export default function PassengerDashboard() {
             ) : step === "offer" && draft ? (
               <ChooseRide
                 draft={draft}
-                onBack={() => setStep("route")}
+                onBack={() =>
+                  location.state?.step === "offer"
+                    ? navigate(-1)
+                    : setStep("route")
+                }
                 onCreated={(r) => {
                   setNotice("");
                   setRide(r);
@@ -126,6 +137,7 @@ export default function PassengerDashboard() {
                   setNotice("");
                   setDraft(d);
                   setStep("offer");
+                  navigate(location.pathname, { state: { step: "offer" } });
                 }}
               />
             )}
