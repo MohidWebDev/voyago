@@ -10,8 +10,6 @@ import {
   Plus,
   ShieldCheck,
   Users,
-  Armchair,
-  Shield,
 } from "lucide-react";
 import { api } from "../api";
 import MapPicker from "./MapPicker";
@@ -20,43 +18,57 @@ import MapControls from "./MapControls";
 const VEHICLES = [
   {
     id: "car",
-    name: "Comfort Car",
-    detail: "4 Seats • AC",
+    name: "Mini",
+    serverType: "car",
+    icon: Car,
+    tone: "bg-brand-light text-brand",
+  },
+  // Same server type and fare as Mini for now; change fareMultiplier to price it higher
+  {
+    id: "comfort",
+    name: "Comfort",
+    serverType: "car",
+    fareMultiplier: 1,
     icon: Car,
     tone: "bg-brand-light text-brand",
   },
   {
     id: "rickshaw",
-    name: "Covered Rickshaw",
-    detail: "3 Seats • Covered Cabin",
+    name: "Rickshaw",
+    serverType: "rickshaw",
     icon: CarTaxiFront,
     tone: "bg-lavender text-indigo-700",
   },
   {
     id: "bike",
-    name: "Pink Scooty",
-    detail: "1 Rider • Clean Helmet",
+    name: "Bike/Scooty",
+    serverType: "bike",
     icon: Bike,
     tone: "bg-brand-light text-brand",
   },
 ];
+const byId = Object.fromEntries(VEHICLES.map((v) => [v.id, v]));
 
 const short = (a) => a.split(",").slice(0, 2).join(",");
 const rs = (n) => `Rs. ${Number(n).toLocaleString()}`;
 
 export default function ChooseRide({ draft, onCreated }) {
   const { pickup, dropoff, estimate } = draft;
+  const fareOf = (id) => {
+    const v = byId[id] || byId.car;
+    return Math.round(estimate.fares[v.serverType] * (v.fareMultiplier || 1));
+  };
   const [vehicle, setVehicle] = useState(draft.vehicle);
-  const [offer, setOffer] = useState(estimate.fares[draft.vehicle]);
+  const [offer, setOffer] = useState(fareOf(draft.vehicle));
   const [nearby, setNearby] = useState(null);
   const [map, setMap] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const suggested = estimate.fares[vehicle];
+  const suggested = fareOf(vehicle);
   const pick = (id) => {
     setVehicle(id);
-    setOffer(estimate.fares[id]);
+    setOffer(fareOf(id));
   };
   const setNum = (n) => setOffer(Math.max(50, Math.round(n)));
 
@@ -82,7 +94,7 @@ export default function ChooseRide({ draft, onCreated }) {
         body: {
           pickup,
           dropoff,
-          vehicleType: vehicle,
+          vehicleType: (byId[vehicle] || byId.car).serverType,
           offeredFare: Number(offer),
         },
       });
@@ -140,47 +152,28 @@ export default function ChooseRide({ draft, onCreated }) {
           {/* Vehicle categories */}
           <div className="flex items-end justify-between">
             <h2 className="text-lg font-extrabold">Select Vehicle Category</h2>
-            <span className="text-xs text-gray-500">
-              All Captains Biometrically Verified
-            </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {VEHICLES.map(({ id, name, detail, icon: Icon, tone }) => {
-              const n = nearby?.byType?.[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => pick(id)}
-                  className={`rounded-2xl bg-white p-4 text-left shadow-sm transition ${vehicle === id ? "ring-2 ring-brand" : "hover:ring-1 hover:ring-brand/30"}`}
-                >
-                  <div className="flex items-start gap-3">
-                    <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}
-                    >
-                      <Icon size={20} />
-                    </span>
-                    <p className="flex-1 font-bold">{name}</p>
-                    <p className="text-xl font-extrabold text-brand">
-                      {rs(estimate.fares[id])}
-                    </p>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between border-t pt-2 text-xs text-gray-600">
-                    <span className="flex items-center gap-1.5">
-                      {id === "rickshaw" ? (
-                        <Shield size={13} />
-                      ) : (
-                        <Armchair size={13} />
-                      )}{" "}
-                      {detail}
-                    </span>
-                    <span className="font-semibold text-mint-dark">
-                      {n?.etaMin ? `${n.etaMin} min away` : "No captains yet"}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+            {VEHICLES.map(({ id, name, icon: Icon, tone }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => pick(id)}
+                className={`rounded-2xl bg-white p-4 text-left shadow-sm transition ${vehicle === id ? "ring-2 ring-brand" : "hover:ring-1 hover:ring-brand/30"}`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}
+                  >
+                    <Icon size={20} />
+                  </span>
+                  <p className="flex-1 font-bold">{name}</p>
+                  <p className="text-xl font-extrabold text-brand">
+                    {rs(fareOf(id))}
+                  </p>
+                </div>
+              </button>
+            ))}
           </div>
 
           {/* Offer */}
