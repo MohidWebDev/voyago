@@ -28,7 +28,7 @@ const VEHICLES = [
     id: "comfort",
     name: "Comfort",
     serverType: "car",
-    fareMultiplier: 1,
+    fareMultiplier: 1.2,
     icon: Car,
     tone: "bg-brand-light text-brand",
   },
