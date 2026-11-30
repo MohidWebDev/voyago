@@ -1,55 +1,33 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
-  Building2,
-  Car,
-  CarTaxiFront,
   Crosshair,
-  GraduationCap,
-  Home,
   Lock,
   MapPin,
   Navigation,
   Route as RouteIcon,
-  Bike,
-  X,
   User,
 } from "lucide-react";
 import { api } from "../api";
 import { reverseGeocode } from "../geo";
-import { useAuth } from "../context/AuthContext";
 import MapPicker from "./MapPicker";
 import PlaceSearch from "./PlaceSearch";
 import Rating from "./Rating";
 import MapControls from "./MapControls";
 
-const VEHICLES = [
-  { id: "car", name: "Comfort Car", tag: "AC", icon: Car },
-  { id: "rickshaw", name: "Rickshaw", tag: "Covered", icon: CarTaxiFront },
-  { id: "bike", name: "Pink Scooty", tag: "Eco", icon: Bike },
-];
-
-const SHORTCUTS = [
-  { key: "home", label: "Home", icon: Home },
-  { key: "office", label: "Office", icon: Building2 },
-  { key: "uni", label: "University", icon: GraduationCap },
-];
-
 export default function BookRide({ initial, onContinue }) {
-  const { user, refreshUser } = useAuth();
   const [pickup, setPickup] = useState(initial?.pickup || null);
   const [dropoff, setDropoff] = useState(initial?.dropoff || null);
   const [mode, setMode] = useState(initial?.pickup ? "dropoff" : "pickup"); // which field a map tap fills
   const [estimate, setEstimate] = useState(null);
   const [nearby, setNearby] = useState(null);
-  const [vehicle, setVehicle] = useState(initial?.vehicle || "car");
-  const [hint, setHint] = useState("");
   const [error, setError] = useState("");
   const [map, setMap] = useState(null);
 
+  const vehicle = initial?.vehicle || "car";
+
   const setPoint = useCallback((which, point) => {
     setError("");
-    setHint("");
     if (which === "pickup") {
       setPickup(point);
       setDropoff((d) => {
@@ -123,32 +101,6 @@ export default function BookRide({ initial, onContinue }) {
     setPoint(which, { lat, lng, address: "Finding address…" });
     const address = await reverseGeocode(lat, lng);
     setPoint(which, { lat, lng, address });
-  };
-
-  // Shortcut chips: go there if saved, otherwise save the current destination
-  const useShortcut = async (key, label) => {
-    setError("");
-    const saved = user.savedPlaces?.[key];
-    if (saved?.address) return setPoint("dropoff", { ...saved });
-    if (!dropoff || dropoff.address === "Finding address…")
-      return setHint(
-        `Choose a destination first, then tap ${label} to save it.`,
-      );
-    try {
-      await api(`/places/${key}`, { method: "PUT", body: dropoff });
-      await refreshUser();
-      setHint(`Saved as ${label}.`);
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-  const removeShortcut = async (key) => {
-    try {
-      await api(`/places/${key}`, { method: "DELETE" });
-      await refreshUser();
-    } catch (e) {
-      setError(e.message);
-    }
   };
 
   const ready = pickup && dropoff && estimate;
@@ -226,7 +178,7 @@ export default function BookRide({ initial, onContinue }) {
                   onClick={() => locate()}
                   className="flex items-center gap-1 text-brand hover:underline"
                 >
-                  <Crosshair size={13} /> Use GPS
+                  <Crosshair size={13} /> Your Location
                 </button>
               </div>
               <PlaceSearch
@@ -259,79 +211,6 @@ export default function BookRide({ initial, onContinue }) {
               <b>{mode === "pickup" ? "pickup" : "destination"}</b>, or search
               above.
             </p>
-          </div>
-
-          <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-wide text-gray-500">
-            Quick shortcuts
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {SHORTCUTS.map(({ key, label, icon: Icon }) => {
-              const saved = user.savedPlaces?.[key]?.address;
-              return (
-                <span
-                  key={key}
-                  className={`inline-flex items-center rounded-full text-sm font-medium ${saved ? "bg-lavender/80" : "border border-dashed border-brand/40"}`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => useShortcut(key, label)}
-                    title={
-                      saved
-                        ? `Go to ${saved}`
-                        : `Save your destination as ${label}`
-                    }
-                    className="flex items-center gap-2 px-4 py-2"
-                  >
-                    <Icon size={15} className="text-brand" />{" "}
-                    {saved ? label : `+ ${label}`}
-                  </button>
-                  {saved && (
-                    <button
-                      type="button"
-                      onClick={() => removeShortcut(key)}
-                      aria-label={`Remove ${label}`}
-                      className="mr-2 text-gray-400 hover:text-red-600"
-                    >
-                      <X size={14} />
-                    </button>
-                  )}
-                </span>
-              );
-            })}
-          </div>
-          {hint && <p className="mt-2 text-xs text-gray-600">{hint}</p>}
-
-          <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-wide text-gray-500">
-            Choose safe vehicle
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {VEHICLES.map(({ id, name, tag, icon: Icon }) => {
-              const n = nearby?.byType?.[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setVehicle(id)}
-                  className={`rounded-2xl p-3 text-left transition ${vehicle === id ? "bg-brand-light ring-2 ring-brand" : "bg-lavender/70 hover:bg-brand-light/60"}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <Icon size={22} className="text-brand" />
-                    <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
-                      {tag}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-sm font-bold">{name}</p>
-                  <div className="mt-2 flex items-end justify-between text-xs">
-                    <span className="font-bold text-brand">
-                      {estimate ? `PKR ${estimate.fares[id]}` : "PKR –"}
-                    </span>
-                    <span className="text-gray-500">
-                      {n?.etaMin ? `${n.etaMin}m` : "–"}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
           </div>
 
           {error && (
