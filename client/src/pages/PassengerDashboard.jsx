@@ -120,11 +120,6 @@ export default function PassengerDashboard() {
             ) : step === "offer" && draft ? (
               <ChooseRide
                 draft={draft}
-                onBack={() =>
-                  location.state?.step === "offer"
-                    ? navigate(-1)
-                    : setStep("route")
-                }
                 onCreated={(r) => {
                   setNotice("");
                   setRide(r);
