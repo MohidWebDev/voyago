@@ -17,7 +17,6 @@ export default function BookRide({ initial, onContinue }) {
   const [dropoff, setDropoff] = useState(initial?.dropoff || null);
   const [mode, setMode] = useState(initial?.pickup ? "dropoff" : "pickup"); // which field a map tap fills
   const [estimate, setEstimate] = useState(null);
-  const [nearby, setNearby] = useState(null);
   const [error, setError] = useState("");
   const [map, setMap] = useState(null);
 
@@ -75,24 +74,6 @@ export default function BookRide({ initial, onContinue }) {
       .catch((e) => setError(e.message));
   }, [pickup, dropoff]);
 
-  // Captains around the pickup (markers, ETAs), refreshed every 15 s
-  useEffect(() => {
-    if (!pickup) {
-      setNearby(null);
-      return;
-    }
-    const load = () =>
-      api("/rides/nearby", {
-        method: "POST",
-        body: { lat: pickup.lat, lng: pickup.lng },
-      })
-        .then(setNearby)
-        .catch(() => {});
-    load();
-    const t = setInterval(load, 15000);
-    return () => clearInterval(t);
-  }, [pickup?.lat, pickup?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const onMapPick = async (lat, lng) => {
     const which = mode;
     setPoint(which, { lat, lng, address: "Finding address…" });
@@ -101,8 +82,6 @@ export default function BookRide({ initial, onContinue }) {
   };
 
   const ready = pickup && dropoff && estimate;
-
-  const captains = nearby?.drivers || [];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
@@ -116,7 +95,6 @@ export default function BookRide({ initial, onContinue }) {
             onMap={setMap}
             pickup={pickup}
             dropoff={dropoff}
-            captains={captains}
             onPick={onMapPick}
             pickupLabel="Pickup"
             dropoffLabel={
