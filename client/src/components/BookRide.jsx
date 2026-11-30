@@ -2,17 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   Crosshair,
-  Lock,
   MapPin,
   Navigation,
   Route as RouteIcon,
-  User,
 } from "lucide-react";
 import { api } from "../api";
 import { reverseGeocode } from "../geo";
 import MapPicker from "./MapPicker";
 import PlaceSearch from "./PlaceSearch";
-import Rating from "./Rating";
 import MapControls from "./MapControls";
 
 export default function BookRide({ initial, onContinue }) {
@@ -105,7 +102,6 @@ export default function BookRide({ initial, onContinue }) {
 
   const ready = pickup && dropoff && estimate;
 
-  const near = nearby?.nearest;
   const captains = nearby?.drivers || [];
 
   return (
@@ -224,40 +220,9 @@ export default function BookRide({ initial, onContinue }) {
             disabled={!ready}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none"
           >
-            Confirm Pickup &amp; View Female Captains <ArrowRight size={18} />
+            Confirm Pickup <ArrowRight size={18} />
           </button>
-          <p className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-gray-600">
-            <Lock size={13} className="shrink-0 text-mint-dark" /> Live WhatsApp
-            Route Share with Kin • 24/7 Command Center
-          </p>
         </div>
-
-        {near && (
-          <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand">
-              <User size={22} />
-              <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-mint-dark" />
-            </span>
-            <div className="min-w-0 flex-1 text-sm">
-              <p className="font-bold">
-                Captain {near.name} <Rating value={near.rating} />
-              </p>
-              <p className="truncate text-xs text-gray-600 capitalize">
-                {[
-                  near.vehicle?.model,
-                  near.vehicle?.number && `(${near.vehicle.number})`,
-                ]
-                  .filter(Boolean)
-                  .join(" ") || near.vehicle?.type}
-                {" • "}
-                {near.trips} trip{near.trips === 1 ? "" : "s"}
-              </p>
-            </div>
-            <span className="shrink-0 rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand">
-              {near.etaMin} min away
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );
