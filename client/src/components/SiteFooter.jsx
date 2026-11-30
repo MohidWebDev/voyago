@@ -37,7 +37,7 @@ export default function SiteFooter() {
     <footer className="relative mt-12 overflow-hidden bg-gradient-to-b from-white to-lavender/80">
       <div className="pointer-events-none absolute -left-24 top-0 h-64 w-64 transform-gpu rounded-full bg-brand-light/70 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-0 h-64 w-64 transform-gpu rounded-full bg-mint/30 blur-3xl" />
-      <div className="h-[2px] bg-gradient-to-r from-brand via-pink-400 to-mint" />
+      <div className="relative h-[2px] transform-gpu bg-gradient-to-r from-brand via-pink-400 to-mint" />
 
       <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-12 sm:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
