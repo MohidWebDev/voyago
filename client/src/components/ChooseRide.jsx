@@ -221,23 +221,17 @@ export default function ChooseRide({ draft, onCreated }) {
                 <Handshake size={20} />
               </span>
               <div>
-                <p className="font-bold">Fare Transparency Promise</p>
+                <p className="font-bold">Transparent Fares</p>
                 <p className="text-xs text-gray-500">
-                  No cancellation penalties • Direct negotiation
+                  Based on distance • No surge pricing
                 </p>
               </div>
             </div>
             <p className="mt-3 text-sm text-gray-600">
-              In Voyago&apos;s negotiation model, your proposed fare is sent
-              directly to active female drivers nearby. Drivers can accept your
-              offer or submit a quick counter-offer without platform surge
-              multipliers.
+              Your fare is calculated from the distance between your pickup and
+              drop-off, using a fixed rate for each vehicle category. It never
+              goes up because of demand or time of day.
             </p>
-            <div className="mt-3 flex justify-between border-t pt-3 text-xs">
-              <span className="flex items-center gap-1.5 font-semibold text-mint-dark">
-                <CircleCheck size={14} /> Verified ID &amp; CNIC
-              </span>
-            </div>
           </div>
         </div>
       </div>
