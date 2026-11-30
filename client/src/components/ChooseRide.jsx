@@ -6,8 +6,6 @@ import {
   CarTaxiFront,
   CircleCheck,
   Handshake,
-  Minus,
-  Plus,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -18,7 +16,7 @@ import MapControls from "./MapControls";
 const VEHICLES = [
   {
     id: "car",
-    name: "Mini",
+    name: "Economy",
     serverType: "car",
     icon: Car,
     tone: "bg-brand-light text-brand",
@@ -30,7 +28,7 @@ const VEHICLES = [
     serverType: "car",
     fareMultiplier: 1.2,
     icon: Car,
-    tone: "bg-brand-light text-brand",
+    tone: "bg-lavender text-indigo-700",
   },
   {
     id: "rickshaw",
@@ -59,18 +57,13 @@ export default function ChooseRide({ draft, onCreated }) {
     return Math.round(estimate.fares[v.serverType] * (v.fareMultiplier || 1));
   };
   const [vehicle, setVehicle] = useState(draft.vehicle);
-  const [offer, setOffer] = useState(fareOf(draft.vehicle));
   const [nearby, setNearby] = useState(null);
   const [map, setMap] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const suggested = fareOf(vehicle);
-  const pick = (id) => {
-    setVehicle(id);
-    setOffer(fareOf(id));
-  };
-  const setNum = (n) => setOffer(Math.max(50, Math.round(n)));
+  const pick = (id) => setVehicle(id);
 
   useEffect(() => {
     const load = () =>
@@ -95,7 +88,7 @@ export default function ChooseRide({ draft, onCreated }) {
           pickup,
           dropoff,
           vehicleType: (byId[vehicle] || byId.car).serverType,
-          offeredFare: Number(offer),
+          offeredFare: suggested,
         },
       });
       onCreated(ride);
@@ -111,12 +104,6 @@ export default function ChooseRide({ draft, onCreated }) {
     label: i < 3 ? `Capt. ${c.name.split(" ")[0]} (${c.etaMin}m away)` : null,
   }));
   const count = captains.length;
-  const chips = [
-    { label: `-20 (${rs(suggested - 20)})`, value: suggested - 20 },
-    { label: `Suggested (${rs(suggested)})`, value: suggested },
-    { label: `+30 (${rs(suggested + 30)})`, value: suggested + 30 },
-    { label: `+50 (${rs(suggested + 50)})`, value: suggested + 50 },
-  ];
 
   return (
     <div>
@@ -176,93 +163,18 @@ export default function ChooseRide({ draft, onCreated }) {
             ))}
           </div>
 
-          {/* Offer */}
+          {/* Find a driver */}
           <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-extrabold">Offer your fare</h2>
-                <p className="text-xs text-gray-500">
-                  Suggested fare: {rs(suggested)}
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-mint/50 px-3 py-1 text-xs font-semibold text-mint-dark">
-                <Handshake size={14} /> Fair Captain Negotiation
-              </span>
-            </div>
-
-            <div className="mt-4 flex items-center gap-2 rounded-full bg-lavender/70 p-2">
-              <button
-                type="button"
-                onClick={() => setNum(offer - 10)}
-                aria-label="Decrease offer"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"
-              >
-                <Minus size={18} />
-              </button>
-              <div className="flex flex-1 items-baseline justify-center gap-2">
-                <span className="text-xl font-semibold">Rs.</span>
-                <input
-                  type="number"
-                  min="50"
-                  step="10"
-                  value={offer}
-                  aria-label="Your offer"
-                  onChange={(e) =>
-                    setOffer(
-                      e.target.value === "" ? "" : Number(e.target.value),
-                    )
-                  }
-                  className="w-28 bg-transparent text-center text-4xl font-extrabold text-brand outline-none"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => setNum(Number(offer) + 10)}
-                aria-label="Increase offer"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"
-              >
-                <Plus size={18} />
-              </button>
-            </div>
-
-            <div className="mt-3 flex flex-wrap justify-center gap-2 text-sm">
-              {chips.map((c) => (
-                <button
-                  key={c.label}
-                  type="button"
-                  onClick={() => setNum(c.value)}
-                  className={`rounded-full px-4 py-1.5 font-medium ${Number(offer) === Math.round(c.value) ? "bg-brand-light text-brand ring-1 ring-brand" : "bg-lavender/70 hover:bg-brand-light"}`}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-              <span className="font-semibold">Payment Method</span>
-              <div className="flex rounded-full bg-lavender/70 p-1">
-                <span className="rounded-full bg-white px-4 py-2 font-medium shadow-sm">
-                  Cash on Dropoff
-                </span>
-                <span
-                  title="Coming soon"
-                  className="cursor-not-allowed rounded-full px-4 py-2 text-gray-400"
-                >
-                  JazzCash / Easypaisa
-                </span>
-              </div>
-            </div>
-
             {error && (
-              <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
                 {error}
               </p>
             )}
 
             <button
               onClick={submit}
-              disabled={busy || Number(offer) < 50}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50"
+              disabled={busy}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50"
             >
               {busy ? (
                 "Requesting…"
@@ -272,10 +184,6 @@ export default function ChooseRide({ draft, onCreated }) {
                 </>
               )}
             </button>
-            <p className="mt-3 flex items-center justify-center gap-2 text-xs text-gray-600">
-              <CircleCheck size={14} className="text-mint-dark" /> 100% Women
-              Captains • Direct fare goes entirely to your captain
-            </p>
           </div>
         </div>
 
