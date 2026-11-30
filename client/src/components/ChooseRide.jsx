@@ -112,19 +112,20 @@ export default function ChooseRide({ draft, onCreated }) {
         <div className="min-w-0 space-y-4">
           {/* Route summary */}
           <div className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <div className="min-w-0 space-y-2 text-sm">
+            <div className="min-w-0 text-sm">
               <p className="flex items-start gap-2">
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-mint-dark" />
-                <b className="shrink-0 text-xs uppercase leading-5 text-gray-500">
+                <b className="w-14 shrink-0 text-xs uppercase leading-5 text-gray-500">
                   Pickup
-                </b>{" "}
+                </b>
                 <span className="min-w-0 break-words">{pickup.address}</span>
               </p>
+              <div className="my-3 ml-[82px] border-t border-gray-200" />
               <p className="flex items-start gap-2">
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand" />
-                <b className="shrink-0 text-xs uppercase leading-5 text-gray-500">
+                <b className="w-14 shrink-0 text-xs uppercase leading-5 text-gray-500">
                   Drop
-                </b>{" "}
+                </b>
                 <span className="min-w-0 break-words">{dropoff.address}</span>
               </p>
             </div>
