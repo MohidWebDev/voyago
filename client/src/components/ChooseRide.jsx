@@ -112,16 +112,20 @@ export default function ChooseRide({ draft, onCreated }) {
         <div className="min-w-0 space-y-4">
           {/* Route summary */}
           <div className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <div className="min-w-0 space-y-1 text-sm">
-              <p className="flex items-center gap-2 truncate">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-mint-dark" />
-                <b className="text-xs uppercase text-gray-500">Pickup</b>{" "}
-                <span className="truncate">{short(pickup.address)}</span>
+            <div className="min-w-0 space-y-2 text-sm">
+              <p className="flex items-start gap-2">
+                <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-mint-dark" />
+                <b className="shrink-0 text-xs uppercase leading-5 text-gray-500">
+                  Pickup
+                </b>{" "}
+                <span className="min-w-0 break-words">{pickup.address}</span>
               </p>
-              <p className="flex items-center gap-2 truncate">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand" />
-                <b className="text-xs uppercase text-gray-500">Drop</b>{" "}
-                <span className="truncate">{short(dropoff.address)}</span>
+              <p className="flex items-start gap-2">
+                <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand" />
+                <b className="shrink-0 text-xs uppercase leading-5 text-gray-500">
+                  Drop
+                </b>{" "}
+                <span className="min-w-0 break-words">{dropoff.address}</span>
               </p>
             </div>
             <div className="shrink-0 text-right">
