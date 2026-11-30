@@ -124,19 +124,6 @@ export default function BookRide({ initial, onContinue }) {
             }
           />
 
-          <div className="pointer-events-none absolute right-4 top-4 z-[500] flex flex-col items-end gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold shadow">
-              <span className="h-2 w-2 rounded-full bg-mint-dark" /> 100% Female
-              Verified Corridor
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium shadow">
-              <Crosshair size={13} className="text-brand" />
-              {pickup
-                ? `${captains.length} Captain${captains.length === 1 ? "" : "s"} nearby`
-                : "Set a pickup to see captains"}
-            </span>
-          </div>
-
           <MapControls map={map} onLocate={() => locate()} />
         </div>
 
