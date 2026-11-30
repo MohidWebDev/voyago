@@ -1,14 +1,5 @@
-import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Bike,
-  Car,
-  CarTaxiFront,
-  CircleCheck,
-  Handshake,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Bike, Car, CarTaxiFront, Handshake } from "lucide-react";
 import { api } from "../api";
 import MapPicker from "./MapPicker";
 import MapControls from "./MapControls";
@@ -47,7 +38,6 @@ const VEHICLES = [
 ];
 const byId = Object.fromEntries(VEHICLES.map((v) => [v.id, v]));
 
-const short = (a) => a.split(",").slice(0, 2).join(",");
 const rs = (n) => `Rs. ${Number(n).toLocaleString()}`;
 
 export default function ChooseRide({ draft, onCreated }) {
@@ -57,26 +47,12 @@ export default function ChooseRide({ draft, onCreated }) {
     return Math.round(estimate.fares[v.serverType] * (v.fareMultiplier || 1));
   };
   const [vehicle, setVehicle] = useState(draft.vehicle);
-  const [nearby, setNearby] = useState(null);
   const [map, setMap] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const suggested = fareOf(vehicle);
   const pick = (id) => setVehicle(id);
-
-  useEffect(() => {
-    const load = () =>
-      api("/rides/nearby", {
-        method: "POST",
-        body: { lat: pickup.lat, lng: pickup.lng },
-      })
-        .then(setNearby)
-        .catch(() => {});
-    load();
-    const t = setInterval(load, 15000);
-    return () => clearInterval(t);
-  }, [pickup.lat, pickup.lng]);
 
   const submit = async () => {
     setError("");
@@ -97,13 +73,6 @@ export default function ChooseRide({ draft, onCreated }) {
       setBusy(false);
     }
   };
-
-  // Label the three closest captains on the map; the rest are plain dots
-  const captains = (nearby?.drivers || []).map((c, i) => ({
-    ...c,
-    label: i < 3 ? `Capt. ${c.name.split(" ")[0]} (${c.etaMin}m away)` : null,
-  }));
-  const count = captains.length;
 
   return (
     <div>
@@ -197,18 +166,9 @@ export default function ChooseRide({ draft, onCreated }) {
               onMap={setMap}
               pickup={pickup}
               dropoff={dropoff}
-              captains={captains}
-              pickupLabel={short(pickup.address)}
-              dropoffLabel={short(dropoff.address)}
+              pickupLabel="Pickup"
+              dropoffLabel={`Drop-off · ${estimate.durationMin} min`}
             />
-            <span className="absolute left-4 top-4 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow">
-              <ShieldCheck size={14} className="text-mint-dark" /> Safe Route
-              Monitored • Police Connected
-            </span>
-            <span className="absolute bottom-4 left-4 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow">
-              <Users size={14} className="text-brand" /> {count} Captain
-              {count === 1 ? "" : "s"} online nearby
-            </span>
             <MapControls
               map={map}
               onLocate={() => map?.setView([pickup.lat, pickup.lng], 15)}
