@@ -15,10 +15,10 @@ import { DEFAULT_CENTER } from "../geo";
 const pin = (color) =>
   L.divIcon({
     className: "",
-    iconSize: [28, 38],
-    iconAnchor: [14, 36],
-    tooltipAnchor: [0, -30],
-    html: `<svg width="28" height="38" viewBox="0 0 28 38"><path d="M14 0C6.3 0 0 6.2 0 13.8 0 24 14 38 14 38s14-14 14-24.2C28 6.2 21.7 0 14 0z" fill="${color}"/><circle cx="14" cy="13.5" r="5.5" fill="#fff"/></svg>`,
+    iconSize: [20, 28],
+    iconAnchor: [10, 26],
+    tooltipAnchor: [0, -24],
+    html: `<svg width="20" height="28" viewBox="0 0 28 38"><path d="M14 0C6.3 0 0 6.2 0 13.8 0 24 14 38 14 38s14-14 14-24.2C28 6.2 21.7 0 14 0z" fill="${color}"/><circle cx="14" cy="13.5" r="5.5" fill="#fff"/></svg>`,
   });
 const pickupIcon = pin("#0F7A52");
 const dropoffIcon = pin("#D01A4D");
@@ -82,6 +82,7 @@ export default function MapPicker({
       center={DEFAULT_CENTER}
       zoom={12}
       zoomControl={zoomControl}
+      attributionControl={false}
       ref={onMap}
       style={{ height }}
       className={`z-0 rounded-xl ${className}`}
