@@ -22,5 +22,5 @@ export function distanceKm([lng1, lat1], [lng2, lat2]) {
 
 export function suggestFare(vehicleType, km) {
   const r = RATES[vehicleType];
-  return Math.round((r.base + r.perKm * km) / 10) * 10; // round to nearest Rs 10
+  return Math.round(r.base + r.perKm * km); // whole rupees, no rounding to 10
 }
