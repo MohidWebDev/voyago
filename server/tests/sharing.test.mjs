@@ -82,7 +82,25 @@ let bad = 0;
 for (const u of d.users) if (new User(u).validateSync()) bad++;
 for (const x of d.rides) if (new Ride(x).validateSync()) bad++;
 for (const x of d.ratings) if (new Rating(x).validateSync()) bad++;
-ok('seed data: every document still validates against the models', bad === 0);
+for (const x of d.trips) if (new Trip(x).validateSync()) bad++;
+ok('seed data: every document (incl. shared trips) validates against the models', bad === 0);
+
+// shared trips in the demo data follow the real rules
+const sharedRides = d.rides.filter((x) => x.trip);
+let rulesOk = d.trips.length >= 6;
+for (const tr of d.trips) {
+  const rs = sharedRides.filter((x) => String(x.trip) === String(tr._id)).sort((a, b) => a.shareIndex - b.shareIndex);
+  const total = rs.reduce((sum, x) => sum + x.finalFare, 0);
+  if (rs.length < 2 || rs.length > tr.capacity) rulesOk = false;                       // 2..capacity riders
+  if (total !== tr.baseFare) rulesOk = false;                                          // shares add up to the base fare
+  if (Math.max(...rs.map((x) => x.finalFare)) - Math.min(...rs.map((x) => x.finalFare)) > 1) rulesOk = false; // equal split
+  if (!rs.every((x) => x.shareCount === rs.length && String(x.driver) === String(tr.driver))) rulesOk = false;
+  for (const x of rs) {
+    if (!withinRadius(x.pickup.location.coordinates, tr.anchorPickup.location.coordinates)) rulesOk = false;
+    if (!withinRadius(x.dropoff.location.coordinates, tr.anchorDropoff.location.coordinates)) rulesOk = false;
+  }
+}
+ok('seed data: shared trips split the base fare equally, stay within 1 km and respect seats', rulesOk, `(${d.trips.length} trips, ${sharedRides.length} riders)`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

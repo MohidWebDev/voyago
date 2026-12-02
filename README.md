@@ -39,7 +39,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ## Demo data (after `npm run seed`)
-50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 69 rides (56 completed, 10 cancelled, 3 open requests) and 86 ratings. Run `npm run seed:reset` to wipe the demo data and add it again.
+50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 riders each, 21 rides, fares split equally) and 104 ratings. Run `npm run seed:reset` to wipe the demo data and add it again.
 
 Password for all accounts: `password123`
 
@@ -101,7 +101,7 @@ All routes except register/login need `Authorization: Bearer <token>`.
 
 Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `ride:updated`, `ride:cancelled`, `driver:location`; drivers emit `driver:location`.
 
-## Shared rides (in progress)
+## Shared rides
 Passengers heading to the same place can share one captain and split the fare.
 - **Trip:** the first passenger's accepted ride creates a trip. Her fare is the trip's base fare, and her pickup and drop-off are its anchors.
 - **Opting in:** when booking, a passenger can switch "Share this ride and split the fare" on or off (on by default, never available for bikes). Only passengers who opted in can join a trip.
@@ -117,7 +117,19 @@ Passengers heading to the same place can share one captain and split the fare.
   - When nobody is left the trip closes; if everyone cancelled it is cancelled.
 - **Stale locations:** a captain's position is only used to match riders if it was updated in the last 2 minutes.
 - **Family tracking link:** for a shared ride it says how many other women are on board, never who they are.
-- Still to come: demo data for shared trips and a test walk-through.
+- **Demo data:** `npm run seed` adds 8 finished shared trips so History shows split fares (the 2 to 4 riders' shares always add up to the base fare). `npm test` checks that this data follows the same 1 km, seat and equal-split rules.
+
+### Walk-through: 2 passengers + 1 captain
+Use three browser windows (one normal, two incognito or separate profiles, since the login is stored per browser) and the demo accounts above (password `password123`). The captain must be a **car** (03002222222); bikes never share.
+1. **Captain:** log in as 03002222222, click **Go online**, allow location. Use DevTools → Sensors to set a location near where the passengers will book (the captain must be within 1 km of the second pickup, and her position must be under 2 minutes old, so keep the page open).
+2. **Passenger 1** (03001111111): choose pickup and drop-off on the map, pick **Economy**, leave "Share this ride" on, **Find a Driver**.
+3. **Captain:** the request appears. **Accept Ride**. Passenger 1 sees her fare (for example Rs. 550) and the captain.
+4. **Passenger 2** (03001111112): book **Economy** with pickup within 1 km of passenger 1's pickup and drop-off within 1 km of her drop-off.
+5. **Captain:** the trip screen shows a "Passengers who can share this trip" card with passenger 2's estimated share. **Add to My Trip**.
+6. **Captain:** *I've arrived* for passenger 1, enter her PIN, **Start Ride**. Passenger 1 pays the full fare for now.
+7. **Captain:** *I've arrived* for passenger 2, enter her PIN, **Start Ride**. Both passengers' screens update at once to the equal share (Rs. 550 becomes Rs. 275 each) and passenger 1 sees a banner explaining why.
+8. **Captain:** **Drop Off** each passenger, **Cash Collected**, rate, then **Finish Trip**. Both passengers can see the trip fare and their share in their ride history.
+9. To see the edge cases, try cancelling passenger 2 before step 7 (passenger 1 keeps her full fare) or cancelling passenger 1 before anyone has started (passenger 2 becomes the base of the trip).
 
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.

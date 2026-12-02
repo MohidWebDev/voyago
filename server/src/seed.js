@@ -1,4 +1,4 @@
-// Fills the database with demo data (50 users, rides and ratings).
+// Fills the database with demo data (50 users, rides, shared trips and ratings).
 //   npm run seed            add the demo data (skips anything that already exists)
 //   npm run seed -- --reset remove the previous demo data first, then add it again
 import 'dotenv/config';
@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import User from './models/User.js';
 import Ride from './models/Ride.js';
+import Trip from './models/Trip.js';
 import Rating from './models/Rating.js';
 import { buildData, PASSWORD } from './seedData.js';
 
@@ -20,6 +21,7 @@ const existing = await User.find({ phone: { $in: phones } }).select('_id');
 if (existing.length && reset) {
   const ids = existing.map((u) => u._id);
   const rideIds = (await Ride.find({ $or: [{ passenger: { $in: ids } }, { driver: { $in: ids } }] }).select('_id')).map((r) => r._id);
+  await Trip.deleteMany({ driver: { $in: ids } });
   await Rating.deleteMany({ $or: [{ ride: { $in: rideIds } }, { from: { $in: ids } }, { to: { $in: ids } }] });
   await Ride.deleteMany({ _id: { $in: rideIds } });
   await User.deleteMany({ _id: { $in: ids } });
@@ -33,6 +35,7 @@ if (existing.length && reset) {
 
 await User.collection.insertMany(data.users);
 await Ride.collection.insertMany(data.rides);
+await Trip.collection.insertMany(data.trips);
 if (data.ratings.length) await Rating.collection.insertMany(data.ratings);
 await User.syncIndexes().catch(() => {});
 
@@ -40,8 +43,9 @@ const count = (arr, f) => arr.filter(f).length;
 console.log('\nDemo data added:');
 console.log(`  Users    ${data.users.length}  (${count(data.users, (u) => u.role === 'passenger')} passengers, ${count(data.users, (u) => u.role === 'driver')} captains, ${count(data.users, (u) => u.isOnline)} online)`);
 console.log(`  Rides    ${data.rides.length}  (${count(data.rides, (r) => r.status === 'completed')} completed, ${count(data.rides, (r) => r.status === 'cancelled')} cancelled, ${count(data.rides, (r) => r.status === 'requested')} open requests)`);
+console.log(`  Trips    ${data.trips.length}  (shared, ${count(data.rides, (r) => r.trip)} riders in total)`);
 console.log(`  Ratings  ${data.ratings.length}`);
-console.log(`  Total    ${data.users.length + data.rides.length + data.ratings.length} documents`);
+console.log(`  Total    ${data.users.length + data.rides.length + data.trips.length + data.ratings.length} documents`);
 console.log(`\nEvery demo account uses the password: ${PASSWORD}`);
 console.log('  Passenger  03001111111  (Fatima Zahra)   |  03001111112 (Ayesha Khan)');
 console.log('  Captain    03002222222  (car)            |  03003333333 (bike)  |  03004444444 (rickshaw)');

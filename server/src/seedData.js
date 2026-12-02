@@ -1,7 +1,8 @@
-// Builds the demo dataset in memory (no database needed): users, rides, offers and ratings.
+// Builds the demo dataset in memory (no database needed): users, rides, shared trips and ratings.
 // The generator is deterministic, so everyone who seeds gets the same data.
 import mongoose from 'mongoose';
 import { distanceKm, suggestFare } from './utils/fare.js';
+import { splitFare, seatsFor } from './utils/sharing.js';
 
 const { ObjectId } = mongoose.Types;
 
@@ -195,11 +196,65 @@ export function buildData(hashedPassword) {
     });
   }
 
+  // Shared trips (finished): one captain, 2-4 women going the same way, fare split equally.
+  // Pickups and drop-offs sit within about 400 m of the first rider's, well inside the 1 km rule.
+  const trips = [];
+  const jitter = (place) => [place[1] + (rnd() - 0.5) * 0.007, place[2] + (rnd() - 0.5) * 0.007];
+  const sharedDrivers = drivers.filter((d) => d.vehicle.type === 'car' || d.vehicle.type === 'comfort');
+  const RIDERS = [2, 3, 2, 4, 3, 2, 3, 2];
+  RIDERS.forEach((count, t) => {
+    const driver = sharedDrivers[t % sharedDrivers.length];
+    const type = driver.vehicle.type;
+    const from = PLACES[(t * 2) % PLACES.length];
+    const to = PLACES[(t * 2 + 9) % PLACES.length];
+    const day = 1 + t * 3;
+    const tripId = new ObjectId();
+    const riders = [];
+    for (let j = 0; j < Math.min(count, seatsFor(type)); j++) {
+      const passenger = passengers[(t * 3 + j) % 24];
+      const pu = j === 0 ? [from[1], from[2]] : jitter(from);
+      const dr = j === 0 ? [to[1], to[2]] : jitter(to);
+      const km = distanceKm(pu, dr);
+      const solo = suggestFare(type, km);
+      riders.push({ passenger, pu, dr, km, solo });
+    }
+    const baseFare = riders[0].solo; // the first rider's fare is what gets split
+    const shares = splitFare(baseFare, riders.length);
+    const created = daysAgo(day, between(8, 20), between(0, 40));
+    const anchorId = new ObjectId();
+    const lastStart = new Date(created.getTime() + (6 + (riders.length - 1) * 3) * 60000);
+    const minutes = Math.max(10, Math.round((riders[0].km / 28) * 60));
+    const completed = new Date(lastStart.getTime() + minutes * 60000);
+    trips.push({
+      _id: tripId, driver: driver._id, vehicleType: type, anchorRide: anchorId, baseFare, capacity: seatsFor(type), shareable: true,
+      anchorPickup: { address: from[0], location: { type: 'Point', coordinates: riders[0].pu } },
+      anchorDropoff: { address: to[0], location: { type: 'Point', coordinates: riders[0].dr } },
+      seatsTaken: 0, startedCount: riders.length, status: 'completed', createdAt: created, updatedAt: completed,
+    });
+    riders.forEach((r, j) => {
+      const _id = j === 0 ? anchorId : new ObjectId();
+      const started = new Date(created.getTime() + (6 + j * 3) * 60000);
+      rides.push({
+        _id, passenger: r.passenger._id, driver: driver._id, trip: tripId, vehicleType: type, distanceKm: r.km,
+        suggestedFare: r.solo, offeredFare: r.solo, finalFare: shares[j], shareable: true, shareIndex: j, shareCount: riders.length,
+        pickup: { address: j === 0 ? from[0] : `Near ${from[0]}`, location: { type: 'Point', coordinates: r.pu } },
+        dropoff: { address: j === 0 ? to[0] : `Near ${to[0]}`, location: { type: 'Point', coordinates: r.dr } },
+        status: 'completed', startedAt: started, completedAt: completed, paidAt: completed, collectedAt: completed,
+        createdAt: new Date(created.getTime() + j * 2 * 60000), updatedAt: completed,
+      });
+      if (rnd() < 0.85) {
+        const stars = starsDraw();
+        ratings.push({ _id: new ObjectId(), ride: _id, from: r.passenger._id, to: driver._id, stars, comment: stars >= 4 ? pick(COMMENTS_TO_DRIVER) : '', tags: stars >= 4 ? [pick(['punctual', 'respectful', 'clean', 'navigation'])] : [], createdAt: completed, updatedAt: completed });
+        addRating(driver._id, stars);
+      }
+    });
+  });
+
   // Apply the running rating averages
   for (const u of users) {
     const [sum, count] = ratingSums.get(String(u._id)) || [0, 0];
     if (count) { u.rating = Math.round((sum / count) * 100) / 100; u.ratingCount = count; }
   }
 
-  return { users, rides, ratings };
+  return { users, rides, ratings, trips };
 }
