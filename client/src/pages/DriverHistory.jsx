@@ -7,9 +7,9 @@ import SiteFooter from '../components/SiteFooter';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import { useAuth } from '../context/AuthContext';
-import { RANGES, Stars, TAG_LABELS, clock, minutes, split, when } from '../historyBits';
+import { RANGES, Stars, TAG_LABELS, clock, minutes, split } from '../historyBits';
 
-function Stat({ label, value, unit, sub, icon: Icon, tone }) {
+function Stat({ label, value, unit, icon: Icon, tone }) {
   return (
     <div className="rounded-[2rem] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between">
@@ -17,7 +17,6 @@ function Stat({ label, value, unit, sub, icon: Icon, tone }) {
         <span className={`flex h-9 w-9 items-center justify-center rounded-full ${tone}`}><Icon size={16} /></span>
       </div>
       <p className="mt-3 text-3xl font-extrabold">{value}{unit && <span className="ml-1 text-base font-medium">{unit}</span>}</p>
-      <p className="mt-2 text-xs text-mint-dark">{sub}</p>
     </div>
   );
 }
@@ -74,7 +73,6 @@ export default function DriverHistory() {
       <AppHeader />
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8">
-        <p className="text-xs text-gray-600">Captain Portal / <b>Ride History &amp; Ledger</b></p>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-brand">Driver Ledger &amp; Earnings Archive</p>
@@ -90,11 +88,10 @@ export default function DriverHistory() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Completed Trips" value={sum.trips ?? 0} unit={sum.trips === 1 ? 'Trip' : 'Trips'} sub="Completed journeys" icon={CircleCheck} tone="bg-brand-light text-brand" />
-          <Stat label="Total Fares Earned" value={`PKR ${(sum.amount ?? 0).toLocaleString()}`} sub="Net earnings • 0% commission" icon={Banknote} tone="bg-mint text-mint-dark" />
-          <Stat label="Captain Rating" value={sum.ratingCount ? sum.rating.toFixed(2) : '–'} unit={sum.ratingCount ? '★' : ''}
-            sub={`From ${sum.ratingCount ?? 0} passenger rating${sum.ratingCount === 1 ? '' : 's'}`} icon={Star} tone="bg-brand-light text-brand" />
-          <Stat label="Total Distance Driven" value={sum.km ?? 0} unit="km" sub="On completed trips" icon={Gauge} tone="bg-lavender text-indigo-700" />
+          <Stat label="Completed Trips" value={sum.trips ?? 0} unit={sum.trips === 1 ? 'Trip' : 'Trips'} icon={CircleCheck} tone="bg-brand-light text-brand" />
+          <Stat label="Total Fares Earned" value={`PKR ${(sum.amount ?? 0).toLocaleString()}`} icon={Banknote} tone="bg-mint text-mint-dark" />
+          <Stat label="Captain Rating" value={sum.ratingCount ? sum.rating.toFixed(2) : '–'} unit={sum.ratingCount ? '★' : ''} icon={Star} tone="bg-brand-light text-brand" />
+          <Stat label="Total Distance Driven" value={sum.km ?? 0} unit="km" icon={Gauge} tone="bg-lavender text-indigo-700" />
         </div>
 
         {/* Filters */}
@@ -140,7 +137,6 @@ export default function DriverHistory() {
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-mono text-lg text-ink">#{tripCode(r)}</b>
-                  <span className="text-gray-600">{when(r.completedAt || r.createdAt)}</span>
                   {done && (v.number || v.model) && (
                     <span className="rounded-full bg-lavender px-3 py-1 font-medium">{[v.model, v.number].filter(Boolean).join(' • ')}</span>
                   )}
@@ -154,16 +150,16 @@ export default function DriverHistory() {
                 {/* Route */}
                 <div className="rounded-2xl bg-lavender/40 p-4 text-sm">
                   <p className="flex gap-3">
-                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-brand" />
+                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-[3px] border-mint-dark" />
                     <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">
-                      Pickup{done && r.startedAt ? ` • ${clock(r.startedAt)}` : ''}</span>
+                      Pickup Point{done && r.startedAt ? ` • ${clock(r.startedAt)}` : ''}</span>
                       <b>{pm}</b><span className="block text-xs text-gray-500">{ps}</span></span>
                   </p>
-                  <span className="my-1 ml-1.5 block h-4 border-l-2 border-dotted border-gray-300" />
+                  <span className="my-1 ml-1.5 block h-4 border-l-2 border-dotted border-brand/40" />
                   <p className="flex gap-3">
-                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-mint-dark" />
+                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-brand" />
                     <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">
-                      {done ? `Dropoff${r.completedAt ? ` • ${clock(r.completedAt)}` : ''}` : 'Intended destination'}</span>
+                      {done ? `Drop-off Point${r.completedAt ? ` • ${clock(r.completedAt)}` : ''}` : 'Intended destination'}</span>
                       <b>{dm}</b><span className="block text-xs text-gray-500">{ds}</span></span>
                   </p>
                   <p className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
