@@ -202,6 +202,9 @@ export default function PassengerHistory() {
                       <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Total Fare</p>
                       <p className="text-3xl font-extrabold text-brand">PKR {r.finalFare}
                         <span className="ml-1 text-xs font-normal text-gray-500">(Paid in Cash{r.tip ? ` + PKR ${r.tip} tip` : ''})</span></p>
+                      {(r.shareCount || 1) > 1 && (
+                        <p className="text-xs text-mint-dark">Shared with {r.shareCount - 1} other passenger{r.shareCount === 2 ? '' : 's'}{r.tripFare ? ` • trip fare PKR ${r.tripFare}` : ''}</p>
+                      )}
                       <div className="mt-2 text-xs">
                         <p className="text-gray-500">Your Feedback:</p>
                         {r.myRating ? (

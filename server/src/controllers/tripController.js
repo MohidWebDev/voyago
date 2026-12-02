@@ -1,6 +1,8 @@
 import Ride from '../models/Ride.js';
 import { emitToUser } from '../socket.js';
+import Trip from '../models/Trip.js';
 import { rideLeftTrip } from '../utils/tripState.js';
+import { recalculateShares } from '../utils/fareSplit.js';
 
 // Allowed driver-driven transitions: next status -> required current status
 const FLOW = {
@@ -42,6 +44,18 @@ export const updateStatus = async (req, res) => {
     return res.status(409).json({ message: 'This step is not available for the ride right now' });
 
   if (status === 'completed') await rideLeftTrip(ride.trip); // she has been dropped off: free her seat
+
+  if (status === 'in_progress' && ride.trip) {
+    // She is now on board: count her as the next rider and split the trip fare again. Everyone's
+    // screen is updated, including riders who started earlier (their fare drops as others join).
+    const trip = await Trip.findOneAndUpdate({ _id: ride.trip }, { $inc: { startedCount: 1 } }, { new: true });
+    await Ride.updateOne({ _id: ride._id }, { shareIndex: (trip?.startedCount || 1) - 1 });
+    const updated = await recalculateShares(ride.trip);
+    updated.forEach((r) => emitToUser(r.passenger, 'ride:updated', { rideId: r._id, fareChanged: true }));
+    const fresh = await Ride.findById(ride._id).populate('passenger', 'name phone rating ratingCount');
+    if (fresh) return res.json({ ride: fresh });
+  }
+
   emitToUser(ride.passenger._id, 'ride:updated', { rideId: ride._id, status });
   res.json({ ride });
 };

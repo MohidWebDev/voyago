@@ -97,7 +97,15 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
             </button>
             {open && (
               <div className="mt-3 space-y-2 border-t pt-3 text-sm text-gray-700">
-                <p className="flex justify-between"><span>Fixed fare</span><span>PKR {ride.offeredFare}</span></p>
+                {(ride.shareCount || 1) > 1 ? (
+                  <>
+                    <p className="flex justify-between"><span>Trip fare</span><span>PKR {ride.tripFare ?? ride.offeredFare}</span></p>
+                    <p className="flex justify-between"><span>Shared between</span><span>{ride.shareCount} riders</span></p>
+                    <p className="flex justify-between"><span>Your share</span><span>PKR {ride.finalFare}</span></p>
+                  </>
+                ) : (
+                  <p className="flex justify-between"><span>Fixed fare</span><span>PKR {ride.offeredFare}</span></p>
+                )}
                 <p className="flex justify-between"><span>Distance</span><span>{ride.distanceKm} km</span></p>
                 {tip > 0 && <p className="flex justify-between"><span>Tip</span><span>PKR {tip}</span></p>}
                 <p className="flex justify-between border-t pt-2 text-base font-extrabold text-ink">

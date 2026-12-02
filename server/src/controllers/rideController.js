@@ -4,6 +4,7 @@ import { findNearbyDrivers } from '../utils/nearby.js';
 import { expireStale, newExpiry } from '../utils/expiry.js';
 import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
 import { canShare } from '../utils/sharing.js';
+import Trip from '../models/Trip.js';
 import { rideLeftTrip } from '../utils/tripState.js';
 
 const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
@@ -83,6 +84,16 @@ export async function present(ride, { forDriver = false } = {}) {
   delete out.pinAttempts;
   if (ride.driver)
     out.driverTrips = await Ride.countDocuments({ driver: ride.driver._id, status: 'completed' });
+  if (ride.trip) {
+    // Sharing: the trip's base fare and the first names of the other passengers still in the vehicle
+    const [trip, others] = await Promise.all([
+      Trip.findById(ride.trip).select('baseFare capacity'),
+      Ride.find({ trip: ride.trip, _id: { $ne: ride._id }, status: { $in: ['accepted', 'arrived', 'in_progress'] } })
+        .populate('passenger', 'name'),
+    ]);
+    out.tripFare = trip?.baseFare;
+    out.coRiders = (others || []).map((r) => ({ name: (r.passenger?.name || '').split(' ')[0], status: r.status }));
+  }
   return out;
 }
 

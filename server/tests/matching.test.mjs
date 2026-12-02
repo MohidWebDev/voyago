@@ -32,6 +32,7 @@ const wire = () => {
   Trip.updateOne = async (q, u) => { log.push(['trip.updateOne', q, u]); return {}; };
   Ride.find = () => chain(others);
   Ride.countDocuments = async () => 0; // trip count shown on the captain's card
+  Trip.findById = () => chain({ baseFare: 550, capacity: 4 }); // used when the ride is sent back to the client
 };
 const join = async (u = driver()) => { const res = mkRes(); await acceptRide({ params: { id: 'r2' }, user: u }, res); return res; };
 

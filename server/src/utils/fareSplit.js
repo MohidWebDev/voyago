@@ -1,0 +1,35 @@
+import Ride from '../models/Ride.js';
+import Trip from '../models/Trip.js';
+import { splitFare, previewShare } from './sharing.js';
+
+// Recalculates what every rider in a trip pays. Called whenever the captain starts a ride.
+//  - Riders on board (rides in progress) split the trip's base fare equally, in the order they started
+//    (the earliest riders pay the spare rupee). Their fare is final from this moment.
+//  - Riders still to be picked up get an estimate: the base fare shared between everyone in the vehicle.
+//  - Riders already dropped off are left alone: they have paid.
+// Returns the rides that were updated, so their passengers can be notified.
+export async function recalculateShares(tripId) {
+  const trip = await Trip.findById(tripId);
+  if (!trip) return [];
+
+  const onBoard = [...((await Ride.find({ trip: tripId, status: 'in_progress' }).select('passenger shareIndex')) || [])];
+  onBoard.sort((a, b) => (a.shareIndex ?? Infinity) - (b.shareIndex ?? Infinity));
+  const waiting = (await Ride.find({ trip: tripId, status: { $in: ['accepted', 'arrived'] } }).select('passenger')) || [];
+
+  const ops = [];
+  if (onBoard.length) {
+    const shares = splitFare(trip.baseFare, onBoard.length);
+    onBoard.forEach((r, i) => ops.push({
+      updateOne: { filter: { _id: r._id, status: 'in_progress' }, update: { $set: { finalFare: shares[i], shareCount: onBoard.length } } },
+    }));
+  }
+  if (waiting.length) {
+    const riders = Math.max(trip.seatsTaken || 1, 1);
+    const estimate = previewShare(trip.baseFare, riders);
+    waiting.forEach((r) => ops.push({
+      updateOne: { filter: { _id: r._id, status: { $in: ['accepted', 'arrived'] } }, update: { $set: { finalFare: estimate, shareCount: riders } } },
+    }));
+  }
+  if (ops.length) await Ride.bulkWrite(ops);
+  return [...onBoard, ...waiting];
+}

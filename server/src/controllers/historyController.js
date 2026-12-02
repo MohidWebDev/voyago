@@ -1,5 +1,6 @@
 import Ride from '../models/Ride.js';
 import Rating from '../models/Rating.js';
+import Trip from '../models/Trip.js';
 import User from '../models/User.js';
 
 // Past (completed/cancelled) rides for the logged-in user, either role, with totals
@@ -30,6 +31,8 @@ export const getHistory = async (req, res) => {
     // What the other person thought of me on each ride
     Rating.find({ to: me._id, ride: { $in: rides.map((r) => r._id) } }),
   ]);
+  const trips = await Trip.find({ _id: { $in: rides.map((r) => r.trip).filter(Boolean) } }).select('baseFare');
+  const baseBy = Object.fromEntries(trips.map((t) => [String(t._id), t.baseFare]));
   const receivedBy = Object.fromEntries(received.map((g) => [String(g.ride), g]));
   const byRide = Object.fromEntries(given.map((g) => [String(g.ride), g]));
   const tripsBy = Object.fromEntries(counts.map((c) => [String(c._id), c.n]));
@@ -40,6 +43,7 @@ export const getHistory = async (req, res) => {
       myRating: byRide[String(r._id)] || null,
       ratingReceived: receivedBy[String(r._id)] || null,
       otherTrips: tripsBy[String(r[otherField]?._id)] || 0,
+      tripFare: r.trip ? baseBy[String(r.trip)] : undefined,
     })),
     summary: {
       trips: totals?.trips || 0,

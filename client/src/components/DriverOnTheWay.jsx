@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy, Users } from 'lucide-react';
 import { api } from '../api';
 import { vehicleIcon, vehicleName } from '../vehicles';
 import { useAuth } from '../context/AuthContext';
@@ -16,6 +16,25 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [fareNote, setFareNote] = useState('');
+
+  // Sharing: who else is in the vehicle, and what she pays
+  const names = (ride.coRiders || []).map((r) => r.name).filter(Boolean);
+  const shared = names.length > 0 || (ride.shareCount || 1) > 1;
+  const fareFinal = ride.status === 'in_progress';
+  const joinedText = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || 'another passenger';
+
+  // Tell her when her fare changes (it drops when another passenger's ride starts)
+  const prevFare = useRef(ride.finalFare);
+  useEffect(() => {
+    if (prevFare.current === ride.finalFare) return undefined;
+    setFareNote(ride.finalFare < prevFare.current
+      ? `Good news: your fare is now PKR ${ride.finalFare}, because the trip fare is shared with ${joinedText}.`
+      : `Your fare is now PKR ${ride.finalFare}.`);
+    prevFare.current = ride.finalFare;
+    const t = setTimeout(() => setFareNote(''), 10000);
+    return () => clearTimeout(t);
+  }, [ride.finalFare]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = ride.driver || {};
   const v = d.vehicle || {};
@@ -103,6 +122,14 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
         </div>
       </div>
 
+      {fareNote && (
+        <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-8">
+          <p className="animate-pop-in flex items-start gap-2 rounded-2xl bg-mint/50 p-4 text-sm font-semibold text-mint-dark">
+            <Users size={18} className="mt-0.5 shrink-0" /> {fareNote}
+          </p>
+        </div>
+      )}
+
       <div data-reveal-group className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         {/* Map */}
         <div className="min-w-0 space-y-4">
@@ -165,10 +192,20 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
               <span className="shrink-0 rounded-lg bg-white px-3 py-2 font-mono text-lg font-extrabold tracking-wider shadow-sm">{v.number}</span>
             </div>
 
+            {shared && (
+              <div className="mt-5 rounded-2xl bg-brand-light/50 p-4 text-sm">
+                <p className="flex items-center gap-2 font-bold"><Users size={16} className="text-brand" /> Shared ride</p>
+                <p className="mt-1 text-gray-600">
+                  Riding with {joinedText}.{ride.tripFare ? ` The trip fare of PKR ${ride.tripFare} is divided equally between everyone on board.` : ''}
+                </p>
+              </div>
+            )}
+
             <div className="mt-5 flex items-end justify-between">
               <div>
-                <p className="text-xs text-gray-500">Estimated Fare</p>
-                <p className="text-2xl font-extrabold text-brand">PKR {ride.finalFare}</p>
+                <p className="text-xs text-gray-500">{fareFinal ? 'Your fare' : shared ? 'Your share (estimate)' : 'Fare'}</p>
+                <p className="text-2xl font-extrabold text-brand">{shared && !fareFinal ? '≈ ' : ''}PKR {ride.finalFare}</p>
+                {shared && !fareFinal && <p className="text-[11px] text-gray-500">Final once your ride starts</p>}
               </div>
               <span className="rounded-full bg-lavender px-3 py-1 text-xs font-medium">Cash on Dropoff</span>
             </div>

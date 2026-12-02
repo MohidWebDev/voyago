@@ -199,7 +199,8 @@ export default function DriverHistory() {
                       <div className="mt-3 flex items-end justify-between border-t pt-3">
                         <p className="text-xs text-gray-500">Payment Mode<span className="block font-semibold text-ink">{r.collectedAt ? 'Cash Collected' : 'Cash on Dropoff'}</span></p>
                         <p className="text-right text-xs text-gray-500">Net Payout (0% fee)
-                          <span className="block text-2xl font-extrabold text-brand">PKR {payout}</span></p>
+                          <span className="block text-2xl font-extrabold text-brand">PKR {payout}</span>
+                          {(r.shareCount || 1) > 1 && <span className="mt-1 block text-mint-dark">Shared trip • {r.shareCount} riders</span>}</p>
                       </div>
                     </>
                   ) : (

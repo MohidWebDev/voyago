@@ -110,7 +110,8 @@ Passengers heading to the same place can share one captain and split the fare.
 - **Fare split:** when the captain starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest riders paying the spare rupee (Rs. 550 between 3 riders is 184 + 183 + 183). Until then a joiner sees an estimate.
 - The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
 - **Captain's trip screen:** with two or more passengers the captain sees every rider's card with the controls for her stage (I have arrived, PIN and Start Ride, Drop Off, then Cash Collected and Rate), her next stop on the map, and the trip fare. One passenger keeps the original ride screen. A trip stays on screen after the last drop-off until the cash is confirmed or she taps Finish Trip.
-- Still to come: the live fare update on every passenger's screen when a joiner's ride starts, and the remaining edge cases.
+- **Live fare split:** when the captain starts a joiner's ride (after her PIN), every rider on board is recalculated and notified at once: the earlier passenger's fare drops from Rs. 550 to Rs. 275 and a banner tells her why. Passengers still waiting see an estimate marked "final once your ride starts". Riders already dropped off have paid and are never changed. Passengers see who they are sharing with (first names), and the completed-ride breakdown, receipt and history show the trip fare and their share.
+- Still to come: remaining edge cases (cancellations, the captain cancelling, expiry, the tracking link) and demo data for shared trips.
 
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.

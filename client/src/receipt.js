@@ -22,7 +22,9 @@ ${row('Distance', `${ride.distanceKm} km`)}
 ${row('Captain', d.name)}
 ${row('Vehicle', [v.model, v.number].filter(Boolean).join(' • '))}
 ${row('Payment', 'Cash')}
-${row('Fare', `PKR ${ride.finalFare}`)}
+${(ride.shareCount || 1) > 1 ? row('Shared ride', `${ride.shareCount} riders`) : ''}
+${(ride.shareCount || 1) > 1 && ride.tripFare ? row('Trip fare', `PKR ${ride.tripFare}`) : ''}
+${row((ride.shareCount || 1) > 1 ? 'Your share' : 'Fare', `PKR ${ride.finalFare}`)}
 ${tip > 0 ? row('Tip', `PKR ${tip}`) : ''}
 <tr class="total"><td>Total</td><td style="text-align:right">PKR ${ride.finalFare + (tip || 0)}</td></tr>
 </table></body></html>`;
