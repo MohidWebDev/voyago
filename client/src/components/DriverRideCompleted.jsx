@@ -78,7 +78,7 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
             <h2 className="mt-4 text-2xl font-extrabold">Well done!</h2>
             <p className="mt-1 text-sm text-gray-600">You are ready for your next ride.</p>
             <button onClick={() => onFinish('')}
-              className="mt-6 w-full rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">Return to Rider Home</button>
+              className="mt-6 w-full rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">Return to Home</button>
           </div>
         </div>
       </div>
