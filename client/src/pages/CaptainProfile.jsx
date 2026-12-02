@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, Pencil, Save, Smartphone } from 'lucide-react';
+import { LogOut, Pencil, Save, Smartphone } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
@@ -84,8 +84,6 @@ export default function CaptainProfile() {
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8">
         <div className="mb-6 flex items-center gap-3">
-          <button onClick={() => navigate(-1)} aria-label="Go back"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"><ArrowLeft size={18} /></button>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide"><span className="text-brand">Captain Portal</span> › Profile Settings</p>
             <h1 className="text-3xl font-extrabold sm:text-4xl">Captain Profile</h1>
