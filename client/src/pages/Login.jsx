@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Car, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Car, ShieldCheck } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import RoleSwitch from '../components/RoleSwitch';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
-import { GLASS } from '../glass';
 import HeroCaption from '../components/HeroCaption';
 
 // Photo for the side panel: client/public/login-hero.webp (the pink panel is shown if it is missing)
@@ -106,9 +105,6 @@ export default function Login() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
                 </>
               )}
-              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
-                <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Platform
-              </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={110} strokeWidth={1.2} />}
               <HeroCaption onPhoto={heroOk} label="Your Ride Is Waiting" quote="Pick up where you left off and get moving, safely and on your terms." />
             </div>

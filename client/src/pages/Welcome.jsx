@@ -4,7 +4,6 @@ import { ArrowRight, CircleCheck, EyeOff, PersonStanding, Car, RadioTower, Route
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
-import { GLASS } from '../glass';
 import HeroCaption from '../components/HeroCaption';
 import { scrollToSection } from '../smoothScroll';
 
@@ -140,9 +139,6 @@ export default function Welcome() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25" />
                 </>
               )}
-              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
-                <span className={`h-2 w-2 rounded-full ${heroOk ? 'bg-mint shadow-[0_0_8px_2px_rgba(127,239,196,0.8)]' : 'bg-mint-dark'}`} /> Safe Corridor
-              </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={120} strokeWidth={1.2} />}
               <HeroCaption onPhoto={heroOk} label="Rides Made for Her" quote="Book in seconds, ride with women, and arrive with a smile." />
             </div>

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Banknote, User, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, Banknote, User, Hash, CarFront } from 'lucide-react';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
-import { GLASS } from '../glass';
 import { VEHICLES as VEH, VEHICLE_IDS } from '../vehicles';
 import HeroCaption from '../components/HeroCaption';
 
@@ -159,9 +158,6 @@ export function CaptainSide() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/35" />
                 </>
               )}
-              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
-                <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Community
-              </span>
               {!heroOk && <Car className="m-auto text-brand/80" size={100} strokeWidth={1.2} />}
               <HeroCaption onPhoto={heroOk} label="Drive with Dignity"
                 quote="Drive respectfully on your schedule with 100% female passengers and guaranteed security dispatch." />

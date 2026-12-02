@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, User, MapPinned, ShieldCheck } from 'lucide-react';
+import { ArrowRight, User, MapPinned, ShieldCheck } from 'lucide-react';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
-import { GLASS } from '../glass';
 import HeroCaption from '../components/HeroCaption';
 
 // Photo for the side panel: client/public/signup-hero.webp (the pink panel is shown if it is missing)
@@ -114,9 +113,6 @@ export function PassengerSide() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
                 </>
               )}
-              <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
-                <BadgeCheck size={14} className={heroOk ? 'text-white' : 'text-brand'} /> 100% Women-Only Community
-              </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={100} strokeWidth={1.2} />}
               <HeroCaption onPhoto={heroOk} label="A Dignified Circle of Trust" quote="Travel freely, safely, and without compromise across every neighborhood." />
             </div>
