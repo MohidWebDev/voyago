@@ -189,7 +189,7 @@ export function buildData(hashedPassword) {
   }
 
   // Shared trips (finished): one rider, 2-4 women going the same way, fare split equally.
-  // Pickups and drop-offs sit within about 400 m of the first passenger's, well inside the 1 km rule.
+  // Pickups and drop-offs sit within about 400 m of the first passenger's, well inside the 3 km rule.
   const trips = [];
   const jitter = (place) => [place[1] + (rnd() - 0.5) * 0.007, place[2] + (rnd() - 0.5) * 0.007];
   const sharedDrivers = drivers.filter((d) => d.vehicle.type === 'car' || d.vehicle.type === 'comfort');

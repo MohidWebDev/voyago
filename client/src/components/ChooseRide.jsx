@@ -112,7 +112,7 @@ export default function ChooseRide({ draft, onCreated }) {
                 <p className="font-bold">Share this ride and split the fare</p>
                 <p className="mt-0.5 text-xs text-gray-600">
                   {canShare
-                    ? "If another woman is going the same way (pickup and drop-off within 1 km of yours), she can join. The fare is then divided equally between you and your price goes down."
+                    ? "If another woman is going the same way (pickup and drop-off within 3 km of yours), she can join. The fare is then divided equally between you and your price goes down."
                     : "Bikes and scooties carry one passenger, so sharing is not available."}
                 </p>
               </div>

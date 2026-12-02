@@ -33,7 +33,7 @@ export const setStatus = async (req, res) => {
 // Open ride requests near the rider.
 //  - Free rider: every open request for her vehicle category within 5 km.
 //  - Rider already on a shareable trip: only passengers who can join that trip (nearby pickup and
-//    drop-off, a free seat, rider within 1 km of the pickup), each marked with `sharedMatch`.
+//    drop-off, a free seat, rider within 1 km of the new pickup), each marked with `sharedMatch`.
 export const getRequests = async (req, res) => {
   const driver = req.user;
   if (!driver.isOnline || !driver.location?.coordinates) return res.json({ requests: [] });

@@ -4,12 +4,13 @@
 //  - The first passenger's ride creates the trip. Her fare is the trip's base fare and her pickup and
 //    drop-off are its anchors.
 //  - Another passenger can join while she is within SHARE_RADIUS_KM of both anchors, a seat is free,
-//    and the rider is still within SHARE_RADIUS_KM of her pickup.
+//    and the rider is still within RIDER_NEAR_KM of her pickup.
 //  - When the rider starts a joiner's ride, the base fare is split equally between every passenger
 //    who has started, and each passenger's share is updated.
 import { straightKm } from './fare.js';
 
-export const SHARE_RADIUS_KM = 1;
+export const SHARE_RADIUS_KM = 3; // how far a joiner's pickup and drop-off may be from the first passenger's
+export const RIDER_NEAR_KM = 1; // how close the rider must be to a joiner's pickup to take her on
 
 // Passenger seats per vehicle category. A bike or scooty carries one passenger, so it is never shared.
 export const CAPACITY = { car: 4, comfort: 4, rickshaw: 3, bike: 1 };
@@ -48,7 +49,7 @@ export function checkJoin({ trip, seatsTaken, request, driverLocation }) {
   if (!withinRadius(request.pickup, trip.anchorPickup)) return { ok: false, reason: 'pickup_too_far' };
   if (!withinRadius(request.dropoff, trip.anchorDropoff)) return { ok: false, reason: 'dropoff_too_far' };
   if (!driverLocation) return { ok: false, reason: 'captain_location_unknown' };
-  if (!withinRadius(driverLocation, request.pickup)) return { ok: false, reason: 'captain_too_far' };
+  if (!withinRadius(driverLocation, request.pickup, RIDER_NEAR_KM)) return { ok: false, reason: 'captain_too_far' };
   return { ok: true };
 }
 
@@ -63,8 +64,8 @@ export const JOIN_MESSAGES = {
   rider_not_sharing: 'This passenger did not choose to share her ride.',
   wrong_category: 'This request is for a different vehicle category.',
   full: 'Your vehicle is full.',
-  pickup_too_far: 'This pickup is more than 1 km from your first passenger\'s pickup.',
-  dropoff_too_far: 'This drop-off is more than 1 km from your first passenger\'s drop-off.',
+  pickup_too_far: `This pickup is more than ${SHARE_RADIUS_KM} km from your first passenger's pickup.`,
+  dropoff_too_far: `This drop-off is more than ${SHARE_RADIUS_KM} km from your first passenger's drop-off.`,
   captain_location_unknown: 'Your location is not available. Check that location sharing is on.',
-  captain_too_far: 'You are more than 1 km from this pickup.',
+  captain_too_far: `You are more than ${RIDER_NEAR_KM} km from this pickup.`,
 };
