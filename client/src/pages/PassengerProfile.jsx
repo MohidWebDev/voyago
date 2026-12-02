@@ -16,7 +16,7 @@ const PLACES = [
 ];
 
 // One saved address (label + address) that can be changed with the place search
-function PlaceRow({ title, icon: Icon, empty, value, onChange }) {
+function PlaceRow({ title, icon: Icon, empty, value, onChange, readOnly }) {
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState('');
   const [picked, setPicked] = useState(null);
@@ -55,8 +55,10 @@ function PlaceRow({ title, icon: Icon, empty, value, onChange }) {
               ) : <p className="text-sm text-gray-500">{empty}</p>}
             </div>
           </div>
-          <button type="button" onClick={start} aria-label={`Edit ${title}`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-sm hover:bg-brand-light"><Pencil size={15} /></button>
+          {!readOnly && (
+            <button type="button" onClick={start} aria-label={`Edit ${title}`}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-sm hover:bg-brand-light"><Pencil size={15} /></button>
+          )}
         </div>
       )}
     </div>
@@ -69,7 +71,7 @@ export default function PassengerProfile() {
   const [rides, setRides] = useState(null);
   const [form, setForm] = useState(null);
   const [initial, setInitial] = useState(null);
-  const [phoneEdit, setPhoneEdit] = useState(false);
+  const [editing, setEditing] = useState(false); // the profile is read-only until Edit Profile is tapped
   const [password, setPassword] = useState('');
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [busy, setBusy] = useState(false);
@@ -108,14 +110,14 @@ export default function PassengerProfile() {
       const d = await api('/profile', { method: 'PATCH', body });
       await refreshUser();
       const s = seed(d.user);
-      setForm(s); setInitial(s); setPhoneEdit(false); setPassword('');
+      setForm(s); setInitial(s); setEditing(false); setPassword('');
       setMsg({ type: 'ok', text: 'Your profile has been updated.' });
     } catch (e) {
       setMsg({ type: 'error', text: e.message });
     } finally { setBusy(false); }
   };
 
-  const discard = () => { setForm(initial); setPhoneEdit(false); setPassword(''); setMsg({ type: '', text: '' }); };
+  const discard = () => { setForm(initial); setEditing(false); setPassword(''); setMsg({ type: '', text: '' }); };
 
   const remove = async () => {
     setBusy(true);
@@ -135,7 +137,6 @@ export default function PassengerProfile() {
           <button onClick={() => navigate(-1)} aria-label="Go back"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"><ArrowLeft size={18} /></button>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Rider Hub • Personal details</p>
             <h1 className="text-3xl font-extrabold sm:text-4xl">Passenger Profile</h1>
           </div>
         </div>
@@ -165,20 +166,19 @@ export default function PassengerProfile() {
                 <h2 className="text-2xl font-extrabold">Personal Information</h2>
                 <p className="text-sm text-gray-600">Manage your commuter details and saved addresses</p>
               </div>
-              <span className="text-xs tracking-wide text-gray-500">SECTION 01</span>
             </div>
 
             <div className="mt-6">
-              <label htmlFor="name" className="mb-2 flex items-center justify-between text-sm font-semibold">Full Name <Pencil size={13} className="text-gray-400" /></label>
-              <input id="name" value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60}
-                className="w-full rounded-full bg-lavender/70 px-5 py-3.5 text-lg outline-none ring-brand focus:ring-2" />
+              <label htmlFor="name" className="mb-2 block text-sm font-semibold">Full Name</label>
+              <input id="name" value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} readOnly={!editing}
+                className={`w-full rounded-full bg-lavender/70 px-5 py-3.5 text-lg outline-none ring-brand ${editing ? 'focus:ring-2' : 'cursor-default text-ink/80'}`} />
             </div>
 
             <div className="mt-5">
               <div className="mb-2 flex items-center justify-between text-sm">
                 <label className="font-semibold">Registered Mobile Number</label>
               </div>
-              {phoneEdit ? (
+              {editing ? (
                 <div className="space-y-2">
                   <PhoneInput value={form.phone} onChange={(v) => set({ phone: v })} />
                   {phoneChanged && (
@@ -190,7 +190,6 @@ export default function PassengerProfile() {
               ) : (
                 <div className="flex items-center justify-between gap-3 rounded-full bg-lavender/70 px-5 py-3.5">
                   <span className="flex items-center gap-3 text-lg"><Smartphone size={18} className="text-gray-500" /> {fmtPhone(`0${form.phone}`)}</span>
-                  <button type="button" onClick={() => setPhoneEdit(true)} className="rounded-full bg-brand-light px-4 py-1.5 text-xs font-bold text-brand hover:bg-pink-200">Update</button>
                 </div>
               )}
             </div>
@@ -198,7 +197,7 @@ export default function PassengerProfile() {
             <h3 className="mt-8 font-extrabold">Frequently Visited Safe Locations</h3>
             <div className="mt-3 space-y-4">
               {PLACES.map((p) => (
-                <PlaceRow key={p.key} {...p} value={form.places[p.key]}
+                <PlaceRow key={p.key} {...p} readOnly={!editing} value={form.places[p.key]}
                   onChange={(v) => set({ places: { ...form.places, [p.key]: v } })} />
               ))}
             </div>
@@ -208,11 +207,20 @@ export default function PassengerProfile() {
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button onClick={save} disabled={!dirty || busy}
-                className="flex items-center gap-2 rounded-full bg-brand px-8 py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
-                <Save size={18} /> {busy ? 'Saving…' : 'Save Changes'}
-              </button>
-              <button onClick={discard} disabled={!dirty} className="rounded-full bg-lavender px-6 py-4 font-semibold hover:bg-brand-light disabled:opacity-50">Discard</button>
+              {editing ? (
+                <>
+                  <button onClick={save} disabled={!dirty || busy}
+                    className="flex items-center gap-2 rounded-full bg-brand px-8 py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
+                    <Save size={18} /> {busy ? 'Saving…' : 'Save Changes'}
+                  </button>
+                  <button onClick={discard} disabled={busy} className="rounded-full bg-lavender px-6 py-4 font-semibold hover:bg-brand-light disabled:opacity-50">Cancel</button>
+                </>
+              ) : (
+                <button onClick={() => { setMsg({ type: '', text: '' }); setEditing(true); }}
+                  className="flex items-center gap-2 rounded-full bg-brand px-8 py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">
+                  <Pencil size={18} /> Edit Profile
+                </button>
+              )}
               <button onClick={() => { logout(); navigate('/', { replace: true }); }} className="ml-auto flex items-center gap-2 font-semibold text-brand hover:underline">
                 <LogOut size={18} /> Logout
               </button>
