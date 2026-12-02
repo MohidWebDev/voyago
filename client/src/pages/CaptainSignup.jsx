@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Info, Bike, BadgeCheck, Banknote, Car, CarTaxiFront, Fingerprint, IdCard, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, Info, BadgeCheck, Banknote, Fingerprint, IdCard, Hash, CarFront } from 'lucide-react';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { GLASS } from '../glass';
+import { VEHICLES as VEH, VEHICLE_IDS } from '../vehicles';
 import HeroCaption from '../components/HeroCaption';
 
 // Photo for the side panel: client/public/captain-hero.webp, falling back to the login photo, then to the pink panel
 const HERO_URLS = ['/captain-hero.webp', '/login-hero.webp'];
 
-const VEHICLES = [
-  { id: 'bike', label: 'Bike / Scooty', icon: Bike },
-  { id: 'rickshaw', label: 'Rickshaw', icon: CarTaxiFront },
-  { id: 'car', label: 'Car', icon: Car },
-];
+// Same four categories passengers can book; a captain serves the one that matches her vehicle
+const VEHICLES = VEHICLE_IDS.map((id) => ({ id, label: VEH[id].short, icon: VEH[id].icon }));
 
 const WHY = [
   { icon: Banknote, tone: 'bg-mint text-mint-dark', title: 'Direct Daily Earnings & Instant Cashout', text: 'Withdraw your daily earnings instantly via JazzCash, EasyPaisa, or direct local bank transfer without delays.' },
@@ -99,7 +97,7 @@ export function CaptainForm() {
 
         <div className="mt-6">
           <p className="mb-2 text-sm font-semibold">Select your vehicle</p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {VEHICLES.map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" onClick={() => setVehicleType(id)}
                 className={`flex flex-col items-center gap-2 rounded-xl px-2 py-4 text-sm font-semibold transition ${vehicleType === id ? 'bg-brand text-white shadow-lg shadow-brand/30' : 'bg-lavender/70 hover:bg-brand-light'}`}>

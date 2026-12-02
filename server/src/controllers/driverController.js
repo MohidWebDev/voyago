@@ -1,5 +1,4 @@
 import Ride from '../models/Ride.js';
-import Offer from '../models/Offer.js';
 import { NEARBY_KM, EARTH_KM } from '../utils/nearby.js';
 import { distanceKm } from '../utils/fare.js';
 
@@ -43,9 +42,6 @@ export const getRequests = async (req, res) => {
     .limit(30)
     .populate('passenger', 'name rating ratingCount');
 
-  const offers = await Offer.find({ driver: driver._id, ride: { $in: rides.map((r) => r._id) } });
-  const byRide = Object.fromEntries(offers.map((o) => [String(o.ride), o]));
-
   // How many rides each requesting passenger has completed
   const done = await Ride.aggregate([
     { $match: { passenger: { $in: rides.map((r) => r.passenger._id) }, status: 'completed' } },
@@ -57,7 +53,6 @@ export const getRequests = async (req, res) => {
     requests: rides.map((r) => ({
       ...r.toObject(),
       pickupDistanceKm: distanceKm(here, r.pickup.location.coordinates),
-      myOffer: byRide[String(r._id)] || null,
       passengerRides: doneBy[String(r.passenger._id)] || 0,
     })),
   });

@@ -1,19 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bike, Car, CarTaxiFront, LogOut, Pencil, Save, Smartphone } from 'lucide-react';
+import { ArrowLeft, LogOut, Pencil, Save, Smartphone } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import PhoneInput from '../components/PhoneInput';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { VEHICLES as VEH, VEHICLE_IDS } from '../vehicles';
 
 const toDigits = (p) => (p ? p.replace(/^0/, '') : '');
 const fmtPhone = (p) => (p ? `+92 ${p.slice(1, 4)} ${p.slice(4)}` : '');
-const VEHICLES = [
-  { id: 'bike', label: 'Bike / Scooty', category: 'Pink Scooty', icon: Bike },
-  { id: 'rickshaw', label: 'Rickshaw', category: 'Rickshaw', icon: CarTaxiFront },
-  { id: 'car', label: 'Car / Sedan', category: 'Comfort Car', icon: Car },
-];
+const VEHICLES = VEHICLE_IDS.map((id) => ({ id, label: VEH[id].short, category: VEH[id].name, icon: VEH[id].icon }));
 
 const Section = ({ n, title, sub, children }) => (
   <div className="rounded-[2rem] bg-white p-6 shadow-sm sm:p-8">
@@ -54,9 +51,11 @@ export default function CaptainProfile() {
   const setVeh = (patch) => setForm((f) => ({ ...f, vehicle: { ...f.vehicle, ...patch } }));
   const phoneChanged = form.phone !== initial.phone;
   const member = user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
-  const cat = VEHICLES.find((v) => v.id === form.vehicle.type);
+  const cat = VEHICLES.find((v) => v.id === form.vehicle.type) || VEHICLES[0];
   const VIcon = cat.icon;
-  const rate = info?.offers?.decided ? Math.round((info.offers.accepted / info.offers.decided) * 100) : null;
+  // Of the rides she accepted, the share she saw through (rides she cancelled count against her)
+  const done = info?.completion;
+  const rate = done && done.completed + done.cancelled > 0 ? Math.round((done.completed / (done.completed + done.cancelled)) * 100) : null;
 
   const save = async () => {
     setMsg({ type: '', text: '' });
@@ -107,7 +106,7 @@ export default function CaptainProfile() {
                   <div><p className="text-2xl font-extrabold">{user.rating ? `★ ${user.rating.toFixed(2)}` : '★ New'}</p>
                     <p className="text-xs text-gray-600">{info.ridesCompleted} completed trip{info.ridesCompleted === 1 ? '' : 's'}</p></div>
                   <div><p className="text-2xl font-extrabold text-mint-dark">{rate != null ? `${rate}%` : '–'}</p>
-                    <p className="text-xs text-gray-600">Offers accepted</p></div>
+                    <p className="text-xs text-gray-600">Completion rate</p></div>
                 </div>
                 <p className="mt-4 flex justify-between rounded-2xl px-2 text-sm">
                   <span className="text-gray-600">Voyago Member</span><b>Since {member}</b>
@@ -145,7 +144,7 @@ export default function CaptainProfile() {
             <Section n="02" title="Registered Vehicle Details" sub="The vehicle passengers will see">
               {vehEdit ? (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {VEHICLES.map(({ id, label, icon: Icon }) => (
                       <button key={id} type="button" onClick={() => setVeh({ type: id })}
                         className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-xs font-semibold ${form.vehicle.type === id ? 'bg-brand text-white' : 'bg-lavender/70 hover:bg-brand-light'}`}>

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { VEHICLE_TYPES } from '../utils/fare.js';
 
 const pointSchema = new mongoose.Schema(
   {
@@ -18,8 +19,10 @@ const rideSchema = new mongoose.Schema(
     driver: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     pickup: { type: pointSchema, required: true },
     dropoff: { type: pointSchema, required: true },
-    vehicleType: { type: String, enum: ['bike', 'rickshaw', 'car'], required: true },
+    vehicleType: { type: String, enum: VEHICLE_TYPES, required: true },
     distanceKm: { type: Number, required: true },
+    // Both hold the fixed fare for the trip (kept as two fields for older data). The fare is
+    // calculated by the server from the distance; passengers cannot change it.
     suggestedFare: { type: Number, required: true },
     offeredFare: { type: Number, required: true },
     finalFare: { type: Number },

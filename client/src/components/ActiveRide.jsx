@@ -28,6 +28,6 @@ export default function ActiveRide({ ride, onChange, onBack, onCancelled }) {
   });
 
   if (ride.status === 'requested')
-    return <FindingDrivers ride={ride} onChange={onChange} onBack={onBack} onCancelled={onCancelled} />;
+    return <FindingDrivers ride={ride} onBack={onBack} onCancelled={onCancelled} />;
   return <DriverOnTheWay ride={ride} driverPos={driverPos} onChange={onChange} />;
 }

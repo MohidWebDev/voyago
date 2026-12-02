@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { VEHICLE_TYPES } from '../utils/fare.js';
 import { normalizePhone, PHONE_RE } from '../utils/phone.js';
 
 const signToken = (id, expiresIn = '7d') =>
@@ -48,7 +49,7 @@ export const register = async (req, res) => {
   if (role === 'driver') {
     if (!/[A-Za-z]/.test(password) || !/\d/.test(password))
       return res.status(400).json({ message: 'Password must include letters and numbers' });
-    if (!['bike', 'rickshaw', 'car'].includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
+    if (!VEHICLE_TYPES.includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
       return res.status(400).json({ message: 'Drivers must provide a valid vehicle type and number' });
   }
 

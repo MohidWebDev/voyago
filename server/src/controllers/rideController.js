@@ -1,5 +1,4 @@
 import Ride from '../models/Ride.js';
-import Offer from '../models/Offer.js';
 import { emitToUser, emitToDrivers } from '../socket.js';
 import { findNearbyDrivers } from '../utils/nearby.js';
 import { expireStale, newExpiry } from '../utils/expiry.js';
@@ -37,14 +36,11 @@ export const estimate = (req, res) => {
 };
 
 export const createRide = async (req, res) => {
-  const { pickup, dropoff, vehicleType, offeredFare } = req.body;
+  const { pickup, dropoff, vehicleType } = req.body; // any fare sent by the client is ignored
   if (!validPoint(pickup) || !validPoint(dropoff))
     return res.status(400).json({ message: 'Valid pickup and dropoff are required' });
   if (!VEHICLE_TYPES.includes(vehicleType))
     return res.status(400).json({ message: 'Invalid vehicle type' });
-  const fare = Number(offeredFare);
-  if (!Number.isFinite(fare) || fare < 50 || fare > 100000)
-    return res.status(400).json({ message: 'Enter a fare between Rs 50 and Rs 100,000' });
 
   await expireStale({ passenger: req.user._id });
   if (await Ride.findOne({ passenger: req.user._id, status: { $in: ACTIVE } }))
@@ -54,14 +50,15 @@ export const createRide = async (req, res) => {
   if (km < 0.2)
     return res.status(400).json({ message: 'Pickup and dropoff are too close' });
 
+  const fare = suggestFare(vehicleType, km); // fixed by distance and vehicle type
   const ride = await Ride.create({
     passenger: req.user._id,
     pickup: toGeo(pickup),
     dropoff: toGeo(dropoff),
     vehicleType,
     distanceKm: km,
-    suggestedFare: suggestFare(vehicleType, km),
-    offeredFare: Math.round(fare),
+    suggestedFare: fare,
+    offeredFare: fare,
     expiresAt: newExpiry(),
   });
   // Let nearby online drivers with a matching vehicle know
@@ -110,31 +107,8 @@ export const cancelRide = async (req, res) => {
   ride.cancelledBy = 'passenger';
   await ride.save();
 
-  const pending = await Offer.find({ ride: ride._id, status: 'pending' });
-  await Offer.updateMany({ ride: ride._id, status: 'pending' }, { status: 'rejected' });
-  pending.forEach((o) => emitToUser(o.driver, 'offer:rejected', { rideId: ride._id }));
   emitToDrivers('ride:removed', { rideId: ride._id });
   if (ride.driver) emitToUser(ride.driver, 'ride:cancelled', { rideId: ride._id });
   emitToUser(ride.passenger, 'ride:updated', { rideId: ride._id });
-  res.json({ ride });
-};
-
-// Passenger: raise the offered fare on a request that is still open (restarts the 5-minute window)
-export const raiseFare = async (req, res) => {
-  const fare = Math.round(Number(req.body.offeredFare));
-  if (!Number.isFinite(fare) || fare < 50 || fare > 100000)
-    return res.status(400).json({ message: 'Enter a fare between Rs 50 and Rs 100,000' });
-
-  const ride = await Ride.findOneAndUpdate(
-    { _id: req.params.id, passenger: req.user._id, status: 'requested', offeredFare: { $lt: fare } },
-    { offeredFare: fare, expiresAt: newExpiry() },
-    { new: true }
-  );
-  if (!ride)
-    return res.status(409).json({ message: 'The offer can only be raised on an open request' });
-
-  // Nearby captains reload their request lists and see the higher fare
-  const drivers = await findNearbyDrivers(ride);
-  drivers.forEach((d) => emitToUser(d._id, 'ride:new', { rideId: ride._id }));
   res.json({ ride });
 };

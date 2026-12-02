@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Car, CarTaxiFront, Bike, Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy } from 'lucide-react';
+import { Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy } from 'lucide-react';
 import { api } from '../api';
+import { vehicleIcon, vehicleName } from '../vehicles';
 import { useAuth } from '../context/AuthContext';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
 
-const TYPE_ICON = { car: Car, rickshaw: CarTaxiFront, bike: Bike };
-const TYPE_NAME = { car: 'Comfort Car', rickshaw: 'Rickshaw', bike: 'Pink Scooty' };
 const short = (a) => a.split(',').slice(0, 2).join(',');
 
 export default function DriverOnTheWay({ ride, driverPos, onChange }) {
@@ -32,7 +31,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   // Distance and ETA from the captain's live position
   const km = driverPos ? distanceKm(driverPos, target) : null;
   const eta = km != null ? etaMinutes(km) : null;
-  const TypeIcon = TYPE_ICON[v.type] || Car;
+  const TypeIcon = vehicleIcon(v.type);
   const rideMins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
 
   const title = inRide ? 'Your ride is in progress' : arrived ? `Captain ${firstName} has arrived` : `Captain ${firstName} is on her way`;
@@ -160,8 +159,8 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
 
             <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-lavender/70 p-4">
               <div className="min-w-0">
-                <p className="truncate text-lg font-extrabold">{v.model || TYPE_NAME[v.type]}</p>
-                <p className="text-xs capitalize text-gray-600">{TYPE_NAME[v.type]}</p>
+                <p className="truncate text-lg font-extrabold">{v.model || vehicleName(v.type)}</p>
+                <p className="text-xs capitalize text-gray-600">{vehicleName(v.type)}</p>
               </div>
               <span className="shrink-0 rounded-lg bg-white px-3 py-2 font-mono text-lg font-extrabold tracking-wider shadow-sm">{v.number}</span>
             </div>

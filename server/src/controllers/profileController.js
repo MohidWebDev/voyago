@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import User from '../models/User.js';
+import { VEHICLE_TYPES } from '../utils/fare.js';
 import Ride from '../models/Ride.js';
-import Offer from '../models/Offer.js';
 import { publicUser } from './authController.js';
 import { normalizePhone, PHONE_RE } from '../utils/phone.js';
 import { DRIVER_ACTIVE } from './driverController.js';
@@ -17,13 +17,9 @@ export const getProfile = async (req, res) => {
   });
   const out = { user: publicUser(req.user), ridesCompleted };
   if (req.user.role === 'driver') {
-    // Share of decided offers that passengers accepted
-    const stats = await Offer.aggregate([
-      { $match: { driver: req.user._id, status: { $in: ['accepted', 'rejected'] } } },
-      { $group: { _id: '$status', n: { $sum: 1 } } },
-    ]);
-    const n = Object.fromEntries(stats.map((x) => [x._id, x.n]));
-    out.offers = { accepted: n.accepted || 0, decided: (n.accepted || 0) + (n.rejected || 0) };
+    // Of the rides she accepted, how many she saw through (rides she cancelled count against her)
+    const cancelledByHer = await Ride.countDocuments({ driver: req.user._id, status: 'cancelled', cancelledBy: 'driver' });
+    out.completion = { completed: ridesCompleted, cancelled: cancelledByHer };
   }
   res.json(out);
 };
@@ -89,7 +85,7 @@ export const updateProfile = async (req, res) => {
 
   if (vehicle !== undefined) {
     if (user.role !== 'driver') return res.status(400).json({ message: 'Not available for your account' });
-    if (!['bike', 'rickshaw', 'car'].includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
+    if (!VEHICLE_TYPES.includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
       return res.status(400).json({ message: 'Enter a valid vehicle type and plate number' });
     const changed = vehicle.type !== user.vehicle?.type;
     if (changed && (await Ride.findOne({ driver: user._id, status: { $in: DRIVER_ACTIVE } })))

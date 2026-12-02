@@ -52,11 +52,12 @@ const DRIVER_NAMES = [
   'Asma Gul', 'Rukhsana Bibi', 'Parveen Akhtar', 'Sumera Khalid',
 ];
 const MODELS = {
-  car: ['Suzuki Cultus', 'Toyota Corolla', 'Suzuki Alto', 'Honda City', 'Suzuki Wagon R', 'Toyota Vitz', 'KIA Picanto'],
+  car: ['Suzuki Cultus', 'Suzuki Alto', 'Suzuki Wagon R', 'Toyota Vitz', 'KIA Picanto'],
+  comfort: ['Toyota Corolla', 'Honda City', 'Honda Civic', 'Toyota Yaris'],
   rickshaw: ['Qingqi Rickshaw', 'Auto Rickshaw (CNG)', 'Siwa Rickshaw'],
   bike: ['Honda CD70', 'Honda CG125', 'Yamaha YBR', 'Pink Scooty'],
 };
-const PLATE = { car: 'LEA', rickshaw: 'LRC', bike: 'LEB' };
+const PLATE = { car: 'LEA', comfort: 'LEC', rickshaw: 'LRC', bike: 'LEB' };
 
 const COMMENTS_TO_DRIVER = [
   'Very polite and the car was spotless.', 'Felt completely safe, thank you!', 'On time and a smooth ride.', 'Great driving, would book again.',
@@ -93,7 +94,7 @@ export function buildData(hashedPassword) {
   });
 
   // ---------- drivers (20) ----------
-  const types = ['car', 'car', 'car', 'rickshaw', 'bike'];
+  const types = ['car', 'comfort', 'car', 'rickshaw', 'bike', 'comfort'];
   const drivers = DRIVER_NAMES.map((name, i) => {
     const phone = i === 0 ? '03002222222' : i === 1 ? '03003333333' : i === 2 ? '03004444444' : phoneFor('0301', 3000 + i);
     const type = i === 0 ? 'car' : i === 1 ? 'bike' : i === 2 ? 'rickshaw' : types[i % types.length];
@@ -112,7 +113,6 @@ export function buildData(hashedPassword) {
 
   // ---------- rides, offers, ratings ----------
   const rides = [];
-  const offers = [];
   const ratings = [];
   const ratingSums = new Map(); // userId -> [sum, count]
   const addRating = (to, stars) => {
@@ -124,15 +124,15 @@ export function buildData(hashedPassword) {
 
   const makeRide = (status, i) => {
     const passenger = pick(passengers.slice(0, 24)); // last 6 passengers keep a clean slate for open requests
-    const type = pick(['car', 'car', 'car', 'rickshaw', 'bike']);
+    const type = pick(['car', 'car', 'comfort', 'comfort', 'rickshaw', 'bike']);
     const driver = pick(drivers.filter((d) => d.vehicle.type === type));
     let from = pick(PLACES);
     let to = pick(PLACES);
     while (to === from) to = pick(PLACES);
     const km = distanceKm([from[1], from[2]], [to[1], to[2]]);
     const suggested = suggestFare(type, km);
-    const offered = Math.max(50, Math.round((suggested * (0.85 + rnd() * 0.25)) / 10) * 10);
-    const agreed = Math.max(offered, Math.round((offered + between(0, 5) * 10) / 10) * 10);
+    const offered = suggested; // fixed fare by distance and vehicle type
+    const agreed = offered;
     const day = between(0, 29);
     const created = daysAgo(day, between(7, 21), between(0, 59));
     const _id = new ObjectId();
@@ -151,12 +151,6 @@ export function buildData(hashedPassword) {
         paidAt: completed, collectedAt: completed,
       });
       if (rnd() < 0.3) ride.tip = pick([30, 50, 100]);
-      offers.push({ _id: new ObjectId(), ride: _id, driver: driver._id, price: agreed, status: 'accepted', createdAt: created, updatedAt: created });
-      // a competing captain whose offer was not taken
-      if (rnd() < 0.6) {
-        const other = pick(drivers.filter((d) => d.vehicle.type === type && d._id !== driver._id));
-        if (other) offers.push({ _id: new ObjectId(), ride: _id, driver: other._id, price: agreed + between(2, 8) * 10, status: 'rejected', createdAt: created, updatedAt: created });
-      }
       // ratings both ways (most rides)
       if (rnd() < 0.85) {
         const stars = starsDraw();
@@ -184,7 +178,7 @@ export function buildData(hashedPassword) {
   // Open requests (valid for 90 minutes after seeding) so Captain Home has something to show
   for (let i = 0; i < 3; i++) {
     const passenger = passengers[24 + i];
-    const type = ['car', 'rickshaw', 'bike'][i];
+    const type = ['car', 'comfort', 'bike'][i];
     const from = PLACES[i * 2];
     const to = PLACES[i * 2 + 7];
     const km = distanceKm([from[1], from[2]], [to[1], to[2]]);
@@ -204,5 +198,5 @@ export function buildData(hashedPassword) {
     if (count) { u.rating = Math.round((sum / count) * 100) / 100; u.ratingCount = count; }
   }
 
-  return { users, rides, offers, ratings };
+  return { users, rides, ratings };
 }

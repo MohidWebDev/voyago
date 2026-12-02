@@ -45,7 +45,7 @@ export default function PassengerDashboard() {
         r.cancelledBy === "driver"
           ? "The captain cancelled the ride. You can request a new one."
           : r.cancelledBy === "system"
-            ? "No captain accepted in time. Try again with a higher offer."
+            ? "No captain accepted in time. Please try again."
             : "Your ride was cancelled.",
       );
       setRide(null);

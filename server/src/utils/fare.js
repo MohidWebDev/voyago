@@ -1,8 +1,11 @@
 // Pricing in PKR. Rough Pakistani city rates; fine for a demo app.
+// Fares are fixed by distance and vehicle type; the server is the only place they are calculated.
+// 'car' is shown as "Economy" in the app; 'comfort' is priced 20% above it.
 const RATES = {
   bike: { base: 40, perKm: 20 },
   rickshaw: { base: 60, perKm: 28 },
   car: { base: 100, perKm: 40 },
+  comfort: { base: 120, perKm: 48 },
 };
 
 export const VEHICLE_TYPES = Object.keys(RATES);

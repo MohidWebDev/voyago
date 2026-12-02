@@ -2,28 +2,27 @@ import { useState } from 'react';
 import { Banknote, Route as RouteIcon, X } from 'lucide-react';
 import { api } from '../api';
 import Rating from './Rating';
+import { vehicleName } from '../vehicles';
 
 const shortName = (n = '') => {
   const p = n.trim().split(/\s+/);
   return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0];
 };
 
-export default function RequestCard({ ride, onSent, onDismiss, onOpen }) {
+export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const offer = ride.myOffer;
-  const pending = offer?.status === 'pending';
-  const counter = Math.round((ride.offeredFare * 1.1) / 10) * 10; // about 10% above the passenger's offer
   const mins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
 
-  const send = async (price) => {
+  const accept = async () => {
     setError('');
     setBusy(true);
     try {
-      await api(`/rides/${ride._id}/offers`, { method: 'POST', body: { price } });
-      onSent();
+      await api(`/rides/${ride._id}/accept`, { method: 'POST' });
+      onAccepted();
     } catch (e) {
       setError(e.message);
+      onAccepted(); // refresh: the request may have just been taken
     } finally {
       setBusy(false);
     }
@@ -55,29 +54,19 @@ export default function RequestCard({ ride, onSent, onDismiss, onOpen }) {
           <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">Drop-off</span>{ride.dropoff.address}</span>
         </p>
         <div className="mt-3 flex items-center justify-between text-xs text-gray-600">
-          <span className="flex items-center gap-1.5"><RouteIcon size={14} /> {ride.distanceKm} km (~{mins} mins)</span>
+          <span className="flex items-center gap-1.5"><RouteIcon size={14} /> {ride.distanceKm} km (~{mins} mins) • {vehicleName(ride.vehicleType)}</span>
           <span className="flex items-center gap-1.5 text-mint-dark"><Banknote size={14} /> Cash on Dropoff</span>
         </div>
       </div>
 
-      {pending && (
-        <p className="mt-3 rounded-lg bg-amber-50 p-2 text-center text-sm text-amber-800">
-          Offer sent: <b>PKR {offer.price}</b>. Waiting for the passenger…
-        </p>
-      )}
-      {offer?.status === 'rejected' && <p className="mt-3 text-sm text-red-600">Your last offer was declined.</p>}
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-gray-600">Offered Fare: <b className="text-2xl text-brand">PKR {ride.offeredFare}</b></p>
+        <p className="text-sm text-gray-600">Fixed Fare: <b className="text-2xl text-brand">PKR {ride.offeredFare}</b></p>
         <div className="flex items-center gap-2">
-          <button disabled={busy || (pending && offer.price === counter)} onClick={() => send(counter)}
-            className="rounded-full bg-lavender px-4 py-2.5 text-sm font-semibold text-brand hover:bg-brand-light disabled:opacity-50">
-            Counter (Rs. {counter})
-          </button>
-          <button disabled={busy || (pending && offer.price === ride.offeredFare)} onClick={() => send(ride.offeredFare)}
-            className="rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
-            Accept
+          <button disabled={busy} onClick={accept}
+            className="rounded-full bg-brand px-8 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
+            {busy ? 'Accepting…' : 'Accept Ride'}
           </button>
           <button onClick={onDismiss} aria-label="Dismiss request" className="p-1 text-gray-500 hover:text-red-600"><X size={20} /></button>
         </div>

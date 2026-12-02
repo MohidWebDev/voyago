@@ -43,7 +43,7 @@ export default function DriverDashboard() {
   const [online, setOnline] = useState(false);
   const [requests, setRequests] = useState([]);
   const [dismissed, setDismissed] = useState([]);
-  const [openId, setOpenId] = useState(null); // request shown in the detail / counter-offer view
+  const [openId, setOpenId] = useState(null); // request shown in the detail view
   const [activeRide, setActiveRide] = useState(null);
   const [earnings, setEarnings] = useState(null);
   const [error, setError] = useState('');
@@ -96,7 +96,6 @@ export default function DriverDashboard() {
   useSocketEvents({
     'ride:new': loadRequests,
     'ride:removed': loadRequests,
-    'offer:rejected': loadRequests,
     'ride:accepted': () => { loadActive(); loadRequests(); },
     'ride:cancelled': () => {
       loadActive().then(() => setNotice('The passenger cancelled the ride.'));
@@ -218,7 +217,7 @@ export default function DriverDashboard() {
                 <p className="rounded-[2rem] bg-white p-8 text-center text-gray-500 shadow-sm">Waiting for ride requests nearby…</p>
               ) : (
                 visible.map((r) => (
-                  <RequestCard key={r._id} ride={r} onSent={loadRequests} onOpen={() => setOpenId(r._id)}
+                  <RequestCard key={r._id} ride={r} onAccepted={() => { loadActive(); loadRequests(); }} onOpen={() => setOpenId(r._id)}
                     onDismiss={() => setDismissed((d) => [...d, r._id])} />
                 ))
               )}
@@ -261,7 +260,7 @@ export default function DriverDashboard() {
 
       <SiteFooter />
       {opened && (
-        <RequestModal ride={opened} onClose={() => setOpenId(null)} onSent={loadRequests}
+        <RequestModal ride={opened} onClose={() => setOpenId(null)} onAccepted={() => { loadActive(); loadRequests(); }}
           onDismiss={() => setDismissed((d) => [...d, opened._id])} />
       )}
     </div>

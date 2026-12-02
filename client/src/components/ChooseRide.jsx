@@ -1,57 +1,21 @@
 import { useState } from "react";
-import { ArrowRight, Bike, Car, CarTaxiFront, Handshake } from "lucide-react";
+import { ArrowRight, Handshake } from "lucide-react";
 import { api } from "../api";
 import MapPicker from "./MapPicker";
 import MapControls from "./MapControls";
-
-const VEHICLES = [
-  {
-    id: "car",
-    name: "Economy",
-    serverType: "car",
-    icon: Car,
-    tone: "bg-brand-light text-brand",
-  },
-  // Same server type and fare as Mini for now; change fareMultiplier to price it higher
-  {
-    id: "comfort",
-    name: "Comfort",
-    serverType: "car",
-    fareMultiplier: 1.2,
-    icon: Car,
-    tone: "bg-lavender text-indigo-700",
-  },
-  {
-    id: "rickshaw",
-    name: "Rickshaw",
-    serverType: "rickshaw",
-    icon: CarTaxiFront,
-    tone: "bg-lavender text-indigo-700",
-  },
-  {
-    id: "bike",
-    name: "Bike/Scooty",
-    serverType: "bike",
-    icon: Bike,
-    tone: "bg-brand-light text-brand",
-  },
-];
-const byId = Object.fromEntries(VEHICLES.map((v) => [v.id, v]));
+import { VEHICLES, VEHICLE_IDS } from "../vehicles";
 
 const rs = (n) => `Rs. ${Number(n).toLocaleString()}`;
 
 export default function ChooseRide({ draft, onCreated }) {
   const { pickup, dropoff, estimate } = draft;
-  const fareOf = (id) => {
-    const v = byId[id] || byId.car;
-    return Math.round(estimate.fares[v.serverType] * (v.fareMultiplier || 1));
-  };
-  const [vehicle, setVehicle] = useState(draft.vehicle);
+  // Fares come from the server (fixed by distance and vehicle type); nothing is calculated here
+  const fareOf = (id) => estimate.fares[id];
+  const [vehicle, setVehicle] = useState(VEHICLES[draft.vehicle] ? draft.vehicle : "car");
   const [map, setMap] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const suggested = fareOf(vehicle);
   const pick = (id) => setVehicle(id);
 
   const submit = async () => {
@@ -63,8 +27,7 @@ export default function ChooseRide({ draft, onCreated }) {
         body: {
           pickup,
           dropoff,
-          vehicleType: (byId[vehicle] || byId.car).serverType,
-          offeredFare: suggested,
+          vehicleType: vehicle,
         },
       });
       onCreated(ride);
@@ -110,7 +73,9 @@ export default function ChooseRide({ draft, onCreated }) {
             <h2 className="text-lg font-extrabold">Select Vehicle Category</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {VEHICLES.map(({ id, name, icon: Icon, tone }) => (
+            {VEHICLE_IDS.map((id) => {
+              const { name, icon: Icon, tone } = VEHICLES[id];
+              return (
               <button
                 key={id}
                 type="button"
@@ -129,7 +94,8 @@ export default function ChooseRide({ draft, onCreated }) {
                   </p>
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
 
           {/* Find a driver */}

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { VEHICLE_TYPES } from '../utils/fare.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -33,7 +34,7 @@ const userSchema = new mongoose.Schema(
     },
     // Driver-only details (empty for passengers)
     vehicle: {
-      type: { type: String, enum: ['bike', 'rickshaw', 'car'] },
+      type: { type: String, enum: VEHICLE_TYPES },
       number: { type: String, trim: true },
       model: { type: String, trim: true },
     },

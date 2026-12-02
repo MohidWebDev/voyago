@@ -190,7 +190,7 @@ export default function PassengerHistory() {
                     <>
                       <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Status</p>
                       <p className="mt-2 font-semibold">{who ? `Cancelled by ${who === 'You' ? 'you' : who.toLowerCase()}` : 'No captain accepted in time'}</p>
-                      <p className="mt-1 text-xs text-gray-500">{r.distanceKm} km trip, offered PKR {r.offeredFare}</p>
+                      <p className="mt-1 text-xs text-gray-500">{r.distanceKm} km trip, fixed fare PKR {r.offeredFare}</p>
                     </>
                   )}
                 </div>
