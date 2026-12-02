@@ -21,9 +21,14 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 const server = http.createServer(app);
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
-initSocket(server, CLIENT_URL);
-app.use(cors({ origin: CLIENT_URL }));
+// CLIENT_URL is the web app's address. Several can be given, separated by commas (for example the
+// production domain and a preview one); trailing slashes are ignored.
+const ORIGINS = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+initSocket(server, ORIGINS);
+app.use(cors({ origin: ORIGINS }));
 app.use(express.json({ limit: '50kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', app: 'Voyago' }));

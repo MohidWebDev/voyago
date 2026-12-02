@@ -1,0 +1,16 @@
+# Optional: lets Render create the API service from this file (New + > Blueprint).
+services:
+  - type: web
+    name: voyago-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false

@@ -61,7 +61,15 @@ Password for all accounts: `password123`
 
 Browsers only share location on `localhost` or HTTPS.
 
-## Production
+## Deploying (Vercel + Render + Atlas)
+The web app is static, so it goes on Vercel. The API keeps live Socket.IO connections open (live tracking), which Vercel's serverless functions cannot do, so the API goes on a host that runs a normal server, such as Render.
+1. **MongoDB Atlas:** Network Access must allow the API host (add `0.0.0.0/0`), and the database user needs read/write access.
+2. **API on Render** (New + > Web Service, root directory `server`, build `npm install`, start `npm start`; or use `render.yaml`). Environment variables: `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL` = your Vercel address (several can be listed, comma separated; no trailing slash).
+3. **Web app on Vercel** (New Project, root directory `client`, framework Vite). Environment variable: `VITE_API_URL` = your Render address (for example `https://voyago-api.onrender.com`, no trailing slash). `client/vercel.json` makes page links like `/profile` work after a refresh.
+4. After changing `VITE_API_URL` or `CLIENT_URL`, redeploy that service. Open `<api address>/api/health` to check the API is up.
+Render's free plan puts the API to sleep when idle, so the first request after a break can take about a minute; use a paid instance for a live demo.
+
+## Production (one server)
 ```bash
 npm run build     # builds the client
 npm start         # serves API and built client from one server (NODE_ENV=production)
