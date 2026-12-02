@@ -7,7 +7,7 @@ import RatePrompt from '../components/RatePrompt';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import { useAuth } from '../context/AuthContext';
-import { RANGES, Stars, minutes, split, when } from '../historyBits';
+import { RANGES, Stars, clock, minutes, split } from '../historyBits';
 
 function Stat({ icon: Icon, tone, value, label }) {
   return (
@@ -139,7 +139,6 @@ export default function PassengerHistory() {
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-mono text-sm text-brand">#{tripCode(r)}</b>
-                  <span className="text-gray-600">{when(r.completedAt || r.createdAt)}</span>
                   {v.number && done && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-3 py-1 font-medium">
                       <Car size={12} className="text-brand" /> {v.model || v.type} <span className="font-mono text-gray-500">{v.number}</span>
@@ -157,13 +156,13 @@ export default function PassengerHistory() {
                 <div className="text-sm">
                   <p className="flex gap-3">
                     <span className="mt-1 h-3 w-3 shrink-0 rounded-full border-[3px] border-mint-dark" />
-                    <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">Pickup Point</span>
+                    <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">Pickup Point{done && r.startedAt ? ` • ${clock(r.startedAt)}` : ''}</span>
                       <b>{pm}</b><span className="block text-xs text-gray-500">{ps}</span></span>
                   </p>
                   <span className="my-1 ml-1.5 block h-4 border-l-2 border-dotted border-brand/40" />
                   <p className="flex gap-3">
                     <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-brand" />
-                    <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">Drop-off Point</span>
+                    <span><span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">Drop-off Point{done && r.completedAt ? ` • ${clock(r.completedAt)}` : ''}</span>
                       <b>{dm}</b><span className="block text-xs text-gray-500">{ds}</span></span>
                   </p>
                   <p className="mt-3 flex flex-wrap gap-2 text-xs">
