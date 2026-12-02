@@ -54,7 +54,7 @@ export default function SiteFooter() {
             {user ? (
               <>
                 <A to={`/${user.role}`}>
-                  {isDriver ? "Captain Home" : "Book a Ride"}
+                  {isDriver ? "Pick a Ride" : "Book a Ride"}
                 </A>
                 <A to="/history">My Rides &amp; Trip History</A>
               </>
