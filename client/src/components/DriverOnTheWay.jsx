@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useConfirm } from './ConfirmDialog';
-import { Check, Phone, Route as RouteIcon, Clock, X, Copy, Users } from 'lucide-react';
+import { Check, Phone, Clock, X, Copy, Users } from 'lucide-react';
 import { api } from '../api';
 import { vehicleIcon, vehicleName } from '../vehicles';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
@@ -141,14 +141,6 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
               </div>
             </div>
           </div>
-
-          <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint text-mint-dark"><RouteIcon size={22} /></span>
-            <div className="min-w-0 text-sm">
-              <p className="truncate font-bold">Destination: {short(ride.dropoff.address)}</p>
-              <p className="text-gray-600">Est. Ride Duration: {rideMins} mins • {ride.distanceKm} km</p>
-            </div>
-          </div>
         </div>
 
         {/* Captain */}
@@ -193,10 +185,12 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
               </div>
             </div>
 
-            <a href={`tel:${d.phone}`}
-              className="mt-5 flex items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">
-              <Phone size={18} /> Call Captain
-            </a>
+            {!inRide && (
+              <a href={`tel:${d.phone}`}
+                className="mt-5 flex items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">
+                <Phone size={18} /> Call Captain
+              </a>
+            )}
 
             {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             {!inRide && (
