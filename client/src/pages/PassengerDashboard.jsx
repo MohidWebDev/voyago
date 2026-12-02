@@ -86,20 +86,6 @@ export default function PassengerDashboard() {
             setStep("route");
             setNotice(msg);
           }}
-          onReturnRide={() => {
-            const pt = (p) => ({
-              address: p.address,
-              lat: p.location.coordinates[1],
-              lng: p.location.coordinates[0],
-            });
-            setDraft({
-              pickup: pt(completed.dropoff),
-              dropoff: pt(completed.pickup),
-              vehicle: completed.vehicleType,
-            });
-            setStep("route");
-            setCompleted(null);
-          }}
         />
       ) : assigned ? (
         <ActiveRide ride={ride} onChange={handleChange} />
