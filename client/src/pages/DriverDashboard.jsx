@@ -9,6 +9,7 @@ import DriverRide from '../components/DriverRide';
 import DriverTrip from '../components/DriverTrip';
 import DriverRideCompleted from '../components/DriverRideCompleted';
 import MapPicker from '../components/MapPicker';
+import MapControls from '../components/MapControls';
 import Rating from '../components/Rating';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -60,6 +61,7 @@ export default function DriverDashboard() {
     return () => clearTimeout(t);
   }, [notice]);
   const [completed, setCompleted] = useState(null); // finished ride on the payment / rating page
+  const [map, setMap] = useState(null); // Leaflet instance of the live request map
   const lastSent = useRef(0);
 
   const loadRequests = useCallback(() => {
@@ -260,15 +262,17 @@ export default function DriverDashboard() {
 
             {/* Map */}
             <div className="min-w-0 space-y-4">
-              <div className="rounded-[2rem] bg-white p-5 shadow-sm">
-                <p className="mb-3 flex items-center justify-between font-extrabold">
-                  Live Request Map <span className="text-xs font-normal text-gray-500">Pickups near you</span>
-                </p>
-                <MapPicker height={300} className="!rounded-xl" driver={myPos ? { ...myPos, label: 'You' } : null}
+              <p className="flex items-center justify-between px-1 font-extrabold">
+                Live Request Map <span className="text-xs font-normal text-gray-500">Pickups near you</span>
+              </p>
+              <div className="relative overflow-hidden rounded-[2rem] shadow-xl shadow-brand/10">
+                <MapPicker height={440} className="!rounded-[2rem]" zoomControl={false} onMap={setMap}
+                  driver={myPos ? { ...myPos, label: 'You' } : null}
                   captains={visible.map((r) => ({
                     lat: r.pickup.location.coordinates[1], lng: r.pickup.location.coordinates[0],
                     label: (r.passenger?.name || '').split(' ')[0],
                   }))} fitKey={visible.length} />
+                <MapControls map={map} onLocate={() => myPos && map?.setView([myPos.lat, myPos.lng], 15)} />
               </div>
             </div>
         </div>
