@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useConfirm } from './ConfirmDialog';
-import { Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy, Users } from 'lucide-react';
+import { Check, Phone, Route as RouteIcon, Share2, Clock, X, Copy, Users } from 'lucide-react';
 import { api } from '../api';
 import { vehicleIcon, vehicleName } from '../vehicles';
 import { useAuth } from '../context/AuthContext';
@@ -89,38 +89,30 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   return (
     <div>
       {/* Status banner */}
-      <div className="bg-gradient-to-r from-brand to-rose-700 text-white">
+      <div className="border-b border-brand/10 bg-white shadow-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-8">
           <div className="flex items-start gap-3">
-            <span className="mt-2 h-3 w-3 shrink-0 animate-pulse rounded-full bg-mint" />
+            <span className="mt-2.5 h-3 w-3 shrink-0 animate-pulse rounded-full bg-mint-dark" />
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-xl font-extrabold sm:text-2xl">{title}</h1>
-                {eta != null && (
-                  <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
-                    {inRide ? `${eta} min${eta === 1 ? '' : 's'} to destination` : arrived ? 'At your pickup' : `Arriving in ${eta} min${eta === 1 ? '' : 's'} (${formatDistance(km)})`}
-                  </span>
-                )}
+                <h1 className="text-xl font-extrabold text-ink sm:text-2xl">{title}</h1>
               </div>
-              <p className="mt-1 text-sm text-white/85">{sub}</p>
+              <p className="mt-1 text-sm text-gray-600">{sub}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {!inRide && ride.startPin && (
-              <div className="flex items-center gap-4 rounded-2xl bg-white px-4 py-2 text-ink">
+              <div className="flex items-center gap-4 rounded-2xl bg-lavender/70 px-4 py-2 text-ink">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Start ride PIN</p>
                   <p className="font-mono text-3xl font-extrabold tracking-widest text-brand">{ride.startPin}</p>
                 </div>
                 <button onClick={sharePin}
-                  className="flex items-center gap-1.5 rounded-full bg-brand-light px-3 py-1.5 text-xs font-bold text-brand hover:bg-pink-200">
+                  className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-brand shadow-sm hover:bg-brand-light">
                   {copied ? <><Check size={13} /> COPIED</> : <><Copy size={13} /> SHARE PIN</>}
                 </button>
               </div>
             )}
-            <span className="hidden items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold lg:inline-flex">
-              <ShieldCheck size={16} /> Command Center Live Sync
-            </span>
           </div>
         </div>
       </div>
@@ -141,8 +133,8 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
               pickup={pickup} dropoff={inRide ? dropoff : undefined}
               driver={driverPos ? { ...driverPos, label: `Capt. ${firstName}` } : null}
               line={driverPos ? [driverPos, target] : undefined} fitKey={ride.status}
-              pickupLabel={inRide ? undefined : `Your Pickup Point — ${short(ride.pickup.address)}`}
-              dropoffLabel={inRide ? short(ride.dropoff.address) : undefined} />
+              pickupLabel={inRide ? undefined : 'Pickup'}
+              dropoffLabel={inRide ? 'Drop-off' : undefined} />
             <MapControls map={map} bottom="bottom-32"
               onLocate={() => map?.setView([target.lat, target.lng], 15)} />
             <div className="absolute inset-x-4 bottom-4 z-[500] flex items-center gap-4 rounded-3xl bg-white/95 p-4 shadow">
@@ -232,16 +224,6 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
             )}
           </div>
 
-          <div className="rounded-[2rem] bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-light text-brand"><Shield size={18} /></span>
-              <p className="font-extrabold">Active Female Safety Shield</p>
-              <span className="ml-auto h-2.5 w-2.5 rounded-full bg-mint-dark" />
-            </div>
-            <p className="mt-3 text-sm text-gray-600">
-              Your trip is telemetrically watched by Voyago Central Response Lahore.
-            </p>
-          </div>
         </div>
       </div>
     </div>
