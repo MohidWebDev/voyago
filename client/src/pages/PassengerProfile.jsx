@@ -167,7 +167,7 @@ export default function PassengerProfile() {
             </div>
 
             <div className="mt-6">
-              <label htmlFor="name" className="mb-2 block text-sm font-semibold">Full Name</label>
+              <label htmlFor="name" className="mb-2 block text-sm font-semibold">Your Name</label>
               <input id="name" value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} readOnly={!editing}
                 className={`w-full rounded-full bg-lavender/70 px-5 py-3.5 text-lg outline-none ring-brand ${editing ? 'focus:ring-2' : 'cursor-default text-ink/80'}`} />
             </div>

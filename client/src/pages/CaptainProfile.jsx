@@ -12,11 +12,12 @@ const toDigits = (p) => (p ? p.replace(/^0/, '') : '');
 const fmtPhone = (p) => (p ? `+92 ${p.slice(1, 4)} ${p.slice(4)}` : '');
 const VEHICLES = VEHICLE_IDS.map((id) => ({ id, label: VEH[id].short, category: VEH[id].name, icon: VEH[id].icon }));
 
-const Section = ({ n, title, sub, children }) => (
+const Section = ({ n, title, sub, action, children }) => (
   <div className="rounded-[2rem] bg-white p-6 shadow-sm sm:p-8">
     <div className="flex items-start gap-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-light font-bold text-brand">{n}</span>
-      <div><h2 className="text-xl font-extrabold">{title}</h2><p className="text-sm text-gray-600">{sub}</p></div>
+      <div className="min-w-0 flex-1"><h2 className="text-xl font-extrabold">{title}</h2><p className="text-sm text-gray-600">{sub}</p></div>
+      {action}
     </div>
     <div className="mt-5">{children}</div>
   </div>
@@ -28,11 +29,13 @@ export default function CaptainProfile() {
   const [info, setInfo] = useState(null);
   const [form, setForm] = useState(null);
   const [initial, setInitial] = useState(null);
-  const [phoneEdit, setPhoneEdit] = useState(false);
-  const [vehEdit, setVehEdit] = useState(false);
+  // Each section is read-only until its own Edit button is tapped, and is saved on its own
+  const [editP, setEditP] = useState(false);
+  const [editV, setEditV] = useState(false);
   const [password, setPassword] = useState('');
-  const [msg, setMsg] = useState({ type: '', text: '' });
-  const [busy, setBusy] = useState(false);
+  const [msgP, setMsgP] = useState({ type: '', text: '' });
+  const [msgV, setMsgV] = useState({ type: '', text: '' });
+  const [busy, setBusy] = useState('');
 
   const seed = (u) => ({
     name: u.name,
@@ -44,7 +47,8 @@ export default function CaptainProfile() {
     api('/profile').then((d) => { setInfo(d); const s = seed(d.user); setForm(s); setInitial(s); });
   }, []);
 
-  const dirty = useMemo(() => form && JSON.stringify(form) !== JSON.stringify(initial), [form, initial]);
+  const dirtyP = useMemo(() => form && (form.name !== initial.name || form.phone !== initial.phone), [form, initial]);
+  const dirtyV = useMemo(() => form && JSON.stringify(form.vehicle) !== JSON.stringify(initial.vehicle), [form, initial]);
   if (!form) return <div className="min-h-screen"><AppHeader /><p className="p-8">Loading…</p></div>;
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -57,26 +61,64 @@ export default function CaptainProfile() {
   const done = info?.completion;
   const rate = done && done.completed + done.cancelled > 0 ? Math.round((done.completed / (done.completed + done.cancelled)) * 100) : null;
 
-  const save = async () => {
-    setMsg({ type: '', text: '' });
-    if (form.name.trim().length < 2) return setMsg({ type: 'error', text: 'Please enter your full name' });
-    if (!/^3\d{9}$/.test(form.phone)) return setMsg({ type: 'error', text: 'Enter a valid mobile number' });
-    if (!form.vehicle.number.trim()) return setMsg({ type: 'error', text: 'Enter your vehicle plate number' });
-    setBusy(true);
+  const savePersonal = async () => {
+    setMsgP({ type: '', text: '' });
+    if (form.name.trim().length < 2) return setMsgP({ type: 'error', text: 'Please enter your name' });
+    if (!/^3\d{9}$/.test(form.phone)) return setMsgP({ type: 'error', text: 'Enter a valid mobile number' });
+    setBusy('p');
     try {
-      const body = { name: form.name, phone: `0${form.phone}`, vehicle: form.vehicle };
+      const body = { name: form.name, phone: `0${form.phone}` };
       if (phoneChanged) body.currentPassword = password;
       const d = await api('/profile', { method: 'PATCH', body });
       await refreshUser();
       const s = seed(d.user);
-      setForm(s); setInitial(s); setPhoneEdit(false); setVehEdit(false); setPassword('');
-      setMsg({ type: 'ok', text: 'Your profile has been updated.' });
+      setInitial((i) => ({ ...i, name: s.name, phone: s.phone }));
+      setForm((f) => ({ ...f, name: s.name, phone: s.phone }));
+      setEditP(false); setPassword('');
+      setMsgP({ type: 'ok', text: 'Your details have been updated.' });
     } catch (e) {
-      setMsg({ type: 'error', text: e.message });
-    } finally { setBusy(false); }
+      setMsgP({ type: 'error', text: e.message });
+    } finally { setBusy(''); }
   };
 
-  const discard = () => { setForm(initial); setPhoneEdit(false); setVehEdit(false); setPassword(''); setMsg({ type: '', text: '' }); };
+  const saveVehicle = async () => {
+    setMsgV({ type: '', text: '' });
+    if (!form.vehicle.number.trim()) return setMsgV({ type: 'error', text: 'Enter your vehicle plate number' });
+    setBusy('v');
+    try {
+      const d = await api('/profile', { method: 'PATCH', body: { vehicle: form.vehicle } });
+      await refreshUser();
+      const s = seed(d.user);
+      setInitial((i) => ({ ...i, vehicle: s.vehicle }));
+      setForm((f) => ({ ...f, vehicle: s.vehicle }));
+      setEditV(false);
+      setMsgV({ type: 'ok', text: 'Your vehicle details have been updated.' });
+    } catch (e) {
+      setMsgV({ type: 'error', text: e.message });
+    } finally { setBusy(''); }
+  };
+
+  const cancelPersonal = () => { setForm((f) => ({ ...f, name: initial.name, phone: initial.phone })); setEditP(false); setPassword(''); setMsgP({ type: '', text: '' }); };
+  const cancelVehicle = () => { setForm((f) => ({ ...f, vehicle: initial.vehicle })); setEditV(false); setMsgV({ type: '', text: '' }); };
+
+  const editBtn = (onClick, label) => (
+    <button type="button" onClick={onClick}
+      className="flex shrink-0 items-center gap-2 rounded-full bg-brand-light px-4 py-2 text-sm font-bold text-brand hover:bg-pink-200">
+      <Pencil size={14} /> {label}
+    </button>
+  );
+  const actions = (save, cancel, dirty, key) => (
+    <div className="mt-5 flex flex-wrap items-center gap-3">
+      <button onClick={save} disabled={!dirty || busy === key}
+        className="flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
+        <Save size={18} /> {busy === key ? 'Saving…' : 'Save Changes'}
+      </button>
+      <button onClick={cancel} disabled={busy === key} className="rounded-full bg-lavender px-6 py-3.5 font-semibold hover:bg-brand-light disabled:opacity-50">Cancel</button>
+    </div>
+  );
+  const note = (m) => m.text && (
+    <p className={`mt-4 rounded-lg p-3 text-sm ${m.type === 'ok' ? 'bg-mint/40 text-mint-dark' : 'bg-red-50 text-red-700'}`}>{m.text}</p>
+  );
 
   return (
     <div className="min-h-screen">
@@ -115,13 +157,14 @@ export default function CaptainProfile() {
 
           {/* Right */}
           <div className="min-w-0 space-y-6">
-            <Section n="01" title="Personal & Contact Information" sub="Required for identity checks">
-              <label htmlFor="name" className="mb-2 flex items-center justify-between text-sm font-semibold">Your Name <Pencil size={13} className="text-gray-400" /></label>
-              <input id="name" value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60}
-                className="w-full rounded-2xl bg-lavender/70 px-5 py-3.5 outline-none ring-brand focus:ring-2" />
+            <Section n="01" title="Personal & Contact Information" sub="Required for identity checks"
+              action={!editP && editBtn(() => { setMsgP({ type: '', text: '' }); setEditP(true); }, 'Edit')}>
+              <label htmlFor="name" className="mb-2 block text-sm font-semibold">Your Name</label>
+              <input id="name" value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} readOnly={!editP}
+                className={`w-full rounded-2xl bg-lavender/70 px-5 py-3.5 outline-none ring-brand ${editP ? 'focus:ring-2' : 'cursor-default text-ink/80'}`} />
 
               <p className="mb-2 mt-5 text-sm font-semibold">Registered Mobile Number</p>
-              {phoneEdit ? (
+              {editP ? (
                 <div className="space-y-2">
                   <PhoneInput value={form.phone} onChange={(v) => set({ phone: v })} />
                   {phoneChanged && (
@@ -131,15 +174,17 @@ export default function CaptainProfile() {
                   )}
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-lavender/70 px-5 py-3.5">
-                  <span className="flex items-center gap-3"><Smartphone size={18} className="text-gray-500" /> {fmtPhone(`0${form.phone}`)}</span>
-                  <button type="button" onClick={() => setPhoneEdit(true)} className="rounded-full bg-brand-light px-4 py-1.5 text-xs font-bold text-brand hover:bg-pink-200">Update</button>
+                <div className="flex items-center gap-3 rounded-2xl bg-lavender/70 px-5 py-3.5">
+                  <Smartphone size={18} className="text-gray-500" /> {fmtPhone(`0${form.phone}`)}
                 </div>
               )}
+              {note(msgP)}
+              {editP && actions(savePersonal, cancelPersonal, dirtyP, 'p')}
             </Section>
 
-            <Section n="02" title="Registered Vehicle Details" sub="The vehicle passengers will see">
-              {vehEdit ? (
+            <Section n="02" title="Registered Vehicle Details" sub="The vehicle passengers will see"
+              action={!editV && editBtn(() => { setMsgV({ type: '', text: '' }); setEditV(true); }, 'Edit')}>
+              {editV ? (
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {VEHICLES.map(({ id, label, icon: Icon }) => (
@@ -170,22 +215,12 @@ export default function CaptainProfile() {
                   <span className="rounded-xl bg-white px-4 py-2 font-mono text-2xl font-extrabold tracking-wider shadow-sm">{form.vehicle.number}</span>
                 </div>
               )}
-              <button type="button" onClick={() => setVehEdit(!vehEdit)} className="mt-4 flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
-                <Pencil size={14} /> {vehEdit ? 'Done editing' : 'Manage Vehicle'}
-              </button>
+              {note(msgV)}
+              {editV && actions(saveVehicle, cancelVehicle, dirtyV, 'v')}
             </Section>
 
-            {msg.text && (
-              <p className={`rounded-lg p-3 text-sm ${msg.type === 'ok' ? 'bg-mint/40 text-mint-dark' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-3 rounded-[2rem] bg-white p-5 shadow-sm">
-              <button onClick={save} disabled={!dirty || busy}
-                className="flex items-center gap-2 rounded-full bg-brand px-8 py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
-                <Save size={18} /> {busy ? 'Saving…' : 'Save Changes'}
-              </button>
-              <button onClick={discard} disabled={!dirty} className="rounded-full bg-lavender px-6 py-4 font-semibold hover:bg-brand-light disabled:opacity-50">Discard</button>
-              <button onClick={() => { logout(); navigate('/', { replace: true }); }} className="ml-auto flex items-center gap-2 font-semibold text-brand hover:underline">
+            <div className="flex justify-end">
+              <button onClick={() => { logout(); navigate('/', { replace: true }); }} className="flex items-center gap-2 font-semibold text-brand hover:underline">
                 <LogOut size={18} /> Logout
               </button>
             </div>
