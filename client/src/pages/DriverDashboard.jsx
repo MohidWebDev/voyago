@@ -6,6 +6,7 @@ import RequestCard from '../components/RequestCard';
 import RequestModal from '../components/RequestModal';
 import SharedRequests from '../components/SharedRequests';
 import DriverRide from '../components/DriverRide';
+import DriverTrip from '../components/DriverTrip';
 import DriverRideCompleted from '../components/DriverRideCompleted';
 import MapPicker from '../components/MapPicker';
 import Rating from '../components/Rating';
@@ -45,7 +46,8 @@ export default function DriverDashboard() {
   const [requests, setRequests] = useState([]);
   const [dismissed, setDismissed] = useState([]);
   const [openId, setOpenId] = useState(null); // request shown in the detail view
-  const [activeRide, setActiveRide] = useState(null);
+  const [activeRide, setActiveRide] = useState(null); // a single-passenger ride
+  const [tripData, setTripData] = useState(null); // { trip, rides } when she is carrying several passengers
   const [earnings, setEarnings] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,14 @@ export default function DriverDashboard() {
   const loadRequests = useCallback(() => {
     api('/drivers/requests').then((d) => setRequests(d.requests)).catch(() => {});
   }, []);
-  const loadActive = useCallback(() => api('/drivers/active-ride').then((d) => setActiveRide(d.ride)).catch(() => {}), []);
+  // One request gives the current trip with every passenger. A single active passenger keeps the
+  // original ride screen; anything more (or riders still to settle up) uses the trip screen.
+  const loadActive = useCallback(() => api('/drivers/trip').then((d) => {
+    const rides = d.rides || [];
+    if (!rides.length) { setActiveRide(null); setTripData(null); }
+    else if (rides.length === 1 && ['accepted', 'arrived', 'in_progress'].includes(rides[0].status)) { setActiveRide(rides[0]); setTripData(null); }
+    else { setActiveRide(null); setTripData(d); }
+  }).catch(() => {}), []);
   const loadEarnings = useCallback(() => api('/drivers/earnings').then(setEarnings).catch(() => {}), []);
 
   useEffect(() => {
@@ -156,12 +165,20 @@ export default function DriverDashboard() {
       {completed ? (
         <DriverRideCompleted ride={completed} earnings={earnings}
           onFinish={(msg) => { setCompleted(null); setNotice(msg); loadRequests(); }} />
-      ) : activeRide ? (
+      ) : activeRide || tripData ? (
         <>
           <SharedRequests requests={visible.filter((r) => r.sharedMatch)}
             onAccepted={() => { loadActive(); loadRequests(); }}
             onOpen={setOpenId} onDismiss={(id) => setDismissed((d) => [...d, id])} />
-          <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
+          {tripData ? (
+            <DriverTrip trip={tripData.trip} rides={tripData.rides} myPos={myPos}
+              onChange={async (finished) => {
+                await Promise.all([loadActive(), loadEarnings()]);
+                if (finished) { setNotice('Trip finished. Nice work!'); loadRequests(); }
+              }} />
+          ) : (
+            <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
+          )}
         </>
       ) : (
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
@@ -194,7 +211,7 @@ export default function DriverDashboard() {
           </div>
         </div>
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        {notice && !activeRide && <p className="rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>}
+        {notice && !activeRide && !tripData && <p className="rounded-xl bg-mint/40 p-3 text-sm font-medium text-mint-dark">{notice}</p>}
 
         {/* Earnings */}
         <div className="grid gap-4 md:grid-cols-3">

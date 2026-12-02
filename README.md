@@ -94,7 +94,9 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | GET | `/api/drivers/me` | driver | Online status |
 | PATCH | `/api/drivers/status` | driver | `{online, lat, lng}` |
 | GET | `/api/drivers/requests` | driver | Nearby open requests |
-| GET | `/api/drivers/active-ride` | driver | Current ride |
+| GET | `/api/drivers/active-ride` | driver | Current ride (first passenger) |
+| GET | `/api/drivers/trip` | driver | Current trip with every passenger on it (stays until all dropped-off riders' cash is confirmed) |
+| POST | `/api/drivers/trip/:id/finish` | driver | Confirm the cash from every dropped-off passenger and finish the trip |
 | GET | `/api/drivers/earnings` | driver | Earnings summary |
 
 Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `ride:updated`, `ride:cancelled`, `driver:location`; drivers emit `driver:location`.
@@ -107,7 +109,8 @@ Passengers heading to the same place can share one captain and split the fare.
 - **How a captain adds her:** a captain already on a trip sees only the passengers who fit it, in a "Passengers who can share this trip" panel, each with her estimated share. **Add to My Trip** reserves a seat (atomically, so the last seat can never be taken twice) and attaches the passenger to the same trip.
 - **Fare split:** when the captain starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest riders paying the spare rupee (Rs. 550 between 3 riders is 184 + 183 + 183). Until then a joiner sees an estimate.
 - The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
-- Still to come: the captain's multi-passenger controls (start and drop off each rider), the live fare update on every passenger's screen, and edge cases.
+- **Captain's trip screen:** with two or more passengers the captain sees every rider's card with the controls for her stage (I have arrived, PIN and Start Ride, Drop Off, then Cash Collected and Rate), her next stop on the map, and the trip fare. One passenger keeps the original ride screen. A trip stays on screen after the last drop-off until the cash is confirmed or she taps Finish Trip.
+- Still to come: the live fare update on every passenger's screen when a joiner's ride starts, and the remaining edge cases.
 
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.
