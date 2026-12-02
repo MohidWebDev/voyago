@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useConfirm } from './ConfirmDialog';
-import { Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, X, Car, LocateFixed, ExternalLink } from 'lucide-react';
+import { Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, X, LocateFixed, ExternalLink } from 'lucide-react';
 import { api } from '../api';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
-import { tripCode } from '../receipt';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
 import PinInput from './PinInput';
-import { useAuth } from '../context/AuthContext';
 
 const short = (a) => a.split(',').slice(0, 2).join(',');
 const navLink = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
@@ -19,16 +17,13 @@ const ACTION = {
   arrived: { status: 'in_progress', label: 'Start Ride' },
   in_progress: { status: 'completed', label: 'Complete Ride' },
 };
-const CHIP = { accepted: 'Heading to Pickup', arrived: 'Waiting at Pickup', in_progress: 'On Trip' };
 
 export default function DriverRide({ ride, myPos, onChange }) {
   const confirm = useConfirm();
-  const { user } = useAuth();
   const [map, setMap] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pin, setPin] = useState('');
-  const v = user.vehicle || {};
 
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;
@@ -79,13 +74,7 @@ export default function DriverRide({ ride, myPos, onChange }) {
         <div className="flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand"><Navigation size={26} /></span>
           <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono text-gray-600">#{tripCode(ride)}</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/60 px-3 py-1 font-bold text-mint-dark">
-                <span className="h-2 w-2 rounded-full bg-mint-dark" /> {CHIP[ride.status]}
-              </span>
-            </p>
-            <p className="mt-1 text-lg font-extrabold">
+            <p className="text-lg font-extrabold">
               {short(ride.pickup.address)} <span className="text-gray-400">→</span> {short(ride.dropoff.address)}{' '}
               <span className="text-sm font-normal text-gray-500">({ride.distanceKm} km)</span>
             </p>
@@ -109,25 +98,21 @@ export default function DriverRide({ ride, myPos, onChange }) {
               line={myPos ? [myPos, target] : undefined} fitKey={ride.status}
               pickupLabel="Pickup" dropoffLabel="Destination" />
 
-            <div className="absolute left-4 top-4 z-[500] max-w-[85%] rounded-2xl bg-white p-4 shadow-lg sm:max-w-sm">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-brand">{inRide ? 'Next stop: Destination' : 'Next stop: Pickup'}</p>
-              <p className="mt-1 font-extrabold">{short(target === pickup ? ride.pickup.address : ride.dropoff.address)}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <div className="absolute left-3 top-3 z-[500] max-w-[75%] rounded-xl bg-white p-3 shadow-lg sm:max-w-[16rem]">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-brand">{inRide ? 'Next stop: Destination' : 'Next stop: Pickup'}</p>
+              <p className="mt-0.5 text-sm font-extrabold leading-snug">{short(target === pickup ? ride.pickup.address : ride.dropoff.address)}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
                 {speed != null && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-3 py-1.5 font-semibold"><Gauge size={13} /> {speed} km/h</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-lavender px-2.5 py-1 font-semibold"><Gauge size={12} /> {speed} km/h</span>
                 )}
                 <a href={navLink(target)} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-3 py-1.5 font-semibold text-brand hover:bg-pink-200">
-                  <ExternalLink size={13} /> Open Maps
+                  className="inline-flex items-center gap-1 rounded-full bg-brand-light px-2.5 py-1 font-semibold text-brand hover:bg-pink-200">
+                  <ExternalLink size={12} /> Open in Google Maps
                 </a>
               </div>
             </div>
 
-            <MapControls map={map} bottom="bottom-16" onLocate={() => map?.setView([(myPos || target).lat, (myPos || target).lng], 16)} />
-            <span className="absolute bottom-4 left-4 z-[500] inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">
-              <Car size={16} /> {v.model || v.type}
-              {v.number && <span className="rounded bg-lavender px-2 font-mono text-xs">{v.number}</span>}
-            </span>
+            <MapControls map={map} onLocate={() => map?.setView([(myPos || target).lat, (myPos || target).lng], 16)} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
