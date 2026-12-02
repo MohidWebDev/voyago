@@ -7,26 +7,29 @@ const rs = (n) => `PKR ${Number(n || 0).toLocaleString()}`;
 
 export default function DriverRideCompleted({ ride, earnings, onFinish }) {
   const { user } = useAuth();
-  const mins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
+  const v = user.vehicle || {};
+  const time = new Date(ride.completedAt || Date.now()).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' });
 
   return (
     <div data-reveal-group className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
       {/* Summary */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-mint text-mint-dark"><CheckCircle2 size={30} /></span>
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mint text-mint-dark"><CheckCircle2 size={28} /></span>
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-full bg-mint/60 px-3 py-1 font-bold text-mint-dark">✓ Ride Completed Safely</span>
-              <span className="font-mono font-bold text-brand">#{tripCode(ride)}</span>
+              <span className="text-gray-500">TRIP #{tripCode(ride)}</span>
             </p>
             <p className="mt-1 font-bold">{short(ride.pickup.address)} <span className="text-brand">→</span> {short(ride.dropoff.address)}</p>
-            <p className="text-xs text-gray-500">{ride.distanceKm} km • {mins} mins</p>
+            <p className="text-xs text-gray-600">
+              {ride.distanceKm} km • Completed at {time}{v.number ? ` • ${[v.model, `(${v.number})`].filter(Boolean).join(' ')}` : ''}
+            </p>
           </div>
         </div>
         <button onClick={() => printReceipt({ ...ride, driver: { name: user.name, vehicle: user.vehicle } })}
           className="flex items-center gap-2 rounded-full bg-lavender px-5 py-3 text-sm font-semibold text-brand hover:bg-brand-light">
-          <FileText size={16} /> Trip Summary &amp; Digital Waybill
+          <FileText size={16} /> Download Receipt
         </button>
       </div>
 
