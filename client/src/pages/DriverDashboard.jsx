@@ -282,7 +282,7 @@ export default function DriverDashboard() {
                 </div>
                 <ul className="mt-4 space-y-3 text-sm text-gray-700">
                   <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
-                    <span><b>Strictly Women-Only:</b> You will only ever be matched with biometrically verified female passengers.</span></li>
+                    <span><b>Strictly Women-Only:</b> You will only ever be matched with female passengers.</span></li>
                   <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
                     <span><b>Real-Time Route Escort:</b> Punjab Safe City &amp; Voyago Command Center monitor route deviations automatically.</span></li>
                   <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />

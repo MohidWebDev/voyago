@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Info, BadgeCheck, Banknote, Fingerprint, IdCard, Hash, CarFront } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Banknote, User, Hash, CarFront } from 'lucide-react';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
@@ -16,7 +16,6 @@ const VEHICLES = VEHICLE_IDS.map((id) => ({ id, label: VEH[id].short, icon: VEH[
 
 const WHY = [
   { icon: Banknote, tone: 'bg-mint text-mint-dark', title: 'Direct Daily Earnings & Instant Cashout', text: 'Withdraw your daily earnings instantly via JazzCash, EasyPaisa, or direct local bank transfer without delays.' },
-  { icon: Fingerprint, tone: 'bg-brand-light text-brand', title: 'CNIC, License & Biometric Vetting', text: 'Every passenger and captain is verified through government identity records ensuring a secure, trusted circle.' },
 ];
 
 const field = 'flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2';
@@ -63,16 +62,15 @@ export function CaptainForm() {
           Drive with Voyago <span className="text-brand">• Dignity &amp; Independence</span>
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          100% verified female passenger network in Pakistan with real-time emergency dispatch.
+          100% female passenger network in Pakistan with real-time emergency dispatch.
         </p>
 
         <div className="mt-6">
           <div className="mb-2 flex items-center justify-between text-sm">
             <label htmlFor="name" className="font-semibold">Full Name <span className="text-brand">*</span></label>
-            <span className="text-xs text-gray-500">As on CNIC</span>
           </div>
           <div className={field}>
-            <IdCard size={18} className="text-gray-400" />
+            <User size={18} className="text-gray-400" />
             <input id="name" autoComplete="name" placeholder="e.g. Ayesha Tariq" value={name}
               onChange={(e) => setName(e.target.value)} required maxLength={60} className={bare} />
           </div>
@@ -81,9 +79,6 @@ export function CaptainForm() {
         <div className="mt-5">
           <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number <span className="text-brand">*</span></label>
           <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
-            <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
-          </p>
         </div>
 
         <div className="mt-5">

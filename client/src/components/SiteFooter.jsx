@@ -55,7 +55,7 @@ export default function SiteFooter() {
               />
               <span>
                 <b className="block text-ink">
-                  100% Women-Driven &amp; Biometrically Verified
+                  100% Women-Driven
                 </b>
                 Monitored trips with continuous 24/7 National Emergency Command
                 Link
@@ -94,7 +94,7 @@ export default function SiteFooter() {
                     }}
                     className="inline-block transition hover:translate-x-0.5 hover:text-brand"
                   >
-                    Safety &amp; Verification
+                    Safety
                   </Link>
                 </li>
                 <A to="/register?role=driver">Become a Captain</A>

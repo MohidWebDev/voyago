@@ -134,5 +134,5 @@ Use three browser windows (one normal, two incognito or separate profiles, since
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.
 - Fares are suggestions based on straight-line distance × 1.3; there is no turn-by-turn routing.
-- Phone numbers are not verified by OTP, and there are no push notifications or admin panel.
+- There are no push notifications or admin panel.
 - Place search uses the public OpenStreetMap Nominatim service, which has usage limits. It's fine for demos, not for heavy traffic.

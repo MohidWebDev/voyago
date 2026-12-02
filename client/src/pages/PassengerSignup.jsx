@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Fingerprint, IdCard, Info, MapPinned, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, User, MapPinned, ShieldCheck } from 'lucide-react';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +11,6 @@ import HeroCaption from '../components/HeroCaption';
 const HERO_URL = '/signup-hero.webp';
 
 const FEATURES = [
-  { icon: Fingerprint, tone: 'bg-mint text-mint-dark', title: 'CNIC & Biometric Security', text: 'Every captain and passenger is verified to guarantee a strictly women-only ecosystem.' },
   { icon: MapPinned, tone: 'bg-brand-light text-brand', title: 'Instant Family Live-Tracking', text: 'One-tap WhatsApp & SMS live trip sharing with your chosen guardians.' },
 ];
 
@@ -52,10 +51,9 @@ export function PassengerForm() {
         <div className="mt-6">
           <div className="mb-2 flex items-center justify-between text-sm">
             <label htmlFor="name" className="font-semibold">Full Name <span className="text-brand">*</span></label>
-            <span className="text-xs text-gray-500">As on CNIC</span>
           </div>
           <div className="flex items-center gap-3 rounded-full bg-lavender/70 px-5 py-3.5 ring-brand focus-within:ring-2">
-            <IdCard size={18} className="text-gray-400" />
+            <User size={18} className="text-gray-400" />
             <input id="name" autoComplete="name" placeholder="e.g. Fatima Zahra" value={name}
               onChange={(e) => setName(e.target.value)} required maxLength={60}
               className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-gray-400" />
@@ -65,9 +63,6 @@ export function PassengerForm() {
         <div className="mt-5">
           <label htmlFor="phone" className="mb-2 block text-sm font-semibold">Mobile Number <span className="text-brand">*</span></label>
           <PhoneInput value={digits} onChange={setDigits} placeholder="3001234567" />
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
-            <Info size={13} className="text-mint-dark" /> Must be registered under your own CNIC for female verification matching.
-          </p>
         </div>
 
         <div className="mt-5">

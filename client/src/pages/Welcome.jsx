@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, CircleCheck, EyeOff, Fingerprint, IdCard, PersonStanding, Car, RadioTower, Route, Shield, ShieldCheck, Smartphone, Users } from 'lucide-react';
+import { ArrowRight, CircleCheck, EyeOff, PersonStanding, Car, RadioTower, Route, Shield, ShieldCheck, Smartphone, Users } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
@@ -12,13 +12,11 @@ import { scrollToSection } from '../smoothScroll';
 const HERO_URL = '/hero.webp';
 
 const CHIPS = [
-  { icon: Fingerprint, text: 'Biometric & CNIC Vetted' },
   { icon: Shield, text: 'Female-Only In-Cabin' },
   { icon: RadioTower, text: '24/7 Command Watch' },
 ];
 
 const SAFETY = [
-  { icon: IdCard, title: 'NADRA Vetted', text: 'Every captain undergoes biometric verification with national databases and police character clearance.' },
   { icon: Route, title: 'Route Guardian', text: 'Unusual stops or unexpected detours automatically ping our active 24/7 security dispatch room.' },
   { icon: EyeOff, title: 'Hidden Numbers', text: 'All in-app calling and messages are masked. Personal phone numbers remain completely confidential.' },
   { icon: Users, title: 'Trusted Circle', text: 'Automatically shares real-time vehicle GPS status with mother, sisters, or spouse on every ride start.' },
@@ -41,7 +39,7 @@ export default function Welcome() {
   const location = useLocation();
   const [heroOk, setHeroOk] = useState(true);
 
-  // Arriving from another page via "Book a Ride" / "Safety & Verification": scroll to that section once
+  // Arriving from another page via "Book a Ride" / "Safety": scroll to that section once
   useEffect(() => {
     const id = location.state?.scrollTo || location.hash.slice(1);
     if (!id) return undefined;
@@ -94,7 +92,7 @@ export default function Welcome() {
                     Book your daily commute, university lectures, work, or family outings in absolute comfort.
                   </p>
                   <div className="my-4">
-                    <Bullets items={['Fixed upfront fares in PKR', 'Verified female captains only', 'Instant family live-tracking link']} />
+                    <Bullets items={['Fixed upfront fares in PKR', 'Female captains only', 'Instant family live-tracking link']} />
                   </div>
                   <Link to="/register?role=passenger"
                     className="mt-auto flex items-center justify-center gap-2 rounded-full bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark">
@@ -111,7 +109,7 @@ export default function Welcome() {
                     Drive on your own schedule, earn with dignity, and empower fellow Pakistani women on the move.
                   </p>
                   <div className="my-4">
-                    <Bullets items={['100% Female riders verified', 'Daily direct bank / JazzCash payout', 'Flexible hours suited to family life']} />
+                    <Bullets items={['100% Female riders', 'Daily direct bank / JazzCash payout', 'Flexible hours suited to family life']} />
                   </div>
                   <Link to="/register?role=driver"
                     className="mt-auto flex items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold hover:bg-brand-light">
@@ -143,7 +141,7 @@ export default function Welcome() {
                 </>
               )}
               <span className={`relative inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold ${heroOk ? GLASS + ' text-white' : 'bg-white/90'}`}>
-                <span className={`h-2 w-2 rounded-full ${heroOk ? 'bg-mint shadow-[0_0_8px_2px_rgba(127,239,196,0.8)]' : 'bg-mint-dark'}`} /> Verified Safe Corridor
+                <span className={`h-2 w-2 rounded-full ${heroOk ? 'bg-mint shadow-[0_0_8px_2px_rgba(127,239,196,0.8)]' : 'bg-mint-dark'}`} /> Safe Corridor
               </span>
               {!heroOk && <ShieldCheck className="m-auto text-brand/80" size={120} strokeWidth={1.2} />}
               <HeroCaption onPhoto={heroOk} label="Rides Made for Her" quote="Book in seconds, ride with women, and arrive with a smile." />
@@ -170,7 +168,7 @@ export default function Welcome() {
         <section id="safety" className="py-12 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-brand">Uncompromising security</p>
           <h2 className="mt-2 text-2xl font-extrabold">Built Around Her Sacred Safety</h2>
-          <div className="mt-8 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
             {SAFETY.map(({ icon: Icon, title, text }) => (
               <div key={title} className="card-hover rounded-xl bg-white p-5 shadow-sm">
                 <Icon className="text-mint-dark" size={26} />

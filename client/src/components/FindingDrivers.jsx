@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, CircleCheck, IdCard, KeyRound, Mic, Navigation, Radar, Share2, ShieldCheck, Timer,
+  ArrowLeft, ArrowRight, BadgeCheck, CircleCheck, KeyRound, Mic, Navigation, Radar, Share2, ShieldCheck, Timer,
 } from 'lucide-react';
 import { api } from '../api';
 import MapPicker from './MapPicker';
@@ -15,7 +15,6 @@ const SHIELD = [
   { icon: KeyRound, title: 'Secret 4-Digit PIN', text: 'Required before engine starts' },
   { icon: Mic, title: 'Trip Audio Guard', text: 'Encrypted in-cabin safety link' },
   { icon: Share2, title: 'Live WhatsApp Track', text: 'Auto-shared with trusted family' },
-  { icon: IdCard, title: 'NADRA Matched', text: 'Captain verified prior to dispatch' },
 ];
 
 // Waiting screen: the request is broadcast to nearby captains at its fixed fare, and the first

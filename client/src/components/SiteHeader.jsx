@@ -29,7 +29,7 @@ export default function SiteHeader() {
 
   const items = [
     { id: 'journey', label: 'Book a Ride', icon: Car, active: pathname === '/' && section === 'journey' },
-    { id: 'safety', label: 'Safety & Verification', icon: ShieldCheck, active: pathname === '/' && section === 'safety' },
+    { id: 'safety', label: 'Safety', icon: ShieldCheck, active: pathname === '/' && section === 'safety' },
   ];
   // Sliding white pill behind the active nav item (moves and resizes to fit the item)
   const navRef = useRef(null);
