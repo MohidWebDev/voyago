@@ -122,7 +122,7 @@ export const cancelRide = async (req, res) => {
   ride.status = 'cancelled';
   ride.cancelledBy = 'passenger';
   await ride.save();
-  if (hadSeat) await rideLeftTrip(ride.trip);
+  if (hadSeat) await rideLeftTrip(ride.trip, { cancelled: ride._id });
 
   emitToDrivers('ride:removed', { rideId: ride._id });
   if (ride.driver) emitToUser(ride.driver, 'ride:cancelled', { rideId: ride._id });

@@ -106,7 +106,10 @@ export function buildData(hashedPassword) {
       vehicle: { type, number: `${PLATE[type]}-${between(10, 99)}-${between(1000, 9999)}`, model: pick(MODELS[type]) },
       createdAt: daysAgo(between(60, 180), 9),
     };
-    if (online) u.location = { type: 'Point', coordinates: [spot[1] + (rnd() - 0.5) * 0.01, spot[2] + (rnd() - 0.5) * 0.01] };
+    if (online) {
+      u.location = { type: 'Point', coordinates: [spot[1] + (rnd() - 0.5) * 0.01, spot[2] + (rnd() - 0.5) * 0.01] };
+      u.locationAt = new Date(); // fresh, so these captains can be matched to riders
+    }
     users.push(u);
     return u;
   });

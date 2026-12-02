@@ -9,6 +9,7 @@ const tripSchema = new mongoose.Schema(
   {
     driver: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     vehicleType: { type: String, enum: VEHICLE_TYPES, required: true },
+    anchorRide: { type: mongoose.Schema.Types.ObjectId, ref: 'Ride' }, // the ride whose fare and route the trip is built on
     baseFare: { type: Number, required: true, min: 0 }, // the first passenger's fixed fare, split between riders
     capacity: { type: Number, required: true, min: 1 }, // passenger seats in the vehicle
     shareable: { type: Boolean, default: false }, // false if the first passenger declined sharing, or it is a bike

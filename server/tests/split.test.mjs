@@ -70,6 +70,12 @@ Trip.findById = async () => null;
 ok('split: unknown trip is ignored', (await recalculateShares('nope')).length === 0);
 Trip.findById = async () => world.trip;
 
+// someone leaving must not re-split the riders already on board
+reset(550, [ride('r1', 'completed', { shareIndex: 0, finalFare: 275 }), ride('r2', 'in_progress', { shareIndex: 1, finalFare: 275, shareCount: 2 }), ride('r3', 'arrived', { finalFare: 183 })]);
+const leftTouched = await recalculateShares('t1', { onBoard: false });
+ok('leaving: riders on board keep their fare (the remaining rider is NOT pushed back up to 550)', fareOf('r2') === 275 && !world.ops.some((o) => o.updateOne.filter._id === 'r2'));
+ok('leaving: only the waiting rider is refreshed and reported', fareOf('r3') === 275 && leftTouched.map((r) => r._id).join() === 'r3');
+
 // ===== starting rides through the real endpoint =====
 const start = async (id, pin = '4821') => {
   const r = world.rides.find((x) => x._id === id);

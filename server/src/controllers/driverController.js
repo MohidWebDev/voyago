@@ -2,6 +2,7 @@ import Ride from '../models/Ride.js';
 import Trip from '../models/Trip.js';
 import Rating from '../models/Rating.js';
 import { checkJoin, previewShare } from '../utils/sharing.js';
+import { freshLocation } from '../utils/location.js';
 import { NEARBY_KM, EARTH_KM } from '../utils/nearby.js';
 import { distanceKm } from '../utils/fare.js';
 
@@ -20,6 +21,7 @@ export const setStatus = async (req, res) => {
       return res.status(400).json({ message: 'Your location is required to go online' });
     driver.isOnline = true;
     driver.location = { type: 'Point', coordinates: [lng, lat] };
+    driver.locationAt = new Date();
   } else {
     if (await Ride.findOne({ driver: driver._id, status: { $in: DRIVER_ACTIVE } }))
       return res.status(400).json({ message: 'Finish your current ride before going offline' });
@@ -86,7 +88,7 @@ export const getRequests = async (req, res) => {
             pickup: r.pickup.location.coordinates,
             dropoff: r.dropoff.location.coordinates,
           },
-          driverLocation: here,
+          driverLocation: freshLocation(driver),
         }).ok
       )
       .map((r) => ({ ...r, sharedMatch: { riders, baseFare: trip.baseFare, estimatedShare: previewShare(trip.baseFare, riders) } }))

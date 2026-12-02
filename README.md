@@ -111,7 +111,13 @@ Passengers heading to the same place can share one captain and split the fare.
 - The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
 - **Captain's trip screen:** with two or more passengers the captain sees every rider's card with the controls for her stage (I have arrived, PIN and Start Ride, Drop Off, then Cash Collected and Rate), her next stop on the map, and the trip fare. One passenger keeps the original ride screen. A trip stays on screen after the last drop-off until the cash is confirmed or she taps Finish Trip.
 - **Live fare split:** when the captain starts a joiner's ride (after her PIN), every rider on board is recalculated and notified at once: the earlier passenger's fare drops from Rs. 550 to Rs. 275 and a banner tells her why. Passengers still waiting see an estimate marked "final once your ride starts". Riders already dropped off have paid and are never changed. Passengers see who they are sharing with (first names), and the completed-ride breakdown, receipt and history show the trip fare and their share.
-- Still to come: remaining edge cases (cancellations, the captain cancelling, expiry, the tracking link) and demo data for shared trips.
+- **When people leave:**
+  - A rider who cancels (or is cancelled by the captain) frees her seat, and riders still waiting get a fresh estimate. Riders already on board keep the fare they were told, and a rider dropped off has paid and is never changed.
+  - If the first passenger cancels before anyone has started, the trip is rebuilt on the earliest passenger still waiting: her fare becomes the base fare and her route the new anchors, so she is never charged the cancelled passenger's fare. Once any rider has started, the fare and route are locked.
+  - When nobody is left the trip closes; if everyone cancelled it is cancelled.
+- **Stale locations:** a captain's position is only used to match riders if it was updated in the last 2 minutes.
+- **Family tracking link:** for a shared ride it says how many other women are on board, never who they are.
+- Still to come: demo data for shared trips and a test walk-through.
 
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.

@@ -68,7 +68,7 @@ export const driverCancel = async (req, res) => {
     { new: true }
   );
   if (!ride) return res.status(409).json({ message: 'This ride can no longer be cancelled' });
-  await rideLeftTrip(ride.trip);
+  await rideLeftTrip(ride.trip, { cancelled: ride._id });
   emitToUser(ride.passenger, 'ride:cancelled', { rideId: ride._id });
   res.json({ ride });
 };

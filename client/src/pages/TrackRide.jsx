@@ -48,6 +48,11 @@ export default function TrackRide() {
               </h1>
               <p className="mt-1 text-sm text-white/85">{short(data.pickup.address)} → {short(data.dropoff.address)}</p>
             </div>
+            {live && data.othersOnBoard > 0 && (
+              <p className="rounded-2xl bg-brand-light/60 p-3 text-sm text-brand">
+                Shared ride: {data.othersOnBoard} other {data.othersOnBoard === 1 ? 'woman is' : 'women are'} on board with {data.passengerName}. The captain is the same one shown below.
+              </p>
+            )}
             {live && data.driver && (
               <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-light text-brand"><Car size={22} /></span>

@@ -7,6 +7,7 @@ import { DRIVER_ACTIVE } from './driverController.js';
 import { present } from './rideController.js';
 import { canShare, checkJoin, seatsFor, previewShare, splitFare, JOIN_MESSAGES } from '../utils/sharing.js';
 import { releaseSeat } from '../utils/tripState.js';
+import { freshLocation } from '../utils/location.js';
 
 const newPin = () => String(crypto.randomInt(1000, 10000));
 const newToken = () => crypto.randomBytes(12).toString('hex');
@@ -67,6 +68,7 @@ async function startTrip(req, res) {
     baseFare: ride.finalFare,
     capacity: seatsFor(ride.vehicleType),
     shareable: !!ride.shareable && canShare(ride.vehicleType),
+    anchorRide: ride._id,
     anchorPickup: ride.pickup,
     anchorDropoff: ride.dropoff,
   });
@@ -98,7 +100,7 @@ async function joinTrip(req, res, trip) {
       pickup: candidate.pickup.location.coordinates,
       dropoff: candidate.dropoff.location.coordinates,
     },
-    driverLocation: driver.location?.coordinates || null,
+    driverLocation: freshLocation(driver), // a stale position cannot be used to match a rider
   });
   if (!verdict.ok) return res.status(409).json({ message: JOIN_MESSAGES[verdict.reason] || 'This passenger cannot join your trip.' });
 

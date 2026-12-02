@@ -7,8 +7,10 @@ import { splitFare, previewShare } from './sharing.js';
 //    (the earliest riders pay the spare rupee). Their fare is final from this moment.
 //  - Riders still to be picked up get an estimate: the base fare shared between everyone in the vehicle.
 //  - Riders already dropped off are left alone: they have paid.
+// Pass `{ onBoard: false }` when someone LEAVES (drop-off or cancel): only the estimates of riders still
+// waiting are refreshed, and riders already on board keep the fare they were told.
 // Returns the rides that were updated, so their passengers can be notified.
-export async function recalculateShares(tripId) {
+export async function recalculateShares(tripId, { onBoard: resplit = true } = {}) {
   const trip = await Trip.findById(tripId);
   if (!trip) return [];
 
@@ -17,7 +19,7 @@ export async function recalculateShares(tripId) {
   const waiting = (await Ride.find({ trip: tripId, status: { $in: ['accepted', 'arrived'] } }).select('passenger')) || [];
 
   const ops = [];
-  if (onBoard.length) {
+  if (resplit && onBoard.length) {
     const shares = splitFare(trip.baseFare, onBoard.length);
     onBoard.forEach((r, i) => ops.push({
       updateOne: { filter: { _id: r._id, status: 'in_progress' }, update: { $set: { finalFare: shares[i], shareCount: onBoard.length } } },
@@ -31,5 +33,5 @@ export async function recalculateShares(tripId) {
     }));
   }
   if (ops.length) await Ride.bulkWrite(ops);
-  return [...onBoard, ...waiting];
+  return [...(resplit ? onBoard : []), ...waiting];
 }

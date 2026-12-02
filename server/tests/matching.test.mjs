@@ -17,7 +17,7 @@ const east = (o, km) => [o[0] + km / (111.32 * Math.cos((o[1] * Math.PI) / 180))
 const place = (c) => ({ address: 'x', location: { type: 'Point', coordinates: c } });
 
 const makeTrip = (over = {}) => ({ _id: 't1', driver: 'd1', status: 'active', shareable: true, vehicleType: 'car', capacity: 4, seatsTaken: 1, baseFare: 550, anchorPickup: place(P), anchorDropoff: place(D), ...over });
-const driver = (over = {}) => ({ _id: 'd1', isOnline: true, vehicle: { type: 'car' }, location: { coordinates: east(P, 0.3) }, ...over });
+const driver = (over = {}) => ({ _id: 'd1', isOnline: true, vehicle: { type: 'car' }, location: { coordinates: east(P, 0.3) }, locationAt: new Date(), ...over });
 const candidateDoc = (over = {}) => ({ offeredFare: 480, shareable: true, vehicleType: 'car', pickup: place(east(P, 0.5)), dropoff: place(east(D, 0.4)), ...over });
 
 // ---- stub harness for the join path ----
@@ -127,6 +127,9 @@ out = await listFor(driver({ isOnline: false }), [near]);
 ok('requests: offline captain sees nothing', out.r.body.requests.length === 0);
 
 // ===== seats are freed and the trip closes when nobody is left =====
+Trip.findById = async () => ({ baseFare: 550, seatsTaken: 1, status: 'active', anchorRide: 'other', startedCount: 0 });
+Ride.find = () => chain([]);
+Ride.bulkWrite = async () => ({});
 const upd = []; let live = 0, done = 0;
 Trip.updateOne = async (q, u) => { upd.push([q, u]); return {}; };
 Ride.countDocuments = async (q) => (q.status === 'completed' ? done : live);

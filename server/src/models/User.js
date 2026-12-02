@@ -32,6 +32,7 @@ const userSchema = new mongoose.Schema(
       type: { type: String, enum: ['Point'] },
       coordinates: { type: [Number], default: undefined }, // [lng, lat]
     },
+    locationAt: Date, // when the captain's position was last updated (a stale position is never used to match riders)
     // Driver-only details (empty for passengers)
     vehicle: {
       type: { type: String, enum: VEHICLE_TYPES },

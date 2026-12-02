@@ -54,6 +54,11 @@ export default function DriverDashboard() {
   const [ready, setReady] = useState(false);
   const [myPos, setMyPos] = useState(null);
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = setTimeout(() => setNotice(''), 9000);
+    return () => clearTimeout(t);
+  }, [notice]);
   const [completed, setCompleted] = useState(null); // finished ride on the payment / rating page
   const lastSent = useRef(0);
 
@@ -167,6 +172,14 @@ export default function DriverDashboard() {
           onFinish={(msg) => { setCompleted(null); setNotice(msg); loadRequests(); }} />
       ) : activeRide || tripData ? (
         <>
+          {notice && (
+            <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-8">
+              <p className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900">
+                {notice}
+                <button onClick={() => setNotice('')} aria-label="Dismiss" className="shrink-0 text-amber-700 hover:text-amber-900">✕</button>
+              </p>
+            </div>
+          )}
           <SharedRequests requests={visible.filter((r) => r.sharedMatch)}
             onAccepted={() => { loadActive(); loadRequests(); }}
             onOpen={setOpenId} onDismiss={(id) => setDismissed((d) => [...d, id])} />

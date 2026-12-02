@@ -30,7 +30,7 @@ export function initSocket(httpServer, origin) {
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
         await User.updateOne(
           { _id },
-          { location: { type: 'Point', coordinates: [lng, lat] } }
+          { location: { type: 'Point', coordinates: [lng, lat] }, locationAt: new Date() }
         ).catch(() => {});
         // Forward live position to the passenger of the driver's current ride
         const ride = await Ride.findOne({
