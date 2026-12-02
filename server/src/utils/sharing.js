@@ -10,7 +10,7 @@
 import { straightKm } from './fare.js';
 
 export const SHARE_RADIUS_KM = 3; // how far a joiner's pickup and drop-off may be from the first passenger's
-export const RIDER_NEAR_KM = 1; // how close the rider must be to a joiner's pickup to take her on
+export const RIDER_NEAR_KM = 3; // how close the rider must be to a joiner's pickup to take her on
 
 // Passenger seats per vehicle category. A bike or scooty carries one passenger, so it is never shared.
 export const CAPACITY = { car: 4, comfort: 4, rickshaw: 3, bike: 1 };

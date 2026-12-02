@@ -62,7 +62,7 @@ ok('join: pickup more than 3 km from the first pickup -> pickup_too_far', reason
 ok('join: drop-off more than 3 km from the first drop-off -> dropoff_too_far', reason({ request: { dropoff: dEast(3.2) } }) === 'dropoff_too_far');
 ok('join: both ends are checked against the FIRST passenger, not the latest', reason({ request: { pickup: eastKm(2.95) }, driverLocation: eastKm(2.95) }) === 'ok' && reason({ request: { pickup: eastKm(3.05) }, driverLocation: eastKm(3.05) }) === 'pickup_too_far');
 ok('join: rider unknown location -> captain_location_unknown', reason({ driverLocation: null }) === 'captain_location_unknown');
-ok('join: rider already more than 1 km from the new pickup -> captain_too_far', reason({ driverLocation: eastKm(2.5) }) === 'captain_too_far');
+ok('join: rider already more than 3 km from the new pickup -> captain_too_far', reason({ driverLocation: eastKm(3.5) }) === 'captain_too_far');
 ok('join: checks run in a sensible order (closed beats everything)', reason({ trip: { status: 'completed', shareable: false }, seatsTaken: 9 }) === 'trip_closed');
 
 // ---------------- models accept the new fields ----------------

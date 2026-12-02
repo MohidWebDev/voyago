@@ -111,7 +111,7 @@ Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `ride
 Passengers heading to the same place can share one rider and split the fare.
 - **Trip:** the first passenger's accepted ride creates a trip. Her fare is the trip's base fare, and her pickup and drop-off are its anchors.
 - **Opting in:** when booking, a passenger can switch "Share this ride and split the fare" on or off (on by default, never available for bikes). Only passengers who opted in can join a trip.
-- **Who can join:** a passenger whose pickup is within 3 km of the first pickup and whose drop-off is within 3 km of the first drop-off, if a seat is free (car and Comfort 4, rickshaw 3) and the rider is within 1 km of her pickup.
+- **Who can join:** a passenger whose pickup is within 3 km of the first pickup and whose drop-off is within 3 km of the first drop-off, if a seat is free (car and Comfort 4, rickshaw 3) and the rider is within 3 km of her pickup.
 - **How a rider adds her:** a rider already on a trip sees only the passengers who fit it, in a "Passengers who can share this trip" panel, each with her estimated share. **Add to My Trip** reserves a seat (atomically, so the last seat can never be taken twice) and attaches the passenger to the same trip.
 - **Fare split:** when the rider starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest passengers paying the spare rupee (Rs. 550 between 3 passengers is 184 + 183 + 183). Until then a joiner sees an estimate.
 - The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
@@ -126,7 +126,7 @@ Passengers heading to the same place can share one rider and split the fare.
 
 ### Walk-through: 2 passengers + 1 rider
 Use three browser windows (one normal, two incognito or separate profiles, since the login is stored per browser) and the demo accounts above (password `password123`). The rider must be a **car** (03002222222); bikes never share.
-1. **Rider:** log in as 03002222222, click **Go online**, allow location. Use DevTools → Sensors to set a location near where the passengers will book (the rider must be within 1 km of the second pickup, and her position must be under 2 minutes old, so keep the page open).
+1. **Rider:** log in as 03002222222, click **Go online**, allow location. Use DevTools → Sensors to set a location near where the passengers will book (the rider must be within 3 km of the second pickup, and her position must be under 2 minutes old, so keep the page open).
 2. **Passenger 1** (03001111111): choose pickup and drop-off on the map, pick **Economy**, leave "Share this ride" on, **Find a Rider**.
 3. **Rider:** the request appears. **Accept Ride**. Passenger 1 sees her fare (for example Rs. 550) and the rider.
 4. **Passenger 2** (03001111112): book **Economy** with pickup within 3 km of passenger 1's pickup and drop-off within 3 km of her drop-off.

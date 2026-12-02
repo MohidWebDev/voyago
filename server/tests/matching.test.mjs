@@ -69,8 +69,8 @@ await refuse('first passenger did not opt in to sharing', () => { tripDoc = make
 await refuse('pickup more than 3 km from the first pickup', () => { candidate = candidateDoc({ pickup: place(east(P, 3.6)) }); }, JOIN_MESSAGES.pickup_too_far);
 await refuse('drop-off more than 3 km from the first drop-off', () => { candidate = candidateDoc({ dropoff: place(east(D, 3.6)) }); }, JOIN_MESSAGES.dropoff_too_far);
 await refuse('vehicle full', () => { tripDoc = makeTrip({ seatsTaken: 4 }); }, JOIN_MESSAGES.full);
-driverOverride = driver({ location: { coordinates: east(P, 3) } });
-await refuse('rider already more than 1 km from the pickup', () => {}, JOIN_MESSAGES.captain_too_far);
+driverOverride = driver({ location: { coordinates: east(P, 3.6) } });
+await refuse('rider already more than 3 km from the pickup', () => {}, JOIN_MESSAGES.captain_too_far);
 driverOverride = driver({ location: undefined });
 await refuse('rider location unknown', () => {}, JOIN_MESSAGES.captain_location_unknown);
 driverOverride = undefined;
