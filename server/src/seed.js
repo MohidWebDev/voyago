@@ -1,6 +1,7 @@
 // Fills the database with demo data (50 users, rides, shared trips and ratings).
 //   npm run seed            add the demo data (skips anything that already exists)
 //   npm run seed -- --reset remove the previous demo data first, then add it again
+//   npm run seed -- --clear remove the demo data and stop (nothing is added)
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
@@ -10,7 +11,8 @@ import Trip from './models/Trip.js';
 import Rating from './models/Rating.js';
 import { buildData, PASSWORD } from './seedData.js';
 
-const reset = process.argv.includes('--reset');
+const clear = process.argv.includes('--clear');
+const reset = process.argv.includes('--reset') || clear;
 
 await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/voyago');
 const hashed = await bcrypt.hash(PASSWORD, 10); // hashed once, shared by every demo account
@@ -26,9 +28,15 @@ if (existing.length && reset) {
   await Ride.deleteMany({ _id: { $in: rideIds } });
   await User.deleteMany({ _id: { $in: ids } });
   console.log(`Removed the previous demo data (${ids.length} users, ${rideIds.length} rides).`);
-} else if (existing.length) {
+} else if (existing.length && !clear) {
   console.log(`Demo data is already in the database (${existing.length} of ${phones.length} demo users found).`);
   console.log('Run  npm run seed -- --reset  to wipe it and add it again.');
+  await mongoose.disconnect();
+  process.exit(0);
+}
+
+if (clear) {
+  if (!existing.length) console.log('There is no demo data in the database.');
   await mongoose.disconnect();
   process.exit(0);
 }

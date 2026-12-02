@@ -39,7 +39,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ## Demo data (after `npm run seed`)
-50 users (30 passengers, 20 riders, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 passengers each, 21 rides, fares split equally) and 65 ratings (passengers rating their riders). Run `npm run seed:reset` to wipe the demo data and add it again.
+50 users (30 passengers, 20 riders, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 passengers each, 21 rides, fares split equally) and 65 ratings (passengers rating their riders). Run `npm run seed:reset` to wipe the demo data and add it again, or `npm run seed:clear` to remove it and add nothing.
 
 Password for all accounts: `password123`
 
