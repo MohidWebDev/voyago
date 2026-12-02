@@ -26,7 +26,7 @@ export default function AppHeader() {
 
   const isDriver = user.role === 'driver';
   const items = [
-    { to: `/${user.role}`, label: isDriver ? 'Captain Home' : 'Book a Ride', icon: Car },
+    { to: `/${user.role}`, label: isDriver ? 'Pick a Ride' : 'Book a Ride', icon: Car },
     { to: '/history', label: 'My Rides', icon: History },
   ];
   const firstName = user.name.trim().split(/\s+/)[0];

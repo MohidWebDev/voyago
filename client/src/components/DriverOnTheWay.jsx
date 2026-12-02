@@ -120,7 +120,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
           <div className="relative overflow-hidden rounded-[2rem] shadow-xl shadow-brand/10">
             <MapPicker height={520} className="!rounded-[2rem]" zoomControl={false} onMap={setMap}
               pickup={pickup} dropoff={inRide ? dropoff : undefined}
-              driver={driverPos ? { ...driverPos, label: `Capt. ${firstName}` } : null}
+              driver={driverPos ? { ...driverPos, label: firstName } : null}
               line={driverPos ? [driverPos, target] : undefined} fitKey={ride.status}
               pickupLabel={inRide ? undefined : 'Pickup'}
               dropoffLabel={inRide ? `Drop-off · ${eta ?? rideMins} min` : undefined} />
@@ -152,7 +152,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
                 <TypeIcon size={34} />
               </span>
               <div>
-                <h2 className="text-2xl font-extrabold">Capt. {d.name}</h2>
+                <h2 className="text-2xl font-extrabold">{d.name}</h2>
                 <p className="mt-1 text-sm">
                   <span className="font-bold">★ {d.rating ? d.rating.toFixed(2) : 'New'}</span>{' '}
                   <span className="text-gray-500">({ride.driverTrips ?? 0} trip{ride.driverTrips === 1 ? '' : 's'})</span>

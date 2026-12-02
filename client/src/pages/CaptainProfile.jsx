@@ -85,8 +85,7 @@ export default function CaptainProfile() {
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8">
         <div className="mb-6 flex items-center gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide"><span className="text-brand">Captain Portal</span> › Profile Settings</p>
-            <h1 className="text-3xl font-extrabold sm:text-4xl">Captain Profile</h1>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">Your Profile</h1>
           </div>
         </div>
 
@@ -99,7 +98,7 @@ export default function CaptainProfile() {
                 <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-brand-light text-5xl font-extrabold text-brand ring-4 ring-white">
                   {user.name[0]}
                 </span>
-                <h2 className="mt-3 text-xl font-extrabold">Capt. {user.name}</h2>
+                <h2 className="mt-3 text-xl font-extrabold">{user.name}</h2>
                 <div className="mt-4 grid grid-cols-2 divide-x rounded-2xl bg-lavender/60 py-3">
                   <div><p className="text-2xl font-extrabold">{user.rating ? `★ ${user.rating.toFixed(2)}` : '★ New'}</p>
                     <p className="text-xs text-gray-600">{info.ridesCompleted} completed trip{info.ridesCompleted === 1 ? '' : 's'}</p></div>
@@ -117,7 +116,7 @@ export default function CaptainProfile() {
           {/* Right */}
           <div className="min-w-0 space-y-6">
             <Section n="01" title="Personal & Contact Information" sub="Required for identity checks">
-              <label htmlFor="name" className="mb-2 flex items-center justify-between text-sm font-semibold">Captain Legal Name <Pencil size={13} className="text-gray-400" /></label>
+              <label htmlFor="name" className="mb-2 flex items-center justify-between text-sm font-semibold">Your Name <Pencil size={13} className="text-gray-400" /></label>
               <input id="name" value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60}
                 className="w-full rounded-2xl bg-lavender/70 px-5 py-3.5 outline-none ring-brand focus:ring-2" />
 

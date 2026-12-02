@@ -179,7 +179,7 @@ export default function PassengerHistory() {
                       <div className="mt-2 flex items-center gap-3">
                         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-extrabold text-brand">{other.name[0]}</span>
                         <div className="min-w-0">
-                          <p className="truncate font-extrabold">{isDriver ? '' : 'Capt. '}{other.name}</p>
+                          <p className="truncate font-extrabold">{other.name}</p>
                           <p className="text-xs">★ {other.rating ? other.rating.toFixed(2) : 'New'}</p>
                         </div>
                       </div>

@@ -204,7 +204,7 @@ export default function DriverDashboard() {
               <span className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-white ${online ? 'bg-mint-dark' : 'bg-gray-400'}`} />
             </span>
             <div>
-              <p className="text-xl font-extrabold">Capt. {user.name}</p>
+              <p className="text-xl font-extrabold">{user.name}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-600">
                 <Rating value={user.rating} />
                 {earnings && <span>• {earnings.total.rides} trip{earnings.total.rides === 1 ? '' : 's'} completed</span>}

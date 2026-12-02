@@ -117,7 +117,7 @@ export default function RideCompleted({ ride, onFinish }) {
               {(d.name || '?')[0]}
             </span>
             <div className="min-w-0">
-              <p className="text-lg font-extrabold">Capt. {d.name}</p>
+              <p className="text-lg font-extrabold">{d.name}</p>
               <p className="text-sm text-gray-600">{[v.model, v.number].filter(Boolean).join(' • ')}</p>
               <p className="text-sm font-bold">★ {d.rating ? d.rating.toFixed(2) : 'New'}{' '}
                 <span className="font-normal text-gray-500">({ride.driverTrips ?? 0} ride{ride.driverTrips === 1 ? '' : 's'})</span></p>
@@ -144,7 +144,7 @@ export default function RideCompleted({ ride, onFinish }) {
             ))}
           </div>
 
-          <label htmlFor="note" className="mt-6 block text-sm font-semibold">Leave a note for Capt. {firstName} <span className="font-normal text-gray-500">(optional)</span></label>
+          <label htmlFor="note" className="mt-6 block text-sm font-semibold">Leave a note for {firstName} <span className="font-normal text-gray-500">(optional)</span></label>
           <textarea id="note" rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder={`Share your experience with Captain ${firstName}... (e.g. Felt very safe, peaceful journey!)`}
             className="mt-2 w-full resize-none rounded-2xl bg-lavender/70 p-4 text-sm outline-none ring-brand focus:ring-2" />
