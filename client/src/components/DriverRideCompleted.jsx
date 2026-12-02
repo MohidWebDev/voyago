@@ -1,4 +1,4 @@
-import { CheckCircle2, FileText, TrendingUp } from 'lucide-react';
+import { Banknote, CheckCircle2, FileText, Info, TrendingUp } from 'lucide-react';
 import { printReceipt, tripCode } from '../receipt';
 import { useAuth } from '../context/AuthContext';
 
@@ -37,26 +37,32 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
         <div className="min-w-0 space-y-6">
           {/* Fare summary */}
           <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5">
-            <p className="text-xs font-semibold tracking-wide text-gray-500">FARE SUMMARY</p>
-            <div className="mt-3 rounded-[2rem] bg-lavender/70 p-6">
-              <p className="text-brand"><span className="font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
-              <p className="mt-2 text-sm text-gray-700">Fare for this ride.</p>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between">
-              <h3 className="text-xl font-extrabold">Earnings Breakdown</h3>
-              <span className="rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold text-mint-dark">100% yours</span>
-            </div>
-            <div className="mt-3 space-y-3 text-sm text-gray-700">
-              <p className="flex justify-between"><span>Agreed fare</span><span>PKR {ride.finalFare}</span></p>
-              <p className="flex justify-between"><span>Distance</span><span>{ride.distanceKm} km</span></p>
-              <p className="flex justify-between rounded-xl bg-mint/40 px-3 py-2 font-medium text-mint-dark">
-                <span>Voyago Platform Commission</span><span>PKR 0.00</span>
+            <h2 className="flex items-center gap-2 text-xl font-extrabold"><Banknote size={22} className="text-brand" /> Fare Summary</h2>
+            <div className="mt-4 rounded-2xl bg-lavender/70 p-5">
+              <div className="flex items-center justify-between text-xs font-semibold text-gray-600">
+                <span>TOTAL EARNED FARE</span>
+              </div>
+              <p className="mt-2 text-brand"><span className="text-lg font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
+              <p className="mt-2 text-sm text-gray-700">
+                You earned <b>PKR {ride.finalFare}</b> from <b className="text-brand">{ride.passenger?.name}</b>.
               </p>
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-2xl bg-lavender/70 p-5">
-              <p className="text-xl font-extrabold">Rider Net Payout</p>
-              <p className="text-3xl font-extrabold text-brand">PKR {ride.finalFare}</p>
+
+            <p className="mt-5 flex items-center gap-2 text-sm font-semibold"><Info size={16} /> Fare Breakdown</p>
+            <div className="mt-3 space-y-2 border-t pt-3 text-sm text-gray-700">
+              {(ride.shareCount || 1) > 1 ? (
+                <>
+                  <p className="flex justify-between"><span>Trip fare</span><span>PKR {ride.tripFare ?? ride.offeredFare}</span></p>
+                  <p className="flex justify-between"><span>Shared between</span><span>{ride.shareCount} passengers</span></p>
+                  <p className="flex justify-between"><span>Passenger share</span><span>PKR {ride.finalFare}</span></p>
+                </>
+              ) : (
+                <p className="flex justify-between"><span>Fixed fare</span><span>PKR {ride.offeredFare}</span></p>
+              )}
+              <p className="flex justify-between"><span>Distance</span><span>{ride.distanceKm} km</span></p>
+              <p className="flex justify-between border-t pt-2 text-base font-extrabold text-ink">
+                <span>Total Earned</span><span className="text-brand">PKR {ride.finalFare}</span>
+              </p>
             </div>
           </div>
 

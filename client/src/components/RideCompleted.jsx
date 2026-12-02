@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Banknote, CheckCircle2, ChevronDown, FileText, Home, Info, Star } from 'lucide-react';
+import { ArrowRight, Banknote, CheckCircle2, FileText, Home, Info, Star } from 'lucide-react';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import MapPicker from './MapPicker';
@@ -20,7 +20,6 @@ export default function RideCompleted({ ride, onFinish }) {
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState([]);
   const [note, setNote] = useState('');
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
 
@@ -77,27 +76,22 @@ export default function RideCompleted({ ride, onFinish }) {
               </p>
             </div>
 
-            <button onClick={() => setOpen(!open)} className="mt-5 flex w-full items-center justify-between text-sm font-semibold">
-              <span className="flex items-center gap-2"><Info size={16} /> Fare Breakdown</span>
-              <ChevronDown size={18} className={`transition ${open ? 'rotate-180' : ''}`} />
-            </button>
-            {open && (
-              <div className="mt-3 space-y-2 border-t pt-3 text-sm text-gray-700">
-                {(ride.shareCount || 1) > 1 ? (
-                  <>
-                    <p className="flex justify-between"><span>Trip fare</span><span>PKR {ride.tripFare ?? ride.offeredFare}</span></p>
-                    <p className="flex justify-between"><span>Shared between</span><span>{ride.shareCount} passengers</span></p>
-                    <p className="flex justify-between"><span>Your share</span><span>PKR {ride.finalFare}</span></p>
-                  </>
-                ) : (
-                  <p className="flex justify-between"><span>Fixed fare</span><span>PKR {ride.offeredFare}</span></p>
-                )}
-                <p className="flex justify-between"><span>Distance</span><span>{ride.distanceKm} km</span></p>
-                <p className="flex justify-between border-t pt-2 text-base font-extrabold text-ink">
-                  <span>Total Due</span><span className="text-brand">PKR {ride.finalFare}</span>
-                </p>
-              </div>
-            )}
+            <p className="mt-5 flex items-center gap-2 text-sm font-semibold"><Info size={16} /> Fare Breakdown</p>
+            <div className="mt-3 space-y-2 border-t pt-3 text-sm text-gray-700">
+              {(ride.shareCount || 1) > 1 ? (
+                <>
+                  <p className="flex justify-between"><span>Trip fare</span><span>PKR {ride.tripFare ?? ride.offeredFare}</span></p>
+                  <p className="flex justify-between"><span>Shared between</span><span>{ride.shareCount} passengers</span></p>
+                  <p className="flex justify-between"><span>Your share</span><span>PKR {ride.finalFare}</span></p>
+                </>
+              ) : (
+                <p className="flex justify-between"><span>Fixed fare</span><span>PKR {ride.offeredFare}</span></p>
+              )}
+              <p className="flex justify-between"><span>Distance</span><span>{ride.distanceKm} km</span></p>
+              <p className="flex justify-between border-t pt-2 text-base font-extrabold text-ink">
+                <span>Total Due</span><span className="text-brand">PKR {ride.finalFare}</span>
+              </p>
+            </div>
           </div>
 
           <div className="rounded-[2rem] bg-white p-5 shadow-sm">
