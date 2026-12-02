@@ -15,13 +15,13 @@ const rideSchema = new mongoose.Schema(
     suggestedFare: { type: Number, required: true },
     offeredFare: { type: Number, required: true },
     // finalFare is what this passenger pays. For a solo ride it equals the fixed fare; in a shared
-    // ride it is her share of the trip's base fare and changes as more riders start.
+    // ride it is her share of the trip's base fare and changes as more passengers start.
     finalFare: { type: Number },
     // Sharing
     shareable: { type: Boolean, default: false }, // the passenger allows others to join and split the fare
-    trip: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip' }, // set when a captain accepts
-    shareIndex: Number, // her position among the riders the captain has started (0 = first); decides who pays the spare rupee
-    shareCount: Number, // how many riders she is currently splitting the fare with (including herself)
+    trip: { type: mongoose.Schema.Types.ObjectId, ref: 'Trip' }, // set when a rider accepts
+    shareIndex: Number, // her position among the passengers the rider has started (0 = first); decides who pays the spare rupee
+    shareCount: Number, // how many passengers she is currently splitting the fare with (including herself)
     status: {
       type: String,
       enum: ['requested', 'accepted', 'arrived', 'in_progress', 'completed', 'cancelled'],
@@ -30,9 +30,9 @@ const rideSchema = new mongoose.Schema(
     startedAt: Date,
     completedAt: Date,
     cancelledBy: { type: String, enum: ['passenger', 'driver', 'system'] },
-    expiresAt: Date, // end of the window in which captains can respond
-    closedAt: Date, // the captain closed the finished trip screen (shared trips stay on her screen until then)
-    startPin: { type: String, select: false }, // 4-digit code the passenger gives the captain to start the ride
+    expiresAt: Date, // end of the window in which riders can respond
+    closedAt: Date, // the rider closed the finished trip screen (shared trips stay on her screen until then)
+    startPin: { type: String, select: false }, // 4-digit code the passenger gives the rider to start the ride
     pinAttempts: { type: Number, default: 0 },
   },
   { timestamps: true }

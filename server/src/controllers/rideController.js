@@ -62,7 +62,7 @@ export const createRide = async (req, res) => {
     distanceKm: km,
     suggestedFare: fare,
     offeredFare: fare,
-    // Others may join and split the fare unless she opts out (never for bikes, which carry one rider)
+    // Others may join and split the fare unless she opts out (never for bikes, which carry one passenger)
     shareable: canShare(vehicleType) && allowSharing !== false,
     expiresAt: newExpiry(),
   });
@@ -72,7 +72,7 @@ export const createRide = async (req, res) => {
   res.status(201).json({ ride });
 };
 
-// Ride as sent to the client: people populated, captain's trip count added, and the start PIN
+// Ride as sent to the client: people populated, rider's trip count added, and the start PIN
 // only for the passenger
 export async function present(ride, { forDriver = false } = {}) {
   await ride.populate(PEOPLE);
@@ -117,7 +117,7 @@ export const cancelRide = async (req, res) => {
   if (!ride) return res.status(404).json({ message: 'Ride not found' });
   if (!['requested', 'accepted', 'arrived'].includes(ride.status))
     return res.status(400).json({ message: 'This ride can no longer be cancelled' });
-  const hadSeat = ride.status !== 'requested'; // a captain had accepted, so a seat in a trip was held
+  const hadSeat = ride.status !== 'requested'; // a rider had accepted, so a seat in a trip was held
   ride.status = 'cancelled';
   ride.cancelledBy = 'passenger';
   await ride.save();

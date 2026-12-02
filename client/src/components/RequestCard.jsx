@@ -7,7 +7,7 @@ export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const mins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
-  const shared = ride.sharedMatch; // set when this passenger can join the trip the captain is already on
+  const shared = ride.sharedMatch; // set when this passenger can join the trip the rider is already on
 
   const accept = async () => {
     setError('');
@@ -64,7 +64,7 @@ export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
         {shared ? (
           <p className="text-sm text-gray-600">
             Her share: <b className="text-2xl text-brand">≈ PKR {shared.estimatedShare}</b>
-            <span className="block text-xs text-gray-500">Trip fare PKR {shared.baseFare} split between {shared.riders} riders.</span>
+            <span className="block text-xs text-gray-500">Trip fare PKR {shared.baseFare} split between {shared.riders} passengers.</span>
           </p>
         ) : (
           <p className="text-sm text-gray-600">Fixed Fare: <b className="text-2xl text-brand">PKR {ride.offeredFare}</b></p>

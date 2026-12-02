@@ -61,8 +61,8 @@ ok('join: a bike trip is never joinable', reason({ trip: { vehicleType: 'bike', 
 ok('join: pickup more than 1 km from the first pickup -> pickup_too_far', reason({ request: { pickup: eastKm(1.2) } }) === 'pickup_too_far');
 ok('join: drop-off more than 1 km from the first drop-off -> dropoff_too_far', reason({ request: { dropoff: dEast(1.2) } }) === 'dropoff_too_far');
 ok('join: both ends are checked against the FIRST passenger, not the latest', reason({ request: { pickup: eastKm(0.95) } }) === 'ok' && reason({ request: { pickup: eastKm(1.05) } }) === 'pickup_too_far');
-ok('join: captain unknown location -> captain_location_unknown', reason({ driverLocation: null }) === 'captain_location_unknown');
-ok('join: captain already more than 1 km from the new pickup -> captain_too_far', reason({ driverLocation: eastKm(2.5) }) === 'captain_too_far');
+ok('join: rider unknown location -> captain_location_unknown', reason({ driverLocation: null }) === 'captain_location_unknown');
+ok('join: rider already more than 1 km from the new pickup -> captain_too_far', reason({ driverLocation: eastKm(2.5) }) === 'captain_too_far');
 ok('join: checks run in a sensible order (closed beats everything)', reason({ trip: { status: 'completed', shareable: false }, seatsTaken: 9 }) === 'trip_closed');
 
 // ---------------- models accept the new fields ----------------
@@ -91,7 +91,7 @@ let rulesOk = d.trips.length >= 6;
 for (const tr of d.trips) {
   const rs = sharedRides.filter((x) => String(x.trip) === String(tr._id)).sort((a, b) => a.shareIndex - b.shareIndex);
   const total = rs.reduce((sum, x) => sum + x.finalFare, 0);
-  if (rs.length < 2 || rs.length > tr.capacity) rulesOk = false;                       // 2..capacity riders
+  if (rs.length < 2 || rs.length > tr.capacity) rulesOk = false;                       // 2..capacity passengers
   if (total !== tr.baseFare) rulesOk = false;                                          // shares add up to the base fare
   if (Math.max(...rs.map((x) => x.finalFare)) - Math.min(...rs.map((x) => x.finalFare)) > 1) rulesOk = false; // equal split
   if (!rs.every((x) => x.shareCount === rs.length && String(x.driver) === String(tr.driver))) rulesOk = false;

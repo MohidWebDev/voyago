@@ -4,22 +4,22 @@
 //  - The first passenger's ride creates the trip. Her fare is the trip's base fare and her pickup and
 //    drop-off are its anchors.
 //  - Another passenger can join while she is within SHARE_RADIUS_KM of both anchors, a seat is free,
-//    and the captain is still within SHARE_RADIUS_KM of her pickup.
-//  - When the captain starts a joiner's ride, the base fare is split equally between every rider
-//    who has started, and each rider's share is updated.
+//    and the rider is still within SHARE_RADIUS_KM of her pickup.
+//  - When the rider starts a joiner's ride, the base fare is split equally between every passenger
+//    who has started, and each passenger's share is updated.
 import { straightKm } from './fare.js';
 
 export const SHARE_RADIUS_KM = 1;
 
-// Passenger seats per vehicle category. A bike or scooty carries one rider, so it is never shared.
+// Passenger seats per vehicle category. A bike or scooty carries one passenger, so it is never shared.
 export const CAPACITY = { car: 4, comfort: 4, rickshaw: 3, bike: 1 };
 
 export const seatsFor = (vehicleType) => CAPACITY[vehicleType] ?? 1;
 export const canShare = (vehicleType) => seatsFor(vehicleType) > 1;
 
-// Splits `total` (whole rupees) between `count` riders. The shares always add up to exactly `total`:
-// each rider pays the rounded-down amount and the earliest riders each pay one extra rupee to cover
-// the remainder. Example: 550 between 3 riders gives [184, 183, 183].
+// Splits `total` (whole rupees) between `count` passengers. The shares always add up to exactly `total`:
+// each passenger pays the rounded-down amount and the earliest passengers each pay one extra rupee to cover
+// the remainder. Example: 550 between 3 passengers gives [184, 183, 183].
 export function splitFare(total, count) {
   if (!Number.isInteger(total) || total < 0) throw new RangeError('total must be a whole number of rupees');
   if (!Number.isInteger(count) || count < 1) throw new RangeError('count must be a whole number of 1 or more');
@@ -28,7 +28,7 @@ export function splitFare(total, count) {
   return Array.from({ length: count }, (_, i) => base + (i < extra ? 1 : 0));
 }
 
-// What the rider at position `index` (0 = started first) pays when `count` riders are sharing.
+// What the passenger at position `index` (0 = started first) pays when `count` passengers are sharing.
 export const shareAt = (total, count, index) => splitFare(total, count)[index];
 
 // Is `point` within SHARE_RADIUS_KM of `anchor`? Both are [lng, lat].
@@ -38,7 +38,7 @@ export const withinRadius = (point, anchor, km = SHARE_RADIUS_KM) => straightKm(
 //   trip:           { shareable, status, vehicleType, anchorPickup: [lng,lat], anchorDropoff: [lng,lat] }
 //   seatsTaken:     passengers currently holding a seat in the trip
 //   request:        { vehicleType, shareable, pickup: [lng,lat], dropoff: [lng,lat] } of the new passenger
-//   driverLocation: the captain's live [lng,lat], or null if unknown
+//   driverLocation: the rider's live [lng,lat], or null if unknown
 export function checkJoin({ trip, seatsTaken, request, driverLocation }) {
   if (!trip || trip.status !== 'active') return { ok: false, reason: 'trip_closed' };
   if (!trip.shareable) return { ok: false, reason: 'not_shareable' };
@@ -52,11 +52,11 @@ export function checkJoin({ trip, seatsTaken, request, driverLocation }) {
   return { ok: true };
 }
 
-// Estimate shown before a joiner's ride starts: what the last rider pays if `riders` people share the
-// base fare. It becomes final when the captain starts her ride.
+// Estimate shown before a joiner's ride starts: what the last passenger pays if `passengers` people share the
+// base fare. It becomes final when the rider starts her ride.
 export const previewShare = (baseFare, riders) => shareAt(baseFare, riders, riders - 1);
 
-// Messages for the reasons checkJoin can give (shown to the captain when she cannot take a passenger)
+// Messages for the reasons checkJoin can give (shown to the rider when she cannot take a passenger)
 export const JOIN_MESSAGES = {
   trip_closed: 'Your current trip has already ended.',
   not_shareable: 'The first passenger on this trip did not choose to share.',

@@ -18,7 +18,7 @@ export default function ChooseRide({ draft, onCreated }) {
   const [busy, setBusy] = useState(false);
 
   const pick = (id) => setVehicle(id);
-  const canShare = vehicle !== "bike"; // a bike carries one rider, so it is never shared
+  const canShare = vehicle !== "bike"; // a bike carries one passenger, so it is never shared
 
   const submit = async () => {
     setError("");
@@ -113,7 +113,7 @@ export default function ChooseRide({ draft, onCreated }) {
                 <p className="mt-0.5 text-xs text-gray-600">
                   {canShare
                     ? "If another woman is going the same way (pickup and drop-off within 1 km of yours), she can join. The fare is then divided equally between you and your price goes down."
-                    : "Bikes and scooties carry one rider, so sharing is not available."}
+                    : "Bikes and scooties carry one passenger, so sharing is not available."}
                 </p>
               </div>
               <button

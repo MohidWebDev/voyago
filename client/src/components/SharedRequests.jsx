@@ -1,7 +1,7 @@
 import { Users } from 'lucide-react';
 import RequestCard from './RequestCard';
 
-// Shown to a captain who is already on a trip: passengers nearby who can join it and split the fare
+// Shown to a rider who is already on a trip: passengers nearby who can join it and split the fare
 export default function SharedRequests({ requests, onAccepted, onDismiss, onOpen }) {
   if (!requests.length) return null;
   return (

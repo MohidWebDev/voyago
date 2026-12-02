@@ -6,7 +6,7 @@ import Rating from './Rating';
 import useScrolled from '../hooks/useScrolled';
 import { useAuth } from '../context/AuthContext';
 
-// Header for signed-in pages (passenger and captain)
+// Header for signed-in pages (passenger and rider)
 export default function AppHeader() {
   const { user, logout, refreshUser } = useAuth();
   const { pathname } = useLocation();
@@ -63,7 +63,7 @@ export default function AppHeader() {
                 <div className="bg-gradient-to-br from-brand-light to-lavender p-4">
                   <p className="font-extrabold">{user.name}</p>
                   <p className="mt-1 flex items-center gap-2 text-xs">
-                    <span className="rounded-full bg-white/80 px-2 py-0.5 font-semibold text-brand">{isDriver ? 'Captain' : 'Passenger'}</span>
+                    <span className="rounded-full bg-white/80 px-2 py-0.5 font-semibold text-brand">{isDriver ? 'Rider' : 'Passenger'}</span>
                     {isDriver && <Rating value={user.rating} />}
                   </p>
                 </div>

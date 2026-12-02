@@ -98,9 +98,9 @@ setup([mk('r1', 'accepted'), mk('r2', 'arrived', { offeredFare: 480 })]);
 Ride.findOneAndUpdate = async () => { w.rides[0].status = 'cancelled'; return { ...w.rides[0] }; };
 rs = mkRes();
 await driverCancel({ params: { id: 'r1' }, user: { _id: 'd1' } }, rs);
-ok('captain cancel: she cancels the first passenger -> trip re-based on the next rider', rs.code === 200 && w.trip.anchorRide === 'r2' && w.trip.baseFare === 480);
+ok('rider cancel: she cancels the first passenger -> trip re-based on the next rider', rs.code === 200 && w.trip.anchorRide === 'r2' && w.trip.baseFare === 480);
 
-// ===== a stale captain position is never used to match riders =====
+// ===== a stale rider position is never used to match passengers =====
 const now = Date.now();
 ok('location: a position from 30 s ago is used', JSON.stringify(freshLocation({ location: { coordinates: [1, 2] }, locationAt: new Date(now - 30000) }, now)) === '[1,2]');
 ok('location: a position older than 2 minutes is ignored', freshLocation({ location: { coordinates: [1, 2] }, locationAt: new Date(now - MAX_LOCATION_AGE_MS - 1000) }, now) === null);
@@ -117,16 +117,16 @@ Trip.findOne = async () => tripDoc;
 Ride.find = () => chain([near]);
 Ride.aggregate = async () => [];
 rs = mkRes(); await getRequests({ user: stale }, rs);
-ok('stale captain: she is not offered shared riders', rs.body.requests.length === 0);
+ok('stale rider: she is not offered shared riders', rs.body.requests.length === 0);
 rs = mkRes(); await getRequests({ user: fresh }, rs);
-ok('fresh captain: she is offered the rider', rs.body.requests.length === 1 && rs.body.requests[0].sharedMatch);
+ok('fresh rider: she is offered the rider', rs.body.requests.length === 1 && rs.body.requests[0].sharedMatch);
 rs = mkRes(); await acceptRide({ params: { id: 'r9' }, user: stale }, rs);
-ok('stale captain: cannot add a rider to her trip (clear message)', rs.code === 409 && /location is not available/i.test(rs.body.message));
+ok('stale rider: cannot add a rider to her trip (clear message)', rs.code === 409 && /location is not available/i.test(rs.body.message));
 
-// ===== only passengers rate (the captain does not rate the passenger) =====
+// ===== only passengers rate (the rider does not rate the passenger) =====
 Ride.findById = async () => ({ _id: 'r1', status: 'completed', passenger: 'p1', driver: 'd1' });
 rs = mkRes(); await rateRide({ params: { id: 'r1' }, body: { stars: 5 }, user: { _id: 'd1' } }, rs);
-ok('rating: a captain cannot rate her passenger', rs.code === 403);
+ok('rating: a rider cannot rate her passenger', rs.code === 403);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -84,7 +84,7 @@ export default function SiteFooter() {
                     Safety
                   </Link>
                 </li>
-                <A to="/register?role=driver">Become a Captain</A>
+                <A to="/register?role=driver">Become a Rider</A>
               </>
             )}
           </Column>
@@ -106,7 +106,7 @@ export default function SiteFooter() {
               <>
                 <A to="/login">Log in</A>
                 <A to="/register">Sign up as a Passenger</A>
-                <A to="/register?role=driver">Sign up as a Captain</A>
+                <A to="/register?role=driver">Sign up as a Rider</A>
               </>
             )}
           </Column>

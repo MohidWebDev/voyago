@@ -22,7 +22,7 @@ export async function closeTripIfDone(tripId) {
 
 // The first passenger cancelled before anyone had started: the trip is no longer built on her ride.
 // Rebuild it on the earliest passenger still waiting (her fare is the new base fare, her route the new anchors).
-// Once any rider has started, the fare and route are locked and nothing changes.
+// Once any passenger has started, the fare and route are locked and nothing changes.
 export async function reanchorIfNeeded(tripId, cancelledRideId) {
   const trip = await Trip.findById(tripId);
   if (!trip || trip.status !== 'active') return false;
@@ -46,7 +46,7 @@ export async function rideLeftTrip(tripId, { cancelled } = {}) {
   await releaseSeat(tripId);
   if (cancelled) await reanchorIfNeeded(tripId, cancelled);
   if (await closeTripIfDone(tripId)) return;
-  // Only riders still waiting get a new estimate; riders on board keep the fare they were told
+  // Only passengers still waiting get a new estimate; passengers on board keep the fare they were told
   const updated = await recalculateShares(tripId, { onBoard: false });
   updated.forEach((r) => emitToUser(r.passenger, 'ride:updated', { rideId: r._id, fareChanged: true }));
 }

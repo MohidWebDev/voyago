@@ -97,7 +97,7 @@ export function buildData(hashedPassword) {
   const drivers = DRIVER_NAMES.map((name, i) => {
     const phone = i === 0 ? '03002222222' : i === 1 ? '03003333333' : i === 2 ? '03004444444' : phoneFor('0301', 3000 + i);
     const type = i === 0 ? 'car' : i === 1 ? 'bike' : i === 2 ? 'rickshaw' : types[i % types.length];
-    const online = i < 10; // first ten captains are online around Gulberg / DHA
+    const online = i < 10; // first ten riders are online around Gulberg / DHA
     const spot = PLACES[i % 6];
     const u = {
       _id: new ObjectId(), name, phone, password: hashedPassword, role: 'driver', femaleConfirmed: true,
@@ -107,7 +107,7 @@ export function buildData(hashedPassword) {
     };
     if (online) {
       u.location = { type: 'Point', coordinates: [spot[1] + (rnd() - 0.5) * 0.01, spot[2] + (rnd() - 0.5) * 0.01] };
-      u.locationAt = new Date(); // fresh, so these captains can be matched to riders
+      u.locationAt = new Date(); // fresh, so these riders can be matched to passengers
     }
     users.push(u);
     return u;
@@ -152,7 +152,7 @@ export function buildData(hashedPassword) {
         driver: driver._id, finalFare: agreed, startedAt: started, completedAt: completed, updatedAt: completed,
         closedAt: completed,
       });
-      // most passengers rate their captain
+      // most passengers rate their rider
       if (rnd() < 0.85) {
         const stars = starsDraw();
         ratings.push({ _id: new ObjectId(), ride: _id, from: passenger._id, to: driver._id, stars, comment: stars >= 4 ? pick(COMMENTS_TO_DRIVER) : '', tags: stars >= 4 ? [pick(['punctual', 'respectful', 'clean', 'navigation'])] : [], createdAt: completed, updatedAt: completed });
@@ -171,7 +171,7 @@ export function buildData(hashedPassword) {
   for (let i = 0; i < 56; i++) rides.push(makeRide('completed', i));
   for (let i = 0; i < 10; i++) rides.push(makeRide('cancelled', i));
 
-  // Open requests (valid for 90 minutes after seeding) so Captain Home has something to show
+  // Open requests (valid for 90 minutes after seeding) so Rider Home has something to show
   for (let i = 0; i < 3; i++) {
     const passenger = passengers[24 + i];
     const type = ['car', 'comfort', 'bike'][i];
@@ -188,8 +188,8 @@ export function buildData(hashedPassword) {
     });
   }
 
-  // Shared trips (finished): one captain, 2-4 women going the same way, fare split equally.
-  // Pickups and drop-offs sit within about 400 m of the first rider's, well inside the 1 km rule.
+  // Shared trips (finished): one rider, 2-4 women going the same way, fare split equally.
+  // Pickups and drop-offs sit within about 400 m of the first passenger's, well inside the 1 km rule.
   const trips = [];
   const jitter = (place) => [place[1] + (rnd() - 0.5) * 0.007, place[2] + (rnd() - 0.5) * 0.007];
   const sharedDrivers = drivers.filter((d) => d.vehicle.type === 'car' || d.vehicle.type === 'comfort');
@@ -210,7 +210,7 @@ export function buildData(hashedPassword) {
       const solo = suggestFare(type, km);
       riders.push({ passenger, pu, dr, km, solo });
     }
-    const baseFare = riders[0].solo; // the first rider's fare is what gets split
+    const baseFare = riders[0].solo; // the first passenger's fare is what gets split
     const shares = splitFare(baseFare, riders.length);
     const created = daysAgo(day, between(8, 20), between(0, 40));
     const anchorId = new ObjectId();

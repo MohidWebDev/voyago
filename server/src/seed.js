@@ -41,12 +41,12 @@ await User.syncIndexes().catch(() => {});
 
 const count = (arr, f) => arr.filter(f).length;
 console.log('\nDemo data added:');
-console.log(`  Users    ${data.users.length}  (${count(data.users, (u) => u.role === 'passenger')} passengers, ${count(data.users, (u) => u.role === 'driver')} captains, ${count(data.users, (u) => u.isOnline)} online)`);
+console.log(`  Users    ${data.users.length}  (${count(data.users, (u) => u.role === 'passenger')} passengers, ${count(data.users, (u) => u.role === 'driver')} riders, ${count(data.users, (u) => u.isOnline)} online)`);
 console.log(`  Rides    ${data.rides.length}  (${count(data.rides, (r) => r.status === 'completed')} completed, ${count(data.rides, (r) => r.status === 'cancelled')} cancelled, ${count(data.rides, (r) => r.status === 'requested')} open requests)`);
-console.log(`  Trips    ${data.trips.length}  (shared, ${count(data.rides, (r) => r.trip)} riders in total)`);
+console.log(`  Trips    ${data.trips.length}  (shared, ${count(data.rides, (r) => r.trip)} passengers in total)`);
 console.log(`  Ratings  ${data.ratings.length}`);
 console.log(`  Total    ${data.users.length + data.rides.length + data.trips.length + data.ratings.length} documents`);
 console.log(`\nEvery demo account uses the password: ${PASSWORD}`);
 console.log('  Passenger  03001111111  (Fatima Zahra)   |  03001111112 (Ayesha Khan)');
-console.log('  Captain    03002222222  (car)            |  03003333333 (bike)  |  03004444444 (rickshaw)');
+console.log('  Rider    03002222222  (car)            |  03003333333 (bike)  |  03004444444 (rickshaw)');
 await mongoose.disconnect();

@@ -9,7 +9,7 @@ const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((co
 const mkRes = () => ({ code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } });
 const chain = (result) => { const q = { select: () => q, sort: () => q, limit: () => q, populate: () => q, then: (a, b) => Promise.resolve(result).then(a, b) }; return q; };
 
-// A tiny in-memory trip so we can start riders one by one and watch what everybody pays
+// A tiny in-memory trip so we can start passengers one by one and watch what everybody pays
 const world = { trip: null, rides: [], ops: [], emitted: [] };
 const fareOf = (id) => world.rides.find((r) => r._id === id).finalFare;
 const reset = (baseFare, rides) => {
@@ -56,7 +56,7 @@ reset(550, [ride('r3', 'in_progress', { shareIndex: 2 }), ride('r1', 'in_progres
 await recalculateShares('t1');
 ok('split: the spare rupee goes by start order, not list order', fareOf('r1') === 184 && fareOf('r2') === 183 && fareOf('r3') === 183);
 
-// riders who have not started get an estimate; riders already dropped off are left alone
+// passengers who have not started get an estimate; passengers already dropped off are left alone
 reset(550, [ride('r1', 'in_progress', { shareIndex: 0, finalFare: 550 }), ride('r2', 'arrived', { finalFare: 275 }), ride('r3', 'accepted', { finalFare: 275 })]);
 await recalculateShares('t1');
 ok('split: riders still to start only get an estimate (base shared by everyone in the car: 3 -> 183)', fareOf('r2') === 183 && fareOf('r3') === 183 && world.rides[1].shareCount === 3);
@@ -70,7 +70,7 @@ Trip.findById = async () => null;
 ok('split: unknown trip is ignored', (await recalculateShares('nope')).length === 0);
 Trip.findById = async () => world.trip;
 
-// someone leaving must not re-split the riders already on board
+// someone leaving must not re-split the passengers already on board
 reset(550, [ride('r1', 'completed', { shareIndex: 0, finalFare: 275 }), ride('r2', 'in_progress', { shareIndex: 1, finalFare: 275, shareCount: 2 }), ride('r3', 'arrived', { finalFare: 183 })]);
 const leftTouched = await recalculateShares('t1', { onBoard: false });
 ok('leaving: riders on board keep their fare (the remaining rider is NOT pushed back up to 550)', fareOf('r2') === 275 && !world.ops.some((o) => o.updateOne.filter._id === 'r2'));
@@ -93,7 +93,7 @@ const start = async (id, pin = '4821') => {
 reset(550, [ride('r1', 'in_progress', { shareIndex: 0, finalFare: 550, shareCount: 1 }), ride('r2', 'arrived', { finalFare: 275, shareCount: 2 })]);
 world.trip.startedCount = 1;
 let res = await start('r2');
-ok('start: the captain starts passenger 2 -> both pay 275', res.code === 200 && fareOf('r1') === 275 && fareOf('r2') === 275);
+ok('start: the rider starts passenger 2 -> both pay 275', res.code === 200 && fareOf('r1') === 275 && fareOf('r2') === 275);
 ok('start: the response carries her final share', res.body.ride.finalFare === 275 && res.body.ride.shareCount === 2);
 ok('start: she is counted as the second rider', world.trip.startedCount === 2 && world.rides.find((r) => r._id === 'r2').shareIndex === 1);
 

@@ -19,9 +19,9 @@ ${row('Date', when)}
 ${row('Pickup', ride.pickup.address)}
 ${row('Drop-off', ride.dropoff.address)}
 ${row('Distance', `${ride.distanceKm} km`)}
-${row('Captain', d.name)}
+${row('Rider', d.name)}
 ${row('Vehicle', [v.model, v.number].filter(Boolean).join(' • '))}
-${(ride.shareCount || 1) > 1 ? row('Shared ride', `${ride.shareCount} riders`) : ''}
+${(ride.shareCount || 1) > 1 ? row('Shared ride', `${ride.shareCount} passengers`) : ''}
 ${(ride.shareCount || 1) > 1 && ride.tripFare ? row('Trip fare', `PKR ${ride.tripFare}`) : ''}
 ${row((ride.shareCount || 1) > 1 ? 'Your share' : 'Fare', `PKR ${ride.finalFare}`)}
 <tr class="total"><td>Total</td><td style="text-align:right">PKR ${ride.finalFare}</td></tr>

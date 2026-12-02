@@ -11,8 +11,8 @@ import { vehicleIcon, vehicleName } from '../vehicles';
 const WINDOW_MS = 5 * 60 * 1000;
 const short = (a) => a.split(',').slice(0, 2).join(',');
 
-// Waiting screen: the request is broadcast to nearby captains at its fixed fare, and the first
-// captain who accepts is assigned (the parent switches screens when the ride becomes "accepted").
+// Waiting screen: the request is broadcast to nearby riders at its fixed fare, and the first
+// rider who accepts is assigned (the parent switches screens when the ride becomes "accepted").
 export default function FindingDrivers({ ride, onBack, onCancelled }) {
   const [map, setMap] = useState(null);
   const [error, setError] = useState('');
@@ -46,7 +46,7 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
   };
 
   const goBack = () => cancel(
-    { title: 'Back to ride options?', message: 'This cancels your request to nearby captains. Your route stays, so you can pick a different ride.', confirmText: 'Yes, Cancel Request' },
+    { title: 'Back to ride options?', message: 'This cancels your request to nearby riders. Your route stays, so you can pick a different ride.', confirmText: 'Yes, Cancel Request' },
     onBack
   );
 
@@ -82,12 +82,12 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
                 <Radar size={28} className="relative" />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-extrabold">Finding Your Captain</h2>
+                <h2 className="text-xl font-extrabold">Finding Your Rider</h2>
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-600">
                   <Timer size={13} /> <b className="font-mono">{text}</b> remaining until request expires
                 </p>
               </div>
-              <button onClick={() => cancel({ title: 'Cancel this request?', message: 'Nearby captains will stop seeing it. You can book again from the ride options.' }, onCancelled)} disabled={busy}
+              <button onClick={() => cancel({ title: 'Cancel this request?', message: 'Nearby riders will stop seeing it. You can book again from the ride options.' }, onCancelled)} disabled={busy}
                 className="rounded-full bg-lavender px-5 py-3 text-sm font-semibold hover:bg-red-50 hover:text-red-600 disabled:opacity-60">
                 Cancel
               </button>
@@ -117,7 +117,7 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
             </div>
             <ul className="mt-5 space-y-2 border-t pt-4 text-sm text-gray-600">
               <li className="flex items-start gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" /> The fare is set by the distance, so there is nothing to negotiate.</li>
-              <li className="flex items-start gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" /> The first captain to accept is assigned to you automatically.</li>
+              <li className="flex items-start gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" /> The first rider to accept is assigned to you automatically.</li>
               <li className="flex items-start gap-2"><BadgeCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" /> You will see her details and live location as soon as she accepts.</li>
             </ul>
           </div>

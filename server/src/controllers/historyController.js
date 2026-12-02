@@ -56,7 +56,7 @@ export const getHistory = async (req, res) => {
   });
 };
 
-// A passenger rates her captain on a completed ride (captains do not rate passengers)
+// A passenger rates her rider on a completed ride (riders do not rate passengers)
 export const rateRide = async (req, res) => {
   const stars = Number(req.body.stars);
   const comment = (req.body.comment || '').toString().slice(0, 300);

@@ -2,13 +2,13 @@ import Ride from '../models/Ride.js';
 import Trip from '../models/Trip.js';
 import { splitFare, previewShare } from './sharing.js';
 
-// Recalculates what every rider in a trip pays. Called whenever the captain starts a ride.
-//  - Riders on board (rides in progress) split the trip's base fare equally, in the order they started
-//    (the earliest riders pay the spare rupee). Their fare is final from this moment.
-//  - Riders still to be picked up get an estimate: the base fare shared between everyone in the vehicle.
-//  - Riders already dropped off are left alone: they have paid.
-// Pass `{ onBoard: false }` when someone LEAVES (drop-off or cancel): only the estimates of riders still
-// waiting are refreshed, and riders already on board keep the fare they were told.
+// Recalculates what every passenger in a trip pays. Called whenever the rider starts a ride.
+//  - Passengers on board (rides in progress) split the trip's base fare equally, in the order they started
+//    (the earliest passengers pay the spare rupee). Their fare is final from this moment.
+//  - Passengers still to be picked up get an estimate: the base fare shared between everyone in the vehicle.
+//  - Passengers already dropped off are left alone: they have paid.
+// Pass `{ onBoard: false }` when someone LEAVES (drop-off or cancel): only the estimates of passengers still
+// waiting are refreshed, and passengers already on board keep the fare they were told.
 // Returns the rides that were updated, so their passengers can be notified.
 export async function recalculateShares(tripId, { onBoard: resplit = true } = {}) {
   const trip = await Trip.findById(tripId);

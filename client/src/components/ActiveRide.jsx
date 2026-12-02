@@ -14,7 +14,7 @@ export default function ActiveRide({ ride, onChange, onBack, onCancelled }) {
     return () => clearInterval(t);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Live captain position: starts from the stored one, then follows socket updates
+  // Live rider position: starts from the stored one, then follows socket updates
   const stored = ride.driver?.location?.coordinates;
   const [driverPos, setDriverPos] = useState(null);
   useEffect(() => {

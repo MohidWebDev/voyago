@@ -24,6 +24,6 @@ router.patch('/:id/cancel', requireRole('passenger'), asyncHandler(cancelRide));
 router.patch('/:id/status', requireRole('driver'), asyncHandler(updateStatus));
 router.patch('/:id/driver-cancel', requireRole('driver'), asyncHandler(driverCancel));
 
-// Captain accepts an open request at its fixed fare
+// Rider accepts an open request at its fixed fare
 router.post('/:id/accept', requireRole('driver'), asyncHandler(acceptRide));
 export default router;

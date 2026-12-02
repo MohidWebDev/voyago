@@ -41,7 +41,7 @@ export default function PassengerDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  // After a request ends without a trip (cancelled, expired, or the captain cancelled) the
+  // After a request ends without a trip (cancelled, expired, or the rider cancelled) the
   // passenger returns to the ride options with her route intact. If the route was lost (for
   // example after a page reload) it is rebuilt from the ride and the booking screen is shown.
   const backToRideOptions = useCallback((r) => {
@@ -55,9 +55,9 @@ export default function PassengerDashboard() {
     if (r.status === "cancelled") {
       setNotice(
         r.cancelledBy === "driver"
-          ? "The captain cancelled the ride. You can request a new one."
+          ? "The rider cancelled the ride. You can request a new one."
           : r.cancelledBy === "system"
-            ? "No captain accepted in time. Please try again."
+            ? "No rider accepted in time. Please try again."
             : "Your ride was cancelled.",
       );
       setRide(null);
@@ -70,7 +70,7 @@ export default function PassengerDashboard() {
     } else setRide(r);
   }, [backToRideOptions]);
 
-  // Once a captain is assigned the ride screen takes over the whole page (own status banner)
+  // Once a rider is assigned the ride screen takes over the whole page (own status banner)
   const assigned = ride && ride.status !== "requested";
 
   return (

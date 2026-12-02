@@ -76,7 +76,7 @@ export default function DriverHistory() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-brand">Driver Ledger &amp; Earnings Archive</p>
-            <h1 className="text-3xl font-extrabold sm:text-4xl">Captain Ride History &amp; Earnings</h1>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">Rider Ride History &amp; Earnings</h1>
             <p className="mt-1 max-w-xl text-sm text-gray-600">
               Complete record of your completed journeys, earned fares and passenger ratings.
             </p>
@@ -90,7 +90,7 @@ export default function DriverHistory() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Completed Trips" value={sum.trips ?? 0} unit={sum.trips === 1 ? 'Trip' : 'Trips'} icon={CircleCheck} tone="bg-brand-light text-brand" />
           <Stat label="Total Fares Earned" value={`PKR ${(sum.amount ?? 0).toLocaleString()}`} icon={Banknote} tone="bg-mint text-mint-dark" />
-          <Stat label="Captain Rating" value={sum.ratingCount ? sum.rating.toFixed(2) : '–'} unit={sum.ratingCount ? '★' : ''} icon={Star} tone="bg-brand-light text-brand" />
+          <Stat label="Rider Rating" value={sum.ratingCount ? sum.rating.toFixed(2) : '–'} unit={sum.ratingCount ? '★' : ''} icon={Star} tone="bg-brand-light text-brand" />
           <Stat label="Total Distance Driven" value={sum.km ?? 0} unit="km" icon={Gauge} tone="bg-lavender text-indigo-700" />
         </div>
 
@@ -188,7 +188,7 @@ export default function DriverHistory() {
                         <span />
                         <p className="text-right text-xs text-gray-500">Net Payout (0% fee)
                           <span className="block text-2xl font-extrabold text-brand">PKR {payout}</span>
-                          {(r.shareCount || 1) > 1 && <span className="mt-1 block text-mint-dark">Shared trip • {r.shareCount} riders</span>}</p>
+                          {(r.shareCount || 1) > 1 && <span className="mt-1 block text-mint-dark">Shared trip • {r.shareCount} passengers</span>}</p>
                       </div>
                     </>
                   ) : (

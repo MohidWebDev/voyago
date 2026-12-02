@@ -10,7 +10,7 @@ const split = (a) => {
   return [parts[0], parts.slice(1, 3).join(',').trim()];
 };
 
-// Full request details: the captain accepts the ride at its fixed fare, or declines
+// Full request details: the rider accepts the ride at its fixed fare, or declines
 export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +24,7 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
     const prev = { overflow: document.body.style.overflow, pad: document.body.style.paddingRight };
     document.body.style.overflow = 'hidden';
     if (gap > 0) document.body.style.paddingRight = `${gap}px`;
-    // Blur the captain page itself (the popup is rendered outside #root, so it stays sharp)
+    // Blur the rider page itself (the popup is rendered outside #root, so it stays sharp)
     const root = document.getElementById('root');
     root?.style.setProperty('filter', 'blur(7px)');
     return () => {
@@ -114,7 +114,7 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
                   <p className="text-[11px] font-bold uppercase tracking-wide text-gray-600">Shared ride: her share</p>
                   <p className="text-4xl font-extrabold text-brand">≈ Rs. {ride.sharedMatch.estimatedShare}</p>
                   <p className="text-xs text-gray-500">
-                    Trip fare Rs. {ride.sharedMatch.baseFare} split between {ride.sharedMatch.riders} riders.
+                    Trip fare Rs. {ride.sharedMatch.baseFare} split between {ride.sharedMatch.riders} passengers.
                   </p>
                 </div>
               ) : (

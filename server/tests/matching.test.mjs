@@ -31,7 +31,7 @@ const wire = () => {
   Ride.findOneAndUpdate = (q, u) => { log.push(['claim', q, u]); return chain(claimDoc ? { ...claimDoc, _id: 'r2', passenger: 'p2', ...u, populate: async () => {}, toObject() { return { _id: 'r2', finalFare: u.finalFare }; } } : null); };
   Trip.updateOne = async (q, u) => { log.push(['trip.updateOne', q, u]); return {}; };
   Ride.find = () => chain(others);
-  Ride.countDocuments = async () => 0; // trip count shown on the captain's card
+  Ride.countDocuments = async () => 0; // trip count shown on the rider's card
   Trip.findById = () => chain({ baseFare: 550, capacity: 4 }); // used when the ride is sent back to the client
 };
 const join = async (u = driver()) => { const res = mkRes(); await acceptRide({ params: { id: 'r2' }, user: u }, res); return res; };
@@ -40,9 +40,9 @@ const join = async (u = driver()) => { const res = mkRes(); await acceptRide({ p
 busyRide = { _id: 'r1' }; tripDoc = makeTrip(); candidate = candidateDoc(); reservedDoc = makeTrip({ seatsTaken: 2 }); claimDoc = {}; others = [{ _id: 'r1', passenger: 'p1' }];
 wire(); let res = await join();
 const claim = log.find((l) => l[0] === 'claim'), reserve = log.find((l) => l[0] === 'reserve');
-ok('join: second rider joins the captain\'s trip', res.code === 200 && res.body.joined === true);
+ok('join: second rider joins the rider\'s trip', res.code === 200 && res.body.joined === true);
 ok('join: seat reserved atomically (only while a seat is free and the trip is active + shareable)', reserve[1].seatsTaken.$lt === 4 && reserve[1].status === 'active' && reserve[1].shareable === true && reserve[2].$inc.seatsTaken === 1);
-ok('join: ride claimed into the same trip, assigned to this captain', String(claim[2].trip) === 't1' && claim[2].driver === 'd1' && claim[2].status === 'accepted');
+ok('join: ride claimed into the same trip, assigned to this rider', String(claim[2].trip) === 't1' && claim[2].driver === 'd1' && claim[2].status === 'accepted');
 ok('join: Rs 550 between 2 riders -> her estimated share is 275, shown to both', claim[2].finalFare === 275 && claim[2].shareCount === 2 && res.body.shares.join() === '275,275' && res.body.baseFare === 550);
 ok('join: gets her own PIN', /^\d{4}$/.test(claim[2].startPin));
 ok('join: only a passenger who opted in can be claimed', claim[1].shareable === true && claim[1].status === 'requested');
@@ -62,7 +62,7 @@ const refuse = async (name, setup, msg, expectNoReserve = true) => {
   if (expectNoReserve) ok(`   ...and no seat was reserved / nothing claimed (${name})`, !log.some((l) => l[0] === 'reserve' || l[0] === 'claim'));
 };
 let driverOverride;
-await refuse('captain with a legacy ride (no trip)', () => { tripDoc = null; }, /already have an active ride/i);
+await refuse('rider with a legacy ride (no trip)', () => { tripDoc = null; }, /already have an active ride/i);
 await refuse('request already taken / expired', () => { candidate = null; }, /no longer available/i);
 await refuse('passenger did not opt in to sharing', () => { candidate = candidateDoc({ shareable: false }); }, JOIN_MESSAGES.rider_not_sharing);
 await refuse('first passenger did not opt in to sharing', () => { tripDoc = makeTrip({ shareable: false }); }, JOIN_MESSAGES.not_shareable);
@@ -70,21 +70,21 @@ await refuse('pickup more than 1 km from the first pickup', () => { candidate = 
 await refuse('drop-off more than 1 km from the first drop-off', () => { candidate = candidateDoc({ dropoff: place(east(D, 1.6)) }); }, JOIN_MESSAGES.dropoff_too_far);
 await refuse('vehicle full', () => { tripDoc = makeTrip({ seatsTaken: 4 }); }, JOIN_MESSAGES.full);
 driverOverride = driver({ location: { coordinates: east(P, 3) } });
-await refuse('captain already more than 1 km from the pickup', () => {}, JOIN_MESSAGES.captain_too_far);
+await refuse('rider already more than 1 km from the pickup', () => {}, JOIN_MESSAGES.captain_too_far);
 driverOverride = driver({ location: undefined });
-await refuse('captain location unknown', () => {}, JOIN_MESSAGES.captain_location_unknown);
+await refuse('rider location unknown', () => {}, JOIN_MESSAGES.captain_location_unknown);
 driverOverride = undefined;
 
 // two accepts at the same moment for the last seat: the loser's reservation returns null
 busyRide = { _id: 'r1' }; tripDoc = makeTrip({ seatsTaken: 3 }); candidate = candidateDoc(); reservedDoc = null; claimDoc = {}; others = [];
 wire(); res = await join();
 ok('race: last seat already reserved by another accept -> 409 "full", ride not claimed', res.code === 409 && res.body.message === JOIN_MESSAGES.full && !log.some((l) => l[0] === 'claim'));
-// another captain wins the passenger between the check and the claim: seat is handed back
+// another rider wins the passenger between the check and the claim: seat is handed back
 reservedDoc = makeTrip({ seatsTaken: 2 }); claimDoc = null; wire(); res = await join();
 const back = log.find((l) => l[0] === 'trip.updateOne');
-ok('race: lost the ride after reserving -> 409 and the seat is released', res.code === 409 && /another captain/i.test(res.body.message) && back && back[2].$inc.seatsTaken === -1);
+ok('race: lost the ride after reserving -> 409 and the seat is released', res.code === 409 && /another rider/i.test(res.body.message) && back && back[2].$inc.seatsTaken === -1);
 
-// ===== captain's request list =====
+// ===== rider's request list =====
 const mkReq = (id, over = {}) => ({ _id: id, status: 'requested', vehicleType: 'car', shareable: true, passenger: { _id: 'p' + id }, pickup: place(east(P, 0.4)), dropoff: place(east(D, 0.3)), toObject() { return { _id: id, vehicleType: this.vehicleType, shareable: this.shareable, pickup: this.pickup, dropoff: this.dropoff, offeredFare: 480 }; }, ...over });
 const listFor = async (u, rides) => {
   Ride.findOne = () => Promise.resolve(busyRide);
@@ -103,11 +103,11 @@ const notSharing = mkReq('notSharing', { shareable: false });
 
 busyRide = null; tripDoc = null;
 let out = await listFor(driver(), [mid, near]);
-ok('requests: a free captain sees every open request, unmarked', out.r.body.requests.length === 2 && out.r.body.requests.every((x) => x.sharedMatch === null) && !('shareable' in out.query));
+ok('requests: a free rider sees every open request, unmarked', out.r.body.requests.length === 2 && out.r.body.requests.every((x) => x.sharedMatch === null) && !('shareable' in out.query));
 busyRide = { _id: 'r1' }; tripDoc = makeTrip({ seatsTaken: 1 });
 out = await listFor(driver({ location: { coordinates: east(P, 0.3) } }), [mid, near, farPickup, farDrop, wrongCat, notSharing]);
 const ids = out.r.body.requests.map((x) => x._id);
-ok('requests: a captain on a trip sees only passengers who can join, nearest pickup first', ids.join() === 'near,mid', `-> ${ids.join()}`);
+ok('requests: a rider on a trip sees only passengers who can join, nearest pickup first', ids.join() === 'near,mid', `-> ${ids.join()}`);
 ok('requests: matches carry the projected share (550 between 2 = 275)', out.r.body.requests.every((x) => x.sharedMatch && x.sharedMatch.riders === 2 && x.sharedMatch.estimatedShare === 275 && x.sharedMatch.baseFare === 550));
 ok('requests: query only asks for passengers who opted in', out.query.shareable === true);
 tripDoc = makeTrip({ seatsTaken: 4 });
@@ -118,13 +118,13 @@ out = await listFor(driver(), [near]);
 ok('requests: with 2 on board the projected share for a third is 183', out.r.body.requests[0].sharedMatch.riders === 3 && out.r.body.requests[0].sharedMatch.estimatedShare === 183);
 tripDoc = makeTrip({ shareable: false });
 out = await listFor(driver(), [near]);
-ok('requests: captain on a non-shareable trip sees nothing', out.r.body.requests.length === 0);
+ok('requests: rider on a non-shareable trip sees nothing', out.r.body.requests.length === 0);
 tripDoc = null;
 out = await listFor(driver(), [near]);
-ok('requests: captain on a legacy ride (no trip) sees nothing', out.r.body.requests.length === 0);
+ok('requests: rider on a legacy ride (no trip) sees nothing', out.r.body.requests.length === 0);
 busyRide = null;
 out = await listFor(driver({ isOnline: false }), [near]);
-ok('requests: offline captain sees nothing', out.r.body.requests.length === 0);
+ok('requests: offline rider sees nothing', out.r.body.requests.length === 0);
 
 // ===== seats are freed and the trip closes when nobody is left =====
 Trip.findById = async () => ({ baseFare: 550, seatsTaken: 1, status: 'active', anchorRide: 'other', startedCount: 0 });

@@ -35,7 +35,7 @@ ok('trip: no rides -> empty', r.body.trip === null && r.body.rides.length === 0)
 reset(); latest = null; legacy = ride('l1', 'in_progress', { trip: undefined }); r = await get();
 ok('trip: an older ride with no trip is still returned (trip is null)', r.body.trip === null && r.body.rides.length === 1);
 
-// two riders on the trip
+// two passengers on the trip
 reset(); everyone = 2; tripRides = [ride('r1', 'in_progress'), ride('r2', 'arrived')]; ratings = [{ ride: 'r1' }]; r = await get();
 ok('trip: returns the trip and both riders, in order', r.body.trip._id === 't1' && r.body.trip.baseFare === 550 && r.body.rides.map((x) => x._id).join() === 'r1,r2');
 ok('trip: private fields are not sent (PIN attempts)', r.body.rides.every((x) => !('pinAttempts' in x)));
@@ -53,7 +53,7 @@ ok('trip: all dropped off and cash confirmed -> nothing to show', r.body.trip ==
 reset(); everyone = 1; tripRides = [ride('r1', 'completed')]; r = await get();
 ok('trip: a finished solo trip is not returned (completed page handles it)', r.body.trip === null && r.body.rides.length === 0);
 
-// second rider cancelled, first one completed but cash unconfirmed -> returned
+// second passenger cancelled, first one completed but cash unconfirmed -> returned
 reset(); everyone = 2; tripRides = [ride('r1', 'completed')]; r = await get();
 ok('trip: co-rider cancelled, first rider dropped off, cash unconfirmed -> still returned', r.body.trip && r.body.rides.length === 1);
 
@@ -65,7 +65,7 @@ ok('trip: a solo trip in progress is returned with one rider', r.body.trip && r.
 let call = null;
 Ride.updateMany = async (q, u) => { call = [q, u]; return { modifiedCount: 2 }; };
 r = mkRes(); await finishTrip({ params: { id: 't1' }, user: { _id: 'd1' } }, r);
-ok('finish: only this captain\'s dropped-off rides not yet closed are marked closed', call[0].trip === 't1' && call[0].driver === 'd1' && call[0].status === 'completed' && call[0].closedAt.$exists === false && call[1].$set.closedAt instanceof Date && r.body.updated === 2);
+ok('finish: only this rider\'s dropped-off rides not yet closed are marked closed', call[0].trip === 't1' && call[0].driver === 'd1' && call[0].status === 'completed' && call[0].closedAt.$exists === false && call[1].$set.closedAt instanceof Date && r.body.updated === 2);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

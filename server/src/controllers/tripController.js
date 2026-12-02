@@ -46,8 +46,8 @@ export const updateStatus = async (req, res) => {
   if (status === 'completed') await rideLeftTrip(ride.trip); // she has been dropped off: free her seat
 
   if (status === 'in_progress' && ride.trip) {
-    // She is now on board: count her as the next rider and split the trip fare again. Everyone's
-    // screen is updated, including riders who started earlier (their fare drops as others join).
+    // She is now on board: count her as the next passenger and split the trip fare again. Everyone's
+    // screen is updated, including passengers who started earlier (their fare drops as others join).
     const trip = await Trip.findOneAndUpdate({ _id: ride.trip }, { $inc: { startedCount: 1 } }, { new: true });
     await Ride.updateOne({ _id: ride._id }, { shareIndex: (trip?.startedCount || 1) - 1 });
     const updated = await recalculateShares(ride.trip);

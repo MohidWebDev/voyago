@@ -54,7 +54,7 @@ export default function PassengerHistory() {
 
   const exportCsv = () => {
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [['Trip', 'Date', 'Status', 'Pickup', 'Drop-off', 'Distance (km)', 'Fare (PKR)', isDriver ? 'Passenger' : 'Captain']];
+    const rows = [['Trip', 'Date', 'Status', 'Pickup', 'Drop-off', 'Distance (km)', 'Fare (PKR)', isDriver ? 'Passenger' : 'Rider']];
     shown.forEach((r) => rows.push([tripCode(r), new Date(r.createdAt).toLocaleString('en-PK'), r.status, r.pickup.address, r.dropoff.address,
       r.distanceKm, r.finalFare ?? '', (isDriver ? r.passenger : r.driver)?.name ?? '']));
     const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' });
@@ -82,7 +82,7 @@ export default function PassengerHistory() {
           <p className="text-xs font-bold uppercase tracking-wide text-brand">Trip Ledger</p>
           <h1 className="text-3xl font-extrabold sm:text-4xl">My Rides &amp; Trip History</h1>
           <p className="mt-1 text-sm text-gray-600">
-            All your past journeys, receipts and {isDriver ? 'passenger' : 'captain'} ratings in one place.
+            All your past journeys, receipts and {isDriver ? 'passenger' : 'rider'} ratings in one place.
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export default function PassengerHistory() {
           const [dm, ds] = split(r.dropoff.address);
           const v = r.driver?.vehicle || {};
           const who = r.cancelledBy === (isDriver ? 'driver' : 'passenger') ? 'You'
-            : r.cancelledBy === 'system' ? null : (isDriver ? 'Passenger' : 'Captain');
+            : r.cancelledBy === 'system' ? null : (isDriver ? 'Passenger' : 'Rider');
           return (
             <div key={r._id} className="card-hover rounded-[2rem] bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -175,7 +175,7 @@ export default function PassengerHistory() {
                 <div className="rounded-2xl bg-lavender/60 p-4 text-sm">
                   {done && other ? (
                     <>
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">{isDriver ? 'Your passenger' : 'Your Voyago captain'}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">{isDriver ? 'Your passenger' : 'Your Voyago rider'}</p>
                       <div className="mt-2 flex items-center gap-3">
                         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-extrabold text-brand">{other.name[0]}</span>
                         <div className="min-w-0">
@@ -188,7 +188,7 @@ export default function PassengerHistory() {
                   ) : (
                     <>
                       <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Status</p>
-                      <p className="mt-2 font-semibold">{who ? `Cancelled by ${who === 'You' ? 'you' : who.toLowerCase()}` : 'No captain accepted in time'}</p>
+                      <p className="mt-2 font-semibold">{who ? `Cancelled by ${who === 'You' ? 'you' : who.toLowerCase()}` : 'No rider accepted in time'}</p>
                       <p className="mt-1 text-xs text-gray-500">{r.distanceKm} km trip, fixed fare PKR {r.offeredFare}</p>
                     </>
                   )}
@@ -213,7 +213,7 @@ export default function PassengerHistory() {
                           </>
                         ) : (
                           <button onClick={() => setRating(r)} className="mt-1 font-semibold text-brand underline">
-                            Rate {isDriver ? 'passenger' : 'captain'}
+                            Rate {isDriver ? 'passenger' : 'rider'}
                           </button>
                         )}
                       </div>

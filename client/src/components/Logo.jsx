@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-// Voyago mark: a "V" drawn as a route, ending in a destination node, with a rider dot inside.
+// Voyago mark: a "V" drawn as a route, ending in a destination node, with a passenger dot inside.
 // Same artwork as public/favicon.svg. `light` is the white-tile version for the crimson navbar.
 export function LogoMark({ size = 36, className = '', light = false }) {
   const id = useId().replace(/:/g, '');

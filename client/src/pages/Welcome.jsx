@@ -90,7 +90,7 @@ export default function Welcome() {
                     Book your daily commute, university lectures, work, or family outings in absolute comfort.
                   </p>
                   <div className="my-4">
-                    <Bullets items={['Fixed upfront fares in PKR', 'Female captains only']} />
+                    <Bullets items={['Fixed upfront fares in PKR', 'Female riders only']} />
                   </div>
                   <Link to="/register?role=passenger"
                     className="mt-auto flex items-center justify-center gap-2 rounded-full bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark">
@@ -102,16 +102,16 @@ export default function Welcome() {
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mint text-mint-dark">
                     <Car size={24} />
                   </span>
-                  <h3 className="mt-5 text-lg font-bold">Continue as Captain</h3>
+                  <h3 className="mt-5 text-lg font-bold">Continue as Rider</h3>
                   <p className="mt-2 text-sm text-gray-600">
                     Drive on your own schedule, earn with dignity, and empower fellow Pakistani women on the move.
                   </p>
                   <div className="my-4">
-                    <Bullets items={['100% Female riders', 'Daily direct bank / JazzCash payout', 'Flexible hours suited to family life']} />
+                    <Bullets items={['100% Female passengers', 'Daily direct bank / JazzCash payout', 'Flexible hours suited to family life']} />
                   </div>
                   <Link to="/register?role=driver"
                     className="mt-auto flex items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold hover:bg-brand-light">
-                    Continue as Captain <ArrowRight size={16} />
+                    Continue as Rider <ArrowRight size={16} />
                   </Link>
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default function Welcome() {
                 <p className="text-2xl font-extrabold text-mint-dark">
                   {rating == null ? '–' : <>{rating.toFixed(2)} / 5</>}
                 </p>
-                <p className="text-xs text-gray-500">Captain trust rating</p>
+                <p className="text-xs text-gray-500">Rider trust rating</p>
               </div>
             </div>
           </aside>

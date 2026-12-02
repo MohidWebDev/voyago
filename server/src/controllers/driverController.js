@@ -30,10 +30,10 @@ export const setStatus = async (req, res) => {
   res.json({ isOnline: driver.isOnline });
 };
 
-// Open ride requests near the captain.
-//  - Free captain: every open request for her vehicle category within 5 km.
-//  - Captain already on a shareable trip: only passengers who can join that trip (nearby pickup and
-//    drop-off, a free seat, captain within 1 km of the pickup), each marked with `sharedMatch`.
+// Open ride requests near the rider.
+//  - Free rider: every open request for her vehicle category within 5 km.
+//  - Rider already on a shareable trip: only passengers who can join that trip (nearby pickup and
+//    drop-off, a free seat, rider within 1 km of the pickup), each marked with `sharedMatch`.
 export const getRequests = async (req, res) => {
   const driver = req.user;
   if (!driver.isOnline || !driver.location?.coordinates) return res.json({ requests: [] });
@@ -108,8 +108,8 @@ export const getActiveRide = async (req, res) => {
   res.json({ ride: out });
 };
 
-// The captain's current trip with every passenger on it, for the multi-passenger screen.
-// A trip stays here until every passenger has been dropped off and the captain taps Finish Trip, so
+// The rider's current trip with every passenger on it, for the multi-passenger screen.
+// A trip stays here until every passenger has been dropped off and the rider taps Finish Trip, so
 // she sees the whole trip wrap up. Solo trips that finished are handled by the ride-completed page
 // instead and are not returned.
 // For a ride that has no trip (older data) the single ride is returned with `trip: null`.
@@ -128,7 +128,7 @@ export const getTrip = async (req, res) => {
     rides = await Ride.find({ trip: latest.trip, status: { $ne: 'cancelled' } })
       .sort({ createdAt: 1 })
       .populate('passenger', 'name phone rating ratingCount');
-    const everyone = await Ride.countDocuments({ trip: latest.trip }); // including cancelled riders
+    const everyone = await Ride.countDocuments({ trip: latest.trip }); // including cancelled passengers
     const active = rides.some((r) => DRIVER_ACTIVE.includes(r.status));
     const unclosed = rides.some((r) => r.status === 'completed' && !r.closedAt);
     if ((!active && !unclosed) || (!active && everyone < 2)) { trip = null; rides = []; }
@@ -158,7 +158,7 @@ export const getTrip = async (req, res) => {
   });
 };
 
-// Captain: she is done with this trip, so it leaves her screen
+// Rider: she is done with this trip, so it leaves her screen
 export const finishTrip = async (req, res) => {
   const result = await Ride.updateMany(
     { trip: req.params.id, driver: req.user._id, status: 'completed', closedAt: { $exists: false } },

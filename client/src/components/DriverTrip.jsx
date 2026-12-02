@@ -112,7 +112,7 @@ function RiderCard({ ride, count, onChange }) {
   );
 }
 
-// The captain's screen while she carries several passengers: everyone's stage, her next stop, and the fare
+// The rider's screen while she carries several passengers: everyone's stage, her next stop, and the fare
 export default function DriverTrip({ trip, rides, myPos, onChange }) {
   const { user } = useAuth();
   const [map, setMap] = useState(null);
@@ -163,7 +163,7 @@ export default function DriverTrip({ trip, rides, myPos, onChange }) {
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand"><Users size={26} /></span>
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/60 px-3 py-1 font-bold text-mint-dark">Shared trip • {rides.length} rider{rides.length === 1 ? '' : 's'}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/60 px-3 py-1 font-bold text-mint-dark">Shared trip • {rides.length} passenger{rides.length === 1 ? '' : 's'}</span>
               {trip && <span className="rounded-full bg-lavender px-3 py-1 font-semibold text-gray-700">{trip.seatsTaken}/{trip.capacity} seats</span>}
               <span className="rounded-full bg-lavender px-3 py-1 font-semibold text-gray-700">{vehicleName(trip?.vehicleType || v.type)}</span>
             </p>
@@ -215,7 +215,7 @@ export default function DriverTrip({ trip, rides, myPos, onChange }) {
             <p className="mt-3 text-sm text-gray-600">
               The trip fare is divided equally between the passengers whose rides have started. The shares always add up to the trip fare.
             </p>
-            <p className="mt-2 flex items-center gap-2 text-xs text-gray-500"><RouteIcon size={14} /> {rides.length} rider{rides.length === 1 ? '' : 's'}: {waiting.length} to pick up, {riding.length} on board, {rides.filter((r) => r.status === 'completed').length} dropped off</p>
+            <p className="mt-2 flex items-center gap-2 text-xs text-gray-500"><RouteIcon size={14} /> {rides.length} passenger{rides.length === 1 ? '' : 's'}: {waiting.length} to pick up, {riding.length} on board, {rides.filter((r) => r.status === 'completed').length} dropped off</p>
           </div>
         </div>
 

@@ -68,7 +68,7 @@ export default function DriverDashboard() {
     api('/drivers/requests').then((d) => setRequests(d.requests)).catch(() => {});
   }, []);
   // One request gives the current trip with every passenger. A single active passenger keeps the
-  // original ride screen; anything more (or riders still to settle up) uses the trip screen.
+  // original ride screen; anything more (or passengers still to settle up) uses the trip screen.
   const loadActive = useCallback(() => api('/drivers/trip').then((d) => {
     const rides = d.rides || [];
     if (!rides.length) { setActiveRide(null); setTripData(null); }

@@ -6,7 +6,7 @@ import { DRIVER_ACTIVE } from './driverController.js';
 
 const etaMin = (km) => Math.max(1, Math.round((km / 25) * 60)); // ~25 km/h in city traffic
 
-// Free captains around a pickup point: map markers, per-vehicle ETA and the closest captain
+// Free riders around a pickup point: map markers, per-vehicle ETA and the closest rider
 export const nearby = async (req, res) => {
   const { lat, lng } = req.body;
   if (!Number.isFinite(lat) || !Number.isFinite(lng))

@@ -37,7 +37,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
 
   const d = ride.driver || {};
   const v = d.vehicle || {};
-  const firstName = (d.name || 'Your captain').split(' ')[0];
+  const firstName = (d.name || 'Your rider').split(' ')[0];
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;
   const pickup = { lat: plat, lng: plng };
@@ -46,13 +46,13 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   const arrived = ride.status === 'arrived';
   const target = inRide ? dropoff : pickup;
 
-  // Distance and ETA from the captain's live position
+  // Distance and ETA from the rider's live position
   const km = driverPos ? distanceKm(driverPos, target) : null;
   const eta = km != null ? etaMinutes(km) : null;
   const TypeIcon = vehicleIcon(v.type);
   const rideMins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
 
-  const title = inRide ? 'Your ride is in progress' : arrived ? `Captain ${firstName} has arrived` : `Captain ${firstName} is on her way`;
+  const title = inRide ? 'Your ride is in progress' : arrived ? `Rider ${firstName} has arrived` : `Rider ${firstName} is on her way`;
   const sub = inRide ? `Heading to ${short(ride.dropoff.address)}`
     : arrived ? 'Share your PIN with her to start the ride'
     : 'Please be ready at your pickup point';
@@ -66,7 +66,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   };
 
   const cancel = async () => {
-    const yes = await confirm({ title: 'Cancel this ride?', message: 'Your captain is already on the way. You can request a new ride afterwards.', confirmText: 'Cancel Ride', cancelText: 'Keep Ride', danger: true });
+    const yes = await confirm({ title: 'Cancel this ride?', message: 'Your rider is already on the way. You can request a new ride afterwards.', confirmText: 'Cancel Ride', cancelText: 'Keep Ride', danger: true });
     if (!yes) return;
     setBusy(true);
     try {
@@ -143,7 +143,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
           </div>
         </div>
 
-        {/* Captain */}
+        {/* Rider */}
         <div className="min-w-0 space-y-4">
           <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5">
             <p className="text-right text-xs text-gray-500">ID #VY-{String(d._id || '').slice(-4).toUpperCase()}</p>
@@ -188,7 +188,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
             {!inRide && (
               <a href={`tel:${d.phone}`}
                 className="mt-5 flex items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">
-                <Phone size={18} /> Call Captain
+                <Phone size={18} /> Call Rider
               </a>
             )}
 

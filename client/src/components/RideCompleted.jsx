@@ -16,7 +16,7 @@ const TAGS = [
 export default function RideCompleted({ ride, onFinish }) {
   const d = ride.driver || {};
   const v = d.vehicle || {};
-  const firstName = (d.name || 'your captain').split(' ')[0];
+  const firstName = (d.name || 'your rider').split(' ')[0];
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState([]);
   const [note, setNote] = useState('');
@@ -73,7 +73,7 @@ export default function RideCompleted({ ride, onFinish }) {
               </div>
               <p className="mt-2 text-brand"><span className="text-lg font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
               <p className="mt-2 text-sm text-gray-700">
-                Please pay <b>PKR {ride.finalFare}</b> to <b className="text-brand">Captain {d.name}</b>.
+                Please pay <b>PKR {ride.finalFare}</b> to <b className="text-brand">Rider {d.name}</b>.
               </p>
             </div>
 
@@ -86,7 +86,7 @@ export default function RideCompleted({ ride, onFinish }) {
                 {(ride.shareCount || 1) > 1 ? (
                   <>
                     <p className="flex justify-between"><span>Trip fare</span><span>PKR {ride.tripFare ?? ride.offeredFare}</span></p>
-                    <p className="flex justify-between"><span>Shared between</span><span>{ride.shareCount} riders</span></p>
+                    <p className="flex justify-between"><span>Shared between</span><span>{ride.shareCount} passengers</span></p>
                     <p className="flex justify-between"><span>Your share</span><span>PKR {ride.finalFare}</span></p>
                   </>
                 ) : (
@@ -109,8 +109,8 @@ export default function RideCompleted({ ride, onFinish }) {
 
         {/* Rating */}
         <div className="min-w-0 rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5">
-          <h2 className="text-2xl font-extrabold">Rate Your Captain</h2>
-          <p className="text-sm text-gray-600">How was your journey with Captain {firstName}?</p>
+          <h2 className="text-2xl font-extrabold">Rate Your Rider</h2>
+          <p className="text-sm text-gray-600">How was your journey with Rider {firstName}?</p>
 
           <div className="mt-4 flex items-center gap-4 rounded-2xl bg-lavender/70 p-4">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-light text-xl font-extrabold text-brand">
@@ -146,7 +146,7 @@ export default function RideCompleted({ ride, onFinish }) {
 
           <label htmlFor="note" className="mt-6 block text-sm font-semibold">Leave a note for {firstName} <span className="font-normal text-gray-500">(optional)</span></label>
           <textarea id="note" rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
-            placeholder={`Share your experience with Captain ${firstName}... (e.g. Felt very safe, peaceful journey!)`}
+            placeholder={`Share your experience with Rider ${firstName}... (e.g. Felt very safe, peaceful journey!)`}
             className="mt-2 w-full resize-none rounded-2xl bg-lavender/70 p-4 text-sm outline-none ring-brand focus:ring-2" />
 
           {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}

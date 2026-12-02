@@ -10,7 +10,7 @@ import HeroCaption from '../components/HeroCaption';
 // Photo for the side panel: client/public/captain-hero.webp, falling back to the login photo, then to the pink panel
 const HERO_URLS = ['/captain-hero.webp', '/login-hero.webp'];
 
-// Same four categories passengers can book; a captain serves the one that matches her vehicle
+// Same four categories passengers can book; a rider serves the one that matches her vehicle
 const VEHICLES = VEHICLE_IDS.map((id) => ({ id, label: VEH[id].short, icon: VEH[id].icon }));
 
 const WHY = [
@@ -124,7 +124,7 @@ export function CaptainForm() {
           <label className="flex items-start gap-3 text-sm font-medium">
             <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
-            I confirm I am a female driver holding a valid driving license registering as a Voyago Captain.
+            I confirm I am a female driver holding a valid driving license registering as a Voyago Rider.
           </label>
         </div>
 
@@ -136,7 +136,7 @@ export function CaptainForm() {
         </button>
 
         <p className="mt-5 text-center text-sm text-gray-600">
-          Already a registered Captain?{' '}
+          Already a registered Rider?{' '}
           <Link to="/login?role=driver" className="font-bold text-brand hover:underline">Login</Link>
         </p>
       </form>

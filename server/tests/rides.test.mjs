@@ -44,7 +44,7 @@ Ride.findOne = (q) => {
 };
 let tripDoc = null;
 Trip.findById = () => ({ select: async () => ({ baseFare: 556, capacity: 4 }) });
-Trip.findOne = async () => null; // captain has no trip (legacy ride)
+Trip.findOne = async () => null; // rider has no trip (legacy ride)
 Trip.create = async (doc) => { tripDoc = doc; return doc; };
 Ride.findOneAndUpdate = (q, update) => ({ select: async () => { calls.push(['update', q, update]); return winner ? { ...winner, _id: 'r1', passenger: 'p1', vehicleType: q.vehicleType, finalFare: update.finalFare, pickup: { address: 'A', location: { type: 'Point', coordinates: [74.3, 31.5] } }, dropoff: { address: 'B', location: { type: 'Point', coordinates: [74.4, 31.4] } }, populate: async () => {}, toObject() { return { _id: 'r1', finalFare: update.finalFare }; } } : null; } });
 winner = { shareable: true };
@@ -57,14 +57,14 @@ ok('accept: creates the trip the ride points to (base fare, capacity, shareable,
   && tripDoc.driver === 'd1' && tripDoc.vehicleType === 'comfort' && tripDoc.anchorPickup.address === 'A' && tripDoc.anchorDropoff.address === 'B');
 ok('accept: filter requires matching vehicle category + still requested + not expired', upd[1].vehicleType === 'comfort' && upd[1].status === 'requested' && upd[1].expiresAt.$gt instanceof Date);
 res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('car', false) }, res);
-ok('accept: offline captain refused', res.code === 400);
+ok('accept: offline rider refused', res.code === 400);
 busy = true; res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('car') }, res);
-ok('accept: captain already on a ride refused', res.code === 409); busy = false;
+ok('accept: rider already on a ride refused', res.code === 409); busy = false;
 candidate = null; res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('car') }, res);
 ok('accept: unavailable / wrong-category ride -> 409', res.code === 409); candidate = { offeredFare: 500 };
 tripDoc = null; winner = null; res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('car') }, res);
-ok('accept: lost the race -> 409 "another captain" and no trip is created', res.code === 409 && /another captain/i.test(res.body.message) && tripDoc === null);
-// bikes and riders who opt out never make a shareable trip
+ok('accept: lost the race -> 409 "another rider" and no trip is created', res.code === 409 && /another rider/i.test(res.body.message) && tripDoc === null);
+// bikes and passengers who opt out never make a shareable trip
 winner = { shareable: true }; res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('bike') }, res);
 ok('accept: a bike trip is never shareable (1 seat)', tripDoc.shareable === false && tripDoc.capacity === 1);
 winner = { shareable: false }; res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('car') }, res);

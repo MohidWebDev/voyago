@@ -88,10 +88,10 @@ export const login = async (req, res) => {
   if (!user || !(await user.matchPassword(password)))
     return res.status(401).json({ message: 'Invalid phone or password' });
 
-  // The Passenger / Captain tab on the login screen must match the account
+  // The Passenger / Rider tab on the login screen must match the account
   if (role && user.role !== role)
     return res.status(403).json({
-      message: `This number is registered as a ${user.role === 'driver' ? 'captain' : 'passenger'}. Switch to the ${user.role === 'driver' ? 'Captain' : 'Passenger'} tab.`,
+      message: `This number is registered as a ${user.role === 'driver' ? 'rider' : 'passenger'}. Switch to the ${user.role === 'driver' ? 'Rider' : 'Passenger'} tab.`,
     });
 
   send(res, 200, user, remember ? '30d' : '1d');
