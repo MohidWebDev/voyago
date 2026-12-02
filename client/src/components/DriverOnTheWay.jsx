@@ -134,7 +134,7 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
               driver={driverPos ? { ...driverPos, label: `Capt. ${firstName}` } : null}
               line={driverPos ? [driverPos, target] : undefined} fitKey={ride.status}
               pickupLabel={inRide ? undefined : 'Pickup'}
-              dropoffLabel={inRide ? 'Drop-off' : undefined} />
+              dropoffLabel={inRide ? `Drop-off · ${eta ?? rideMins} min` : undefined} />
             <MapControls map={map} bottom="bottom-32"
               onLocate={() => map?.setView([target.lat, target.lng], 15)} />
             <div className="absolute inset-x-4 bottom-4 z-[500] flex items-center gap-4 rounded-3xl bg-white/95 p-4 shadow">
