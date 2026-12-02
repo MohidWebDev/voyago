@@ -150,7 +150,7 @@ export default function DriverTrip({ trip, rides, myPos, onChange }) {
     setError('');
     setBusy(true);
     try {
-      if (trip && unsettled) await api(`/drivers/trip/${trip._id}/finish`, { method: 'POST' });
+      if (trip) await api(`/drivers/trip/${trip._id}/finish`, { method: 'POST' });
       await onChange(true);
     } catch (e) { setError(e.message); setBusy(false); }
   };
