@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Car, ThumbsUp, Timer, X } from 'lucide-react';
 import { api } from '../api';
 import useCountdown from '../hooks/useCountdown';
@@ -16,6 +17,22 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
   const left = useCountdown(ride.expiresAt);
   const secs = Math.ceil(left / 1000);
   const mins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
+
+  // The page behind stays put while the popup is open; only the popup scrolls if it is too tall
+  useEffect(() => {
+    const gap = window.innerWidth - document.documentElement.clientWidth; // keep the layout from shifting when the scrollbar goes
+    const prev = { overflow: document.body.style.overflow, pad: document.body.style.paddingRight };
+    document.body.style.overflow = 'hidden';
+    if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    // Blur the captain page itself (the popup is rendered outside #root, so it stays sharp)
+    const root = document.getElementById('root');
+    root?.style.setProperty('filter', 'blur(7px)');
+    return () => {
+      document.body.style.overflow = prev.overflow;
+      document.body.style.paddingRight = prev.pad;
+      root?.style.removeProperty('filter');
+    };
+  }, []);
 
   useEffect(() => {
     const esc = (e) => e.key === 'Escape' && onClose();
@@ -40,14 +57,11 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
   const [pickMain, pickSub] = split(ride.pickup.address);
   const [dropMain, dropSub] = split(ride.dropoff.address);
 
-  return (
-    <div className="fixed inset-0 z-[1500] animate-fade-in overflow-y-auto bg-ink/30 backdrop-blur-md" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+  return createPortal(
+    <div className="fixed inset-0 z-[1500] animate-fade-in overscroll-contain overflow-y-auto bg-white/50" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="relative mx-auto flex max-w-3xl flex-col px-4 pb-10 pt-4">
         {/* Top bar */}
-        <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow">
-            <Timer size={16} /> {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} <span className="font-normal text-gray-600">left</span>
-          </span>
+        <div className="flex items-center justify-end gap-3">
           <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow hover:bg-brand-light">
             <X size={18} />
           </button>
@@ -59,6 +73,9 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
           <div className="space-y-5 p-5 sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xl font-extrabold"><Car size={22} className="text-brand" /> Passenger Ride Request</h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand">
+                <Timer size={14} /> {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} <span className="font-normal text-gray-600">left</span>
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lavender/60 p-4">
@@ -123,6 +140,7 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
