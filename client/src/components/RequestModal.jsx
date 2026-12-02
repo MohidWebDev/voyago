@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Car, ThumbsUp, Timer, X } from 'lucide-react';
 import { api } from '../api';
 import useCountdown from '../hooks/useCountdown';
-import MapPicker from './MapPicker';
 import { vehicleName } from '../vehicles';
 
 const split = (a) => {
@@ -40,16 +39,9 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
 
   const [pickMain, pickSub] = split(ride.pickup.address);
   const [dropMain, dropSub] = split(ride.dropoff.address);
-  const [plng, plat] = ride.pickup.location.coordinates;
-  const [dlng, dlat] = ride.dropoff.location.coordinates;
 
   return (
-    <div className="fixed inset-0 z-[1500] animate-fade-in overflow-y-auto bg-page">
-      <div className="pointer-events-none fixed inset-0 opacity-40 blur-[2px]">
-        <MapPicker height="100%" zoomControl={false} className="!rounded-none"
-          pickup={{ lat: plat, lng: plng }} dropoff={{ lat: dlat, lng: dlng }} />
-      </div>
-
+    <div className="fixed inset-0 z-[1500] animate-fade-in overflow-y-auto bg-ink/30 backdrop-blur-md" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="relative mx-auto flex max-w-3xl flex-col px-4 pb-10 pt-4">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3">
