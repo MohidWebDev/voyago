@@ -54,9 +54,9 @@ export default function PassengerHistory() {
 
   const exportCsv = () => {
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [['Trip', 'Date', 'Status', 'Pickup', 'Drop-off', 'Distance (km)', 'Fare (PKR)', 'Tip (PKR)', isDriver ? 'Passenger' : 'Captain']];
+    const rows = [['Trip', 'Date', 'Status', 'Pickup', 'Drop-off', 'Distance (km)', 'Fare (PKR)', isDriver ? 'Passenger' : 'Captain']];
     shown.forEach((r) => rows.push([tripCode(r), new Date(r.createdAt).toLocaleString('en-PK'), r.status, r.pickup.address, r.dropoff.address,
-      r.distanceKm, r.finalFare ?? '', r.tip ?? '', (isDriver ? r.passenger : r.driver)?.name ?? '']));
+      r.distanceKm, r.finalFare ?? '', (isDriver ? r.passenger : r.driver)?.name ?? '']));
     const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -201,7 +201,7 @@ export default function PassengerHistory() {
                     <>
                       <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Total Fare</p>
                       <p className="text-3xl font-extrabold text-brand">PKR {r.finalFare}
-                        {r.tip ? <span className="ml-1 text-xs font-normal text-gray-500">(+ PKR {r.tip} tip)</span> : null}</p>
+                        </p>
                       {(r.shareCount || 1) > 1 && (
                         <p className="text-xs text-mint-dark">Shared with {r.shareCount - 1} other passenger{r.shareCount === 2 ? '' : 's'}{r.tripFare ? ` • trip fare PKR ${r.tripFare}` : ''}</p>
                       )}
@@ -232,7 +232,7 @@ export default function PassengerHistory() {
 
               <div className="mt-4 flex flex-wrap justify-end gap-2">
                 {done && (
-                  <button onClick={() => printReceipt(isDriver ? { ...r, driver: { name: user.name, vehicle: user.vehicle } } : r, r.tip || 0)}
+                  <button onClick={() => printReceipt(isDriver ? { ...r, driver: { name: user.name, vehicle: user.vehicle } } : r)}
                     className="flex items-center gap-2 rounded-full bg-lavender px-5 py-2.5 text-sm font-semibold hover:bg-brand-light">
                     <FileText size={15} /> Download Receipt
                   </button>

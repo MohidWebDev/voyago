@@ -39,7 +39,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ## Demo data (after `npm run seed`)
-50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 riders each, 21 rides, fares split equally) and 61 ratings (passengers rating their captains). Run `npm run seed:reset` to wipe the demo data and add it again.
+50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 riders each, 21 rides, fares split equally) and 65 ratings (passengers rating their captains). Run `npm run seed:reset` to wipe the demo data and add it again.
 
 Password for all accounts: `password123`
 
@@ -87,7 +87,7 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | PATCH | `/api/rides/:id/cancel` | passenger | Cancel before the trip starts |
 | PATCH | `/api/rides/:id/status` | driver | `{status}`: `arrived`, `in_progress`, `completed` |
 | PATCH | `/api/rides/:id/driver-cancel` | driver | Cancel before the trip starts |
-| POST | `/api/rides/:id/rate` | passenger | `{stars, comment, tags, tip}`: rate the captain on a completed ride (captains do not rate passengers) |
+| POST | `/api/rides/:id/rate` | passenger | `{stars, comment, tags}`: rate the captain on a completed ride (captains do not rate passengers) |
 | GET / PATCH / DELETE | `/api/profile` | any | Profile with ride count; update name, mobile number (needs current password), saved places; close the account (needs password) |
 | GET | `/api/drivers/me` | driver | Online status |
 | PATCH | `/api/drivers/status` | driver | `{online, lat, lng}` |

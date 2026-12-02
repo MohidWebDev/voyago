@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Banknote, CheckCircle2, ChevronDown, FileText, HandHeart, Info, RotateCcw, Star } from 'lucide-react';
+import { ArrowRight, Banknote, CheckCircle2, ChevronDown, FileText, Info, RotateCcw, Star } from 'lucide-react';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import MapPicker from './MapPicker';
@@ -12,7 +12,6 @@ const TAGS = [
   { id: 'clean', label: 'Clean Vehicle' },
   { id: 'navigation', label: 'Great Navigation' },
 ];
-const TIPS = [30, 50, 100];
 
 export default function RideCompleted({ ride, onFinish, onReturnRide }) {
   const d = ride.driver || {};
@@ -20,8 +19,6 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
   const firstName = (d.name || 'your captain').split(' ')[0];
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState([]);
-  const [tip, setTip] = useState(0);
-  const [custom, setCustom] = useState(false);
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState('');
@@ -29,14 +26,13 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
 
   const [plng, plat] = ride.pickup.location.coordinates;
   const [dlng, dlat] = ride.dropoff.location.coordinates;
-  const total = ride.finalFare + (tip || 0);
   const time = new Date(ride.completedAt || Date.now()).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' });
 
   const submit = async () => {
     setError('');
     setBusy('rate');
     try {
-      await api(`/rides/${ride._id}/rate`, { method: 'POST', body: { stars, comment: note, tags, tip } });
+      await api(`/rides/${ride._id}/rate`, { method: 'POST', body: { stars, comment: note, tags } });
       onFinish('Thank you! Your rating has been submitted.');
     } catch (e) { setError(e.message); setBusy(''); }
   };
@@ -60,7 +56,7 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
             </p>
           </div>
         </div>
-        <button onClick={() => printReceipt(ride, tip)}
+        <button onClick={() => printReceipt(ride)}
           className="flex items-center gap-2 rounded-full bg-lavender px-5 py-3 text-sm font-semibold text-brand hover:bg-brand-light">
           <FileText size={16} /> Download Receipt
         </button>
@@ -77,7 +73,7 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
               </div>
               <p className="mt-2 text-brand"><span className="text-lg font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
               <p className="mt-2 text-sm text-gray-700">
-                Please pay <b>PKR {total}</b>{tip > 0 && <> (fare + PKR {tip} tip)</>} to <b className="text-brand">Captain {d.name}</b>.
+                Please pay <b>PKR {ride.finalFare}</b> to <b className="text-brand">Captain {d.name}</b>.
               </p>
             </div>
 
@@ -97,9 +93,8 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
                   <p className="flex justify-between"><span>Fixed fare</span><span>PKR {ride.offeredFare}</span></p>
                 )}
                 <p className="flex justify-between"><span>Distance</span><span>{ride.distanceKm} km</span></p>
-                {tip > 0 && <p className="flex justify-between"><span>Tip</span><span>PKR {tip}</span></p>}
                 <p className="flex justify-between border-t pt-2 text-base font-extrabold text-ink">
-                  <span>Total Due</span><span className="text-brand">PKR {total}</span>
+                  <span>Total Due</span><span className="text-brand">PKR {ride.finalFare}</span>
                 </p>
               </div>
             )}
@@ -149,28 +144,6 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
             ))}
           </div>
 
-          <div className="mt-6 rounded-2xl bg-lavender/60 p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              <HandHeart size={18} className="text-brand" /> Add a Tip for Captain {firstName} <span className="font-normal text-gray-500">(100% goes to driver)</span>
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {TIPS.map((n) => (
-                <button key={n} type="button" onClick={() => { setCustom(false); setTip(tip === n ? 0 : n); }}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold ${!custom && tip === n ? 'bg-brand text-white' : 'bg-white hover:bg-brand-light'}`}>
-                  +Rs. {n}
-                </button>
-              ))}
-              {custom ? (
-                <input type="number" min="0" max="5000" autoFocus placeholder="Rs." value={tip || ''}
-                  onChange={(e) => setTip(Math.max(0, Math.min(5000, Number(e.target.value) || 0)))}
-                  className="w-24 rounded-full bg-white px-4 py-2 text-sm outline-none ring-1 ring-brand" />
-              ) : (
-                <button type="button" onClick={() => { setCustom(true); setTip(0); }}
-                  className="rounded-full bg-white px-4 py-2 text-sm font-semibold hover:bg-brand-light">Custom Tip</button>
-              )}
-            </div>
-          </div>
-
           <label htmlFor="note" className="mt-6 block text-sm font-semibold">Leave a note for Capt. {firstName} <span className="font-normal text-gray-500">(optional)</span></label>
           <textarea id="note" rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder={`Share your experience with Captain ${firstName}... (e.g. Felt very safe, peaceful journey!)`}
@@ -195,8 +168,6 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
             className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-brand shadow-sm hover:bg-brand-light">
             <RotateCcw size={16} /> Book Return Ride
           </button>
-          <button onClick={() => onFinish('')}
-            className="rounded-full bg-white px-5 py-3 text-sm font-semibold shadow-sm hover:bg-brand-light">Return to Home</button>
         </div>
       </div>
     </div>

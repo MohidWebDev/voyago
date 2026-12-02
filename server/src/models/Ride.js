@@ -31,7 +31,6 @@ const rideSchema = new mongoose.Schema(
     completedAt: Date,
     cancelledBy: { type: String, enum: ['passenger', 'driver', 'system'] },
     expiresAt: Date, // end of the window in which captains can respond
-    tip: Number, // optional cash tip the passenger promised the captain
     closedAt: Date, // the captain closed the finished trip screen (shared trips stay on her screen until then)
     startPin: { type: String, select: false }, // 4-digit code the passenger gives the captain to start the ride
     pinAttempts: { type: Number, default: 0 },

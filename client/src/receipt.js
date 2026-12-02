@@ -4,7 +4,7 @@ const esc = (s) =>
 export const tripCode = (ride) => `VY-${String(ride._id).slice(-4).toUpperCase()}`;
 
 // Opens a printable receipt; the browser's print dialog can also save it as a PDF
-export function printReceipt(ride, tip = 0) {
+export function printReceipt(ride) {
   const d = ride.driver || {};
   const v = d.vehicle || {};
   const when = new Date(ride.completedAt || Date.now()).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
@@ -24,8 +24,7 @@ ${row('Vehicle', [v.model, v.number].filter(Boolean).join(' • '))}
 ${(ride.shareCount || 1) > 1 ? row('Shared ride', `${ride.shareCount} riders`) : ''}
 ${(ride.shareCount || 1) > 1 && ride.tripFare ? row('Trip fare', `PKR ${ride.tripFare}`) : ''}
 ${row((ride.shareCount || 1) > 1 ? 'Your share' : 'Fare', `PKR ${ride.finalFare}`)}
-${tip > 0 ? row('Tip', `PKR ${tip}`) : ''}
-<tr class="total"><td>Total</td><td style="text-align:right">PKR ${ride.finalFare + (tip || 0)}</td></tr>
+<tr class="total"><td>Total</td><td style="text-align:right">PKR ${ride.finalFare}</td></tr>
 </table></body></html>`;
   const w = window.open('', '_blank');
   if (!w) return;

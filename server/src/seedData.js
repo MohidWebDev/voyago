@@ -152,7 +152,6 @@ export function buildData(hashedPassword) {
         driver: driver._id, finalFare: agreed, startedAt: started, completedAt: completed, updatedAt: completed,
         closedAt: completed,
       });
-      if (rnd() < 0.3) ride.tip = pick([30, 50, 100]);
       // most passengers rate their captain
       if (rnd() < 0.85) {
         const stars = starsDraw();

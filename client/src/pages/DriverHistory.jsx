@@ -54,9 +54,9 @@ export default function DriverHistory() {
 
   const exportCsv = () => {
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [['Trip', 'Date', 'Status', 'Pickup', 'Drop-off', 'Distance (km)', 'Fare (PKR)', 'Tip (PKR)', 'Passenger']];
+    const rows = [['Trip', 'Date', 'Status', 'Pickup', 'Drop-off', 'Distance (km)', 'Fare (PKR)', 'Passenger']];
     shown.forEach((r) => rows.push([tripCode(r), new Date(r.createdAt).toLocaleString('en-PK'), r.status, r.pickup.address,
-      r.dropoff.address, r.distanceKm, r.finalFare ?? '', r.tip ?? '', r.passenger?.name ?? '']));
+      r.dropoff.address, r.distanceKm, r.finalFare ?? '', r.passenger?.name ?? '']));
     const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -134,7 +134,7 @@ export default function DriverHistory() {
           const [dm, ds] = split(r.dropoff.address);
           const by = r.cancelledBy === 'driver' ? 'You' : r.cancelledBy === 'passenger' ? 'Passenger' : null;
           const waited = Math.max(1, Math.round((new Date(r.updatedAt) - new Date(r.createdAt)) / 60000));
-          const payout = (r.finalFare || 0) + (r.tip || 0);
+          const payout = r.finalFare || 0;
           return (
             <div key={r._id} className="card-hover rounded-[2rem] bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -207,7 +207,7 @@ export default function DriverHistory() {
                     {done ? (
                       <>
                         <p className="mt-1 flex items-center gap-1.5 font-semibold text-mint-dark"><ShieldCheck size={15} /> Fare credited</p>
-                        <p className="mt-1 text-xs text-gray-600">No platform deduction applied. You keep 100% of the fare{r.tip ? ` plus PKR ${r.tip} tip` : ''}.</p>
+                        <p className="mt-1 text-xs text-gray-600">No platform deduction applied. You keep 100% of the fare.</p>
                       </>
                     ) : (
                       <p className="mt-1 text-xs text-gray-600">This ride was cancelled before the trip started.</p>
@@ -215,7 +215,7 @@ export default function DriverHistory() {
                   </div>
                   <div className="mt-4 space-y-2">
                     {done && (
-                      <button onClick={() => printReceipt({ ...r, driver: { name: user.name, vehicle: user.vehicle } }, r.tip || 0)}
+                      <button onClick={() => printReceipt({ ...r, driver: { name: user.name, vehicle: user.vehicle } })}
                         className="flex w-full items-center justify-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-bold text-white hover:bg-brand-dark">
                         <FileText size={15} /> View Trip Waybill
                       </button>
