@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MapPin, ShieldCheck } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Logo from "./Logo";
 import { useAuth } from "../context/AuthContext";
 import useSectionNav from "../hooks/useSectionNav";
@@ -42,24 +42,11 @@ export default function SiteFooter() {
       <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-12 sm:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           {/* Brand */}
-          <div className="max-w-sm">
+          <div className="max-w-sm md:col-span-2 lg:col-span-1">
             <Logo />
             <p className="mt-4 text-sm text-gray-600">
               Safe, dignified rides in Pakistan, driven by women and booked by
               women.
-            </p>
-            <p className="mt-4 flex items-start gap-3 rounded-2xl bg-white/70 p-3 text-xs text-gray-600 ring-1 ring-brand/10">
-              <ShieldCheck
-                size={20}
-                className="mt-0.5 shrink-0 text-mint-dark"
-              />
-              <span>
-                <b className="block text-ink">
-                  100% Women-Driven
-                </b>
-                Monitored trips with continuous 24/7 National Emergency Command
-                Link
-              </span>
             </p>
           </div>
 

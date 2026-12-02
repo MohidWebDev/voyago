@@ -137,7 +137,7 @@ export default function PassengerProfile() {
           <button onClick={() => navigate(-1)} aria-label="Go back"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-light"><ArrowLeft size={18} /></button>
           <div>
-            <h1 className="text-3xl font-extrabold sm:text-4xl">Passenger Profile</h1>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">Your Profile</h1>
           </div>
         </div>
 
