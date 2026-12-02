@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import App from './App';
+import { ConfirmProvider } from './components/ConfirmDialog';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 
@@ -12,7 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AuthProvider>
         <SocketProvider>
-          <ErrorBoundary><App /></ErrorBoundary>
+          <ConfirmProvider><ErrorBoundary><App /></ErrorBoundary></ConfirmProvider>
         </SocketProvider>
       </AuthProvider>
     </BrowserRouter>

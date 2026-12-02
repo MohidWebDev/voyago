@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import SiteFooter from "../components/SiteFooter";
@@ -15,6 +15,8 @@ export default function PassengerDashboard() {
   const [completed, setCompleted] = useState(null); // finished ride shown on the summary / rating page
   const [draft, setDraft] = useState(null); // route + vehicle chosen on the booking screen
   const [step, setStep] = useState("route"); // 'route' -> 'offer'
+  const draftRef = useRef(null); // latest draft, so socket updates can keep the chosen route
+  draftRef.current = draft;
   const location = useLocation();
   const navState = location.state;
   const navigate = useNavigate();
@@ -39,6 +41,16 @@ export default function PassengerDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
+  // After a request ends without a trip (cancelled, expired, or the captain cancelled) the
+  // passenger returns to the ride options with her route intact. If the route was lost (for
+  // example after a page reload) it is rebuilt from the ride and the booking screen is shown.
+  const backToRideOptions = useCallback((r) => {
+    if (draftRef.current?.estimate) return setStep("offer");
+    const pt = (p) => ({ address: p.address, lat: p.location.coordinates[1], lng: p.location.coordinates[0] });
+    setDraft({ pickup: pt(r.pickup), dropoff: pt(r.dropoff), vehicle: r.vehicleType });
+    setStep("route");
+  }, []);
+
   const handleChange = useCallback((r) => {
     if (r.status === "cancelled") {
       setNotice(
@@ -49,15 +61,14 @@ export default function PassengerDashboard() {
             : "Your ride was cancelled.",
       );
       setRide(null);
-      setDraft(null);
-      setStep("route");
+      backToRideOptions(r);
     } else if (r.status === "completed") {
       setCompleted(r);
       setRide(null);
       setDraft(null);
       setStep("route");
     } else setRide(r);
-  }, []);
+  }, [backToRideOptions]);
 
   // Once a captain is assigned the ride screen takes over the whole page (own status banner)
   const assigned = ride && ride.status !== "requested";
@@ -107,13 +118,14 @@ export default function PassengerDashboard() {
                 ride={ride}
                 onChange={handleChange}
                 onBack={() => {
+                  const r = ride;
                   setRide(null);
-                  setStep(draft ? "offer" : "route");
+                  backToRideOptions(r);
                 }}
                 onCancelled={() => {
+                  const r = ride;
                   setRide(null);
-                  setDraft(null);
-                  setStep("route");
+                  backToRideOptions(r);
                   setNotice("Your ride was cancelled.");
                 }}
               />

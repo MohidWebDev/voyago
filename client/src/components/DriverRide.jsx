@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useConfirm } from './ConfirmDialog';
 import { Banknote, Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, X, Car, LocateFixed, ExternalLink } from 'lucide-react';
 import { api } from '../api';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
@@ -22,6 +23,7 @@ const ACTION = {
 const CHIP = { accepted: 'Heading to Pickup', arrived: 'Waiting at Pickup', in_progress: 'On Trip' };
 
 export default function DriverRide({ ride, myPos, onChange }) {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const [map, setMap] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,7 @@ export default function DriverRide({ ride, myPos, onChange }) {
 
   const advance = () =>
     run(async () => {
-      if (next.status === 'completed' && !window.confirm(`Complete the ride and collect Rs ${ride.finalFare}?`)) return ride;
+      if (next.status === 'completed' && !(await confirm({ title: 'Complete this ride?', message: `Collect Rs ${ride.finalFare} in cash from the passenger.`, confirmText: 'Complete Ride', cancelText: 'Not Yet' }))) return ride;
       const body = { status: next.status };
       if (next.status === 'in_progress') body.pin = pin;
       try {
@@ -66,7 +68,7 @@ export default function DriverRide({ ride, myPos, onChange }) {
 
   const cancel = () =>
     run(async () => {
-      if (!window.confirm('Cancel this ride?')) return ride;
+      if (!(await confirm({ title: 'Cancel this ride?', message: 'The passenger will be told you cancelled.', confirmText: 'Cancel Ride', cancelText: 'Keep Ride', danger: true }))) return ride;
       const d = await api(`/rides/${ride._id}/driver-cancel`, { method: 'PATCH' });
       return d.ride;
     });

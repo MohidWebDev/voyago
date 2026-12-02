@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useConfirm } from './ConfirmDialog';
 import {
   Banknote, Check, Clock, ExternalLink, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, Users, X, Car,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ const ACTIVE = ['accepted', 'arrived', 'in_progress'];
 
 // One passenger on the trip, with the controls for her stage
 function RiderCard({ ride, count, onChange }) {
+  const confirm = useConfirm();
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -41,8 +43,14 @@ function RiderCard({ ride, count, onChange }) {
     try { await fn(); await onChange(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   const setStatus = (status, extra = {}) => run(() => api(`/rides/${ride._id}/status`, { method: 'PATCH', body: { status, ...extra } }).then(() => setPin('')));
-  const cancel = () => window.confirm(`Cancel ${first(p.name)}'s ride?`) && run(() => api(`/rides/${ride._id}/driver-cancel`, { method: 'PATCH' }));
-  const drop = () => window.confirm(`Drop off ${first(p.name)} and collect Rs ${ride.finalFare}?`) && setStatus('completed');
+  const cancel = async () => {
+    const yes = await confirm({ title: `Cancel ${first(p.name)}'s ride?`, message: 'She will be told you cancelled and her seat will be freed.', confirmText: 'Cancel Ride', cancelText: 'Keep Ride', danger: true });
+    if (yes) run(() => api(`/rides/${ride._id}/driver-cancel`, { method: 'PATCH' }));
+  };
+  const drop = async () => {
+    const yes = await confirm({ title: `Drop off ${first(p.name)}?`, message: `Collect Rs ${ride.finalFare} in cash from her.`, confirmText: 'Drop Off', cancelText: 'Not Yet' });
+    if (yes) setStatus('completed');
+  };
   const collect = () => run(() => api(`/rides/${ride._id}/collected`, { method: 'POST' }));
 
   return (

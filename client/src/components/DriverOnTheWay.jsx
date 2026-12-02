@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useConfirm } from './ConfirmDialog';
 import { Check, Phone, Route as RouteIcon, ShieldCheck, Share2, Shield, Clock, X, Copy, Users } from 'lucide-react';
 import { api } from '../api';
 import { vehicleIcon, vehicleName } from '../vehicles';
@@ -10,6 +11,7 @@ import MapControls from './MapControls';
 const short = (a) => a.split(',').slice(0, 2).join(',');
 
 export default function DriverOnTheWay({ ride, driverPos, onChange }) {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const contact = user.emergencyContact?.phone && user.emergencyContact.autoShare !== false ? user.emergencyContact : null;
   const [map, setMap] = useState(null);
@@ -75,7 +77,8 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   };
 
   const cancel = async () => {
-    if (!window.confirm('Cancel this ride?')) return;
+    const yes = await confirm({ title: 'Cancel this ride?', message: 'Your captain is already on the way. You can request a new ride afterwards.', confirmText: 'Cancel Ride', cancelText: 'Keep Ride', danger: true });
+    if (!yes) return;
     setBusy(true);
     try {
       const res = await api(`/rides/${ride._id}/cancel`, { method: 'PATCH' });

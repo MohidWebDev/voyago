@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useConfirm } from './ConfirmDialog';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, CircleCheck, KeyRound, Mic, Navigation, Radar, Share2, ShieldCheck, Timer,
 } from 'lucide-react';
@@ -33,8 +35,17 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
   const pickup = { lat: plat, lng: plng };
   const dropoff = { lat: dlat, lng: dlng };
 
-  const cancel = async (msg, after) => {
-    if (!window.confirm(msg)) return;
+  const confirm = useConfirm();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const asking = useRef(false);
+
+  const cancel = async (options, after) => {
+    if (asking.current) return;
+    asking.current = true;
+    const yes = await confirm({ confirmText: 'Cancel Request', cancelText: 'Keep Waiting', danger: true, ...options });
+    asking.current = false;
+    if (!yes) return false;
     setBusy(true);
     try {
       await api(`/rides/${ride._id}/cancel`, { method: 'PATCH' });
@@ -42,11 +53,25 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
     } catch (e) { setError(e.message); setBusy(false); }
   };
 
+  const goBack = () => cancel(
+    { title: 'Back to ride options?', message: 'This cancels your request to nearby captains. Your route stays, so you can pick a different ride.', confirmText: 'Yes, Cancel Request' },
+    onBack
+  );
+
+  // The browser's back button asks the same question instead of silently leaving the page
+  useEffect(() => {
+    const keep = () => navigate(pathname, { state: { step: 'offer' } });
+    keep(); // put a step in front, so "back" lands here first
+    const onPop = () => { if (!asking.current) { keep(); goBack(); } };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div>
       {/* Top bar */}
       <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
-        <button onClick={() => cancel('Cancel this request and go back to ride options?', onBack)} disabled={busy}
+        <button onClick={goBack} disabled={busy}
           className="flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-brand shadow-sm hover:bg-brand-light">
           <ArrowLeft size={16} /> Back to Ride Options
         </button>
@@ -78,7 +103,7 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
                   <Timer size={13} /> <b className="font-mono">{text}</b> remaining until request expires
                 </p>
               </div>
-              <button onClick={() => cancel('Cancel this ride request?', onCancelled)} disabled={busy}
+              <button onClick={() => cancel({ title: 'Cancel this request?', message: 'Nearby captains will stop seeing it. You can book again from the ride options.' }, onCancelled)} disabled={busy}
                 className="rounded-full bg-lavender px-5 py-3 text-sm font-semibold hover:bg-red-50 hover:text-red-600 disabled:opacity-60">
                 Cancel
               </button>
