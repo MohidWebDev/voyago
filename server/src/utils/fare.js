@@ -10,8 +10,8 @@ const RATES = {
 
 export const VEHICLE_TYPES = Object.keys(RATES);
 
-// Straight-line distance, scaled by 1.3 to approximate road distance.
-export function distanceKm([lng1, lat1], [lng2, lat2]) {
+// Real straight-line (great-circle) distance in km between two [lng, lat] points.
+export function straightKm([lng1, lat1], [lng2, lat2]) {
   const toRad = (d) => (d * Math.PI) / 180;
   const R = 6371;
   const dLat = toRad(lat2 - lat1);
@@ -19,8 +19,12 @@ export function distanceKm([lng1, lat1], [lng2, lat2]) {
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  const straight = 2 * R * Math.asin(Math.sqrt(a));
-  return Math.round(straight * 1.3 * 10) / 10;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+// Trip distance used for pricing: straight line scaled by 1.3 to approximate road distance.
+export function distanceKm(a, b) {
+  return Math.round(straightKm(a, b) * 1.3 * 10) / 10;
 }
 
 export function suggestFare(vehicleType, km) {

@@ -3,6 +3,7 @@ import { emitToUser, emitToDrivers } from '../socket.js';
 import { findNearbyDrivers } from '../utils/nearby.js';
 import { expireStale, newExpiry } from '../utils/expiry.js';
 import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
+import { canShare } from '../utils/sharing.js';
 
 const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
 const PEOPLE = [
@@ -36,7 +37,7 @@ export const estimate = (req, res) => {
 };
 
 export const createRide = async (req, res) => {
-  const { pickup, dropoff, vehicleType } = req.body; // any fare sent by the client is ignored
+  const { pickup, dropoff, vehicleType, allowSharing } = req.body; // any fare sent by the client is ignored
   if (!validPoint(pickup) || !validPoint(dropoff))
     return res.status(400).json({ message: 'Valid pickup and dropoff are required' });
   if (!VEHICLE_TYPES.includes(vehicleType))
@@ -59,6 +60,8 @@ export const createRide = async (req, res) => {
     distanceKm: km,
     suggestedFare: fare,
     offeredFare: fare,
+    // Others may join and split the fare unless she opts out (never for bikes, which carry one rider)
+    shareable: canShare(vehicleType) && allowSharing !== false,
     expiresAt: newExpiry(),
   });
   // Let nearby online drivers with a matching vehicle know

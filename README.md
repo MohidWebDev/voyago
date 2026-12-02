@@ -99,6 +99,13 @@ All routes except register/login need `Authorization: Bearer <token>`.
 
 Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `ride:updated`, `ride:cancelled`, `driver:location`; drivers emit `driver:location`.
 
+## Shared rides (in progress)
+Passengers heading to the same place can share one captain and split the fare.
+- **Trip:** the first passenger's accepted ride creates a trip. Her fare is the trip's base fare, and her pickup and drop-off are its anchors.
+- **Who can join:** a passenger whose pickup is within 1 km of the first pickup and whose drop-off is within 1 km of the first drop-off, if a seat is free (car and Comfort 4, rickshaw 3, bikes never share) and the captain is within 1 km of her pickup. Passengers can opt out when booking.
+- **Fare split:** when the captain starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest riders paying the spare rupee (Rs. 550 between 3 riders is 184 + 183 + 183).
+- The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
+
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.
 - Fares are suggestions based on straight-line distance × 1.3; there is no turn-by-turn routing.
