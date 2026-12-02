@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Car, ShieldCheck, ThumbsUp, Timer, X } from 'lucide-react';
+import { Car, ThumbsUp, Timer, X } from 'lucide-react';
 import { api } from '../api';
 import useCountdown from '../hooks/useCountdown';
 import MapPicker from './MapPicker';
@@ -53,17 +53,12 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
       <div className="relative mx-auto flex max-w-3xl flex-col px-4 pb-10 pt-4">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-brand" /> Incoming Request • Review &amp; Accept
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow">
+            <Timer size={16} /> {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} <span className="font-normal text-gray-600">left</span>
           </span>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow">
-              <Timer size={16} /> {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} <span className="font-normal text-gray-600">left</span>
-            </span>
-            <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow hover:bg-brand-light">
-              <X size={18} />
-            </button>
-          </div>
+          <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow hover:bg-brand-light">
+            <X size={18} />
+          </button>
         </div>
 
         {/* Card */}
@@ -72,9 +67,6 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
           <div className="space-y-5 p-5 sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xl font-extrabold"><Car size={22} className="text-brand" /> Passenger Ride Request</h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold text-mint-dark">
-                <ShieldCheck size={13} /> Women-Only Transit
-              </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lavender/60 p-4">
