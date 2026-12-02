@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Banknote, CalendarDays, CircleCheck, Navigation, Power, ShieldCheck, Trophy } from 'lucide-react';
+import { Banknote, CalendarDays, CircleCheck, Navigation, Power, Trophy } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import RequestCard from '../components/RequestCard';
@@ -161,7 +161,6 @@ export default function DriverDashboard() {
   const v = user.vehicle || {};
   const visible = requests.filter((r) => !dismissed.includes(r._id));
   const opened = requests.find((r) => r._id === openId);
-  const avg = earnings?.week.rides ? Math.round(earnings.week.amount / earnings.week.rides) : 0;
 
   return (
     <div className="min-h-screen">
@@ -229,9 +228,9 @@ export default function DriverDashboard() {
         {/* Earnings */}
         <div className="grid gap-4 md:grid-cols-3">
           <Stat label="Today's Earnings" value={rs(earnings?.today.amount)} icon={Banknote} tone="bg-brand-light text-brand"
-            sub={`${earnings?.today.rides ?? 0} Trip${earnings?.today.rides === 1 ? '' : 's'} Done`} />
+            sub={`${earnings?.today.rides ?? 0} Trip${earnings?.today.rides === 1 ? '' : 's'} Completed`} />
           <Stat label="Past 7 Days" value={rs(earnings?.week.amount)} icon={CalendarDays} tone="bg-mint text-mint-dark"
-            sub={`${earnings?.week.rides ?? 0} Trips Completed${avg ? ` • Avg. PKR ${avg}` : ''}`} />
+            sub={`${earnings?.week.rides ?? 0} Trips Completed`} />
           <Stat label="Total Milestone" value={rs(earnings?.total.amount)} icon={Trophy} tone="bg-lavender text-indigo-700"
             sub={`${earnings?.total.rides ?? 0} Trips Completed`} />
         </div>
@@ -259,7 +258,7 @@ export default function DriverDashboard() {
               )}
             </div>
 
-            {/* Map + safety */}
+            {/* Map */}
             <div className="min-w-0 space-y-4">
               <div className="rounded-[2rem] bg-white p-5 shadow-sm">
                 <p className="mb-3 flex items-center justify-between font-extrabold">
@@ -270,24 +269,6 @@ export default function DriverDashboard() {
                     lat: r.pickup.location.coordinates[1], lng: r.pickup.location.coordinates[0],
                     label: (r.passenger?.name || '').split(' ')[0],
                   }))} fitKey={visible.length} />
-              </div>
-
-              <div className="rounded-[2rem] bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-mint text-mint-dark"><ShieldCheck size={20} /></span>
-                  <div>
-                    <p className="text-lg font-extrabold">Captain SafeGuard™</p>
-                    <p className="text-xs text-gray-500">Women Safety Protocols Active</p>
-                  </div>
-                </div>
-                <ul className="mt-4 space-y-3 text-sm text-gray-700">
-                  <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
-                    <span><b>Strictly Women-Only:</b> You will only ever be matched with female passengers.</span></li>
-                  <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
-                    <span><b>Real-Time Route Escort:</b> Punjab Safe City &amp; Voyago Command Center monitor route deviations automatically.</span></li>
-                  <li className="flex gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-mint-dark" />
-                    <span><b>Panic Button:</b> One-tap silently dispatches emergency police units directly to your vehicle coordinate.</span></li>
-                </ul>
               </div>
             </div>
         </div>

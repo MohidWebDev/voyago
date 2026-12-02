@@ -3,11 +3,6 @@ import { Route as RouteIcon, Users, X } from 'lucide-react';
 import { api } from '../api';
 import { vehicleName } from '../vehicles';
 
-const shortName = (n = '') => {
-  const p = n.trim().split(/\s+/);
-  return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0];
-};
-
 export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,7 +35,7 @@ export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
           {(ride.passenger?.name || '?')[0]}
         </span>
         <div>
-          <p className="font-extrabold">{shortName(ride.passenger?.name)}</p>
+          <p className="font-extrabold">{ride.passenger?.name}</p>
           <p className="text-xs text-gray-500">
             {ride.passengerRides} completed ride{ride.passengerRides === 1 ? '' : 's'} • {ride.pickupDistanceKm} km from you
           </p>
