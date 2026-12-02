@@ -97,17 +97,26 @@ export default function DriverDashboard() {
   // Share GPS position while online
   useEffect(() => {
     if (!online || !socket || !navigator.geolocation) return;
+    let last = null;
+    const send = () => {
+      if (!last) return;
+      lastSent.current = Date.now();
+      socket.emit('driver:location', last);
+    };
     const id = navigator.geolocation.watchPosition(
       (p) => {
         setMyPos({ lat: p.coords.latitude, lng: p.coords.longitude, speed: p.coords.speed });
-        if (Date.now() - lastSent.current < 5000) return;
-        lastSent.current = Date.now();
-        socket.emit('driver:location', { lat: p.coords.latitude, lng: p.coords.longitude });
+        last = { lat: p.coords.latitude, lng: p.coords.longitude };
+        if (Date.now() - lastSent.current >= 5000) send();
       },
       () => {},
       { enableHighAccuracy: true }
     );
-    return () => navigator.geolocation.clearWatch(id);
+    // A browser only reports a position when it changes. A parked or desktop device would go quiet and
+    // the server would treat her position as stale (so she could not be matched with passengers to
+    // share a trip), so the last known position is re-sent regularly.
+    const beat = setInterval(send, 20000);
+    return () => { navigator.geolocation.clearWatch(id); clearInterval(beat); };
   }, [online, socket]);
 
   useSocketEvents({
