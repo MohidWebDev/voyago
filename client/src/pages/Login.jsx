@@ -53,7 +53,7 @@ export default function Login() {
               <h1 className="text-3xl font-extrabold sm:text-4xl">Welcome Back</h1>
               <p className="mt-2 max-w-lg text-sm text-gray-600">
                 Log in to your secure Voyago sanctuary. Reserved exclusively for women passengers and
-                certified female captains across Pakistan.
+                female captains across Pakistan.
               </p>
 
               <RoleSwitch value={role} onChange={(r) => { setRole(r); setError(''); }} className="mt-6" />
