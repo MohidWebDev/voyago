@@ -54,7 +54,7 @@ Password for all accounts: `password123`
 ## Trying a full ride
 1. Open the app in two browser windows (one normal, one incognito). Log in as a passenger in one and a driver in the other.
 2. **Driver:** click **Go online** and allow location access. In Chrome DevTools → Sensors you can set a fake location (for example Lahore: 31.5204, 74.3587).
-3. **Passenger:** set a pickup within 5 km of the rider and a destination, choose the rider's category (Economy, Comfort, Rickshaw or Bike/Scooty) and click **Find a Driver**.
+3. **Passenger:** set a pickup within 5 km of the rider and a destination, choose the rider's category (Economy, Comfort, Rickshaw or Bike/Scooty) and click **Find a Rider**.
 4. **Rider:** the request appears with its fixed fare. Click **Accept Ride**; the passenger is assigned immediately.
 5. **Rider:** use *I've arrived* → *Start ride* (needs the passenger's PIN) → *Complete ride*.
 6. The passenger can rate the rider, and both see the ride in **History**.
@@ -119,7 +119,7 @@ Passengers heading to the same place can share one rider and split the fare.
 ### Walk-through: 2 passengers + 1 rider
 Use three browser windows (one normal, two incognito or separate profiles, since the login is stored per browser) and the demo accounts above (password `password123`). The rider must be a **car** (03002222222); bikes never share.
 1. **Rider:** log in as 03002222222, click **Go online**, allow location. Use DevTools → Sensors to set a location near where the passengers will book (the rider must be within 1 km of the second pickup, and her position must be under 2 minutes old, so keep the page open).
-2. **Passenger 1** (03001111111): choose pickup and drop-off on the map, pick **Economy**, leave "Share this ride" on, **Find a Driver**.
+2. **Passenger 1** (03001111111): choose pickup and drop-off on the map, pick **Economy**, leave "Share this ride" on, **Find a Rider**.
 3. **Rider:** the request appears. **Accept Ride**. Passenger 1 sees her fare (for example Rs. 550) and the rider.
 4. **Passenger 2** (03001111112): book **Economy** with pickup within 1 km of passenger 1's pickup and drop-off within 1 km of her drop-off.
 5. **Rider:** the trip screen shows a "Passengers who can share this trip" card with passenger 2's estimated share. **Add to My Trip**.

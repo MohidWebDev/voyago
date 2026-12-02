@@ -75,7 +75,7 @@ export default function DriverHistory() {
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-brand">Driver Ledger &amp; Earnings Archive</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-brand">Rider Ledger &amp; Earnings Archive</p>
             <h1 className="text-3xl font-extrabold sm:text-4xl">Rider Ride History &amp; Earnings</h1>
             <p className="mt-1 max-w-xl text-sm text-gray-600">
               Complete record of your completed journeys, earned fares and passenger ratings.

@@ -106,7 +106,7 @@ export default function PassengerHistory() {
           <div className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
             <label className="flex min-w-[12rem] flex-1 items-center gap-2 rounded-full bg-lavender/70 px-4 py-2.5 text-sm sm:max-w-sm">
               <Search size={16} className="text-gray-400" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search by route, ${isDriver ? 'passenger' : 'driver'}, or Trip ID...`}
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search by route, ${isDriver ? 'passenger' : 'rider'}, or Trip ID...`}
                 className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-gray-400" />
             </label>
             <span className="relative">

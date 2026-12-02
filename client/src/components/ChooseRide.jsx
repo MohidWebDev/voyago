@@ -101,7 +101,7 @@ export default function ChooseRide({ draft, onCreated }) {
             })}
           </div>
 
-          {/* Find a driver */}
+          {/* Find a rider */}
           <div className="rounded-2xl bg-white p-5 shadow-sm">
             {/* Share the ride and split the fare */}
             <div className={`mb-4 flex items-start gap-3 rounded-2xl p-4 ${canShare ? "bg-lavender/60" : "bg-gray-50"}`}>
@@ -144,7 +144,7 @@ export default function ChooseRide({ draft, onCreated }) {
                 "Requesting…"
               ) : (
                 <>
-                  Find a Driver <ArrowRight size={18} />
+                  Find a Rider <ArrowRight size={18} />
                 </>
               )}
             </button>
