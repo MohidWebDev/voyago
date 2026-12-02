@@ -4,6 +4,7 @@ import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
 import RequestCard from '../components/RequestCard';
 import RequestModal from '../components/RequestModal';
+import SharedRequests from '../components/SharedRequests';
 import DriverRide from '../components/DriverRide';
 import DriverRideCompleted from '../components/DriverRideCompleted';
 import MapPicker from '../components/MapPicker';
@@ -156,7 +157,12 @@ export default function DriverDashboard() {
         <DriverRideCompleted ride={completed} earnings={earnings}
           onFinish={(msg) => { setCompleted(null); setNotice(msg); loadRequests(); }} />
       ) : activeRide ? (
-        <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
+        <>
+          <SharedRequests requests={visible.filter((r) => r.sharedMatch)}
+            onAccepted={() => { loadActive(); loadRequests(); }}
+            onOpen={setOpenId} onDismiss={(id) => setDismissed((d) => [...d, id])} />
+          <DriverRide ride={activeRide} myPos={myPos} onChange={handleRideChange} />
+        </>
       ) : (
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
         {/* Profile + online toggle */}

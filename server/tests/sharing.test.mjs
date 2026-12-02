@@ -47,12 +47,13 @@ ok('radius: default is 1 km', SHARE_RADIUS_KM === 1);
 const D = [74.4072, 31.4721]; // DHA Phase 5
 const dEast = (km) => [D[0] + km / (111.32 * Math.cos((D[1] * Math.PI) / 180)), D[1]];
 const trip = { shareable: true, status: 'active', vehicleType: 'car', anchorPickup: P, anchorDropoff: D };
-const req = { vehicleType: 'car', pickup: eastKm(0.5), dropoff: dEast(0.6) };
+const req = { vehicleType: 'car', shareable: true, pickup: eastKm(0.5), dropoff: dEast(0.6) };
 const join = (over = {}) => checkJoin({ trip: { ...trip, ...(over.trip || {}) }, seatsTaken: over.seatsTaken ?? 1, request: { ...req, ...(over.request || {}) }, driverLocation: 'driverLocation' in over ? over.driverLocation : eastKm(0.4) });
 const reason = (over) => { const r = join(over); return r.ok ? 'ok' : r.reason; };
 ok('join: nearby rider on a matching trip is allowed', reason({}) === 'ok');
 ok('join: no trip / finished trip -> trip_closed', checkJoin({ trip: null, seatsTaken: 0, request: req, driverLocation: P }).reason === 'trip_closed' && reason({ trip: { status: 'completed' } }) === 'trip_closed' && reason({ trip: { status: 'cancelled' } }) === 'trip_closed');
 ok('join: first passenger opted out -> not_shareable', reason({ trip: { shareable: false } }) === 'not_shareable');
+ok('join: passenger who did not opt in to sharing -> rider_not_sharing', reason({ request: { shareable: false } }) === 'rider_not_sharing' && reason({ request: { shareable: undefined } }) === 'rider_not_sharing');
 ok('join: different vehicle category -> wrong_category', reason({ request: { vehicleType: 'comfort' } }) === 'wrong_category');
 ok('join: all seats taken -> full', reason({ seatsTaken: 4 }) === 'full' && reason({ seatsTaken: 3 }) === 'ok');
 ok('join: rickshaw has 3 seats', reason({ trip: { vehicleType: 'rickshaw' }, request: { vehicleType: 'rickshaw' }, seatsTaken: 3 }) === 'full' && reason({ trip: { vehicleType: 'rickshaw' }, request: { vehicleType: 'rickshaw' }, seatsTaken: 2 }) === 'ok');

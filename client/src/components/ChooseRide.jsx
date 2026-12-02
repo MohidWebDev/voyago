@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Handshake } from "lucide-react";
+import { ArrowRight, Handshake, Users } from "lucide-react";
 import { api } from "../api";
 import MapPicker from "./MapPicker";
 import MapControls from "./MapControls";
@@ -13,10 +13,12 @@ export default function ChooseRide({ draft, onCreated }) {
   const fareOf = (id) => estimate.fares[id];
   const [vehicle, setVehicle] = useState(VEHICLES[draft.vehicle] ? draft.vehicle : "car");
   const [map, setMap] = useState(null);
+  const [share, setShare] = useState(true); // allow another passenger to join and split the fare
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const pick = (id) => setVehicle(id);
+  const canShare = vehicle !== "bike"; // a bike carries one rider, so it is never shared
 
   const submit = async () => {
     setError("");
@@ -28,6 +30,7 @@ export default function ChooseRide({ draft, onCreated }) {
           pickup,
           dropoff,
           vehicleType: vehicle,
+          allowSharing: canShare && share,
         },
       });
       onCreated(ride);
@@ -100,6 +103,32 @@ export default function ChooseRide({ draft, onCreated }) {
 
           {/* Find a driver */}
           <div className="rounded-2xl bg-white p-5 shadow-sm">
+            {/* Share the ride and split the fare */}
+            <div className={`mb-4 flex items-start gap-3 rounded-2xl p-4 ${canShare ? "bg-lavender/60" : "bg-gray-50"}`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-sm">
+                <Users size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">Share this ride and split the fare</p>
+                <p className="mt-0.5 text-xs text-gray-600">
+                  {canShare
+                    ? "If another woman is going the same way (pickup and drop-off within 1 km of yours), she can join. The fare is then divided equally between you and your price goes down."
+                    : "Bikes and scooties carry one rider, so sharing is not available."}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={canShare && share}
+                aria-label="Allow others to share this ride"
+                disabled={!canShare}
+                onClick={() => setShare(!share)}
+                className={`mt-1 flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition ${canShare && share ? "justify-end bg-brand" : "justify-start bg-gray-300"} ${canShare ? "" : "opacity-50"}`}
+              >
+                <span className="h-5 w-5 rounded-full bg-white shadow" />
+              </button>
+            </div>
+
             {error && (
               <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
                 {error}

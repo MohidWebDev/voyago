@@ -1,5 +1,6 @@
 import Ride from '../models/Ride.js';
 import { emitToUser } from '../socket.js';
+import { rideLeftTrip } from '../utils/tripState.js';
 
 // Allowed driver-driven transitions: next status -> required current status
 const FLOW = {
@@ -40,6 +41,7 @@ export const updateStatus = async (req, res) => {
   if (!ride)
     return res.status(409).json({ message: 'This step is not available for the ride right now' });
 
+  if (status === 'completed') await rideLeftTrip(ride.trip); // she has been dropped off: free her seat
   emitToUser(ride.passenger._id, 'ride:updated', { rideId: ride._id, status });
   res.json({ ride });
 };
@@ -52,6 +54,7 @@ export const driverCancel = async (req, res) => {
     { new: true }
   );
   if (!ride) return res.status(409).json({ message: 'This ride can no longer be cancelled' });
+  await rideLeftTrip(ride.trip);
   emitToUser(ride.passenger, 'ride:cancelled', { rideId: ride._id });
   res.json({ ride });
 };

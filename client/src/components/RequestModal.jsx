@@ -112,16 +112,26 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
               <div><p className="text-xs text-gray-500">Pickup Distance</p><p className="font-extrabold text-brand">{ride.pickupDistanceKm} km</p></div>
             </div>
 
-            {/* Accept at the fixed fare */}
+            {/* Accept at the fixed fare (or join the current trip and split it) */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-light/50 p-5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-gray-600">Fixed Fare ({vehicleName(ride.vehicleType)})</p>
-                <p className="text-4xl font-extrabold text-brand">Rs. {ride.offeredFare}</p>
-                <p className="text-xs text-gray-500">Set by distance. No negotiation.</p>
-              </div>
+              {ride.sharedMatch ? (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-gray-600">Shared ride: her share</p>
+                  <p className="text-4xl font-extrabold text-brand">≈ Rs. {ride.sharedMatch.estimatedShare}</p>
+                  <p className="text-xs text-gray-500">
+                    Trip fare Rs. {ride.sharedMatch.baseFare} split between {ride.sharedMatch.riders} riders. You still collect Rs. {ride.sharedMatch.baseFare} in total.
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-gray-600">Fixed Fare ({vehicleName(ride.vehicleType)})</p>
+                  <p className="text-4xl font-extrabold text-brand">Rs. {ride.offeredFare}</p>
+                  <p className="text-xs text-gray-500">Set by distance. No negotiation.</p>
+                </div>
+              )}
               <button onClick={accept} disabled={busy}
                 className="flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-60">
-                <ThumbsUp size={18} /> {busy ? 'Accepting…' : 'Accept Ride'}
+                <ThumbsUp size={18} /> {busy ? 'Accepting…' : ride.sharedMatch ? 'Add to My Trip' : 'Accept Ride'}
               </button>
             </div>
 

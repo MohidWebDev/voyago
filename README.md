@@ -79,8 +79,8 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | POST | `/api/rides/estimate` | passenger | Distance, duration and the fixed fare for each category (`car` = Economy, `comfort`, `rickshaw`, `bike`) |
 | POST | `/api/rides/nearby` | passenger | `{lat, lng}`: free captains within 5 km, ETA per vehicle, closest captain |
 | PUT / DELETE | `/api/places/:key` | passenger | Save or remove a Home / Office / University shortcut (`home`, `office`, `uni`) |
-| POST | `/api/rides` | passenger | `{pickup, dropoff, vehicleType}`: request a ride. The server sets the fare; any fare sent is ignored |
-| POST | `/api/rides/:id/accept` | driver | Accept an open request at its fixed fare; the passenger is assigned immediately |
+| POST | `/api/rides` | passenger | `{pickup, dropoff, vehicleType, allowSharing}`: request a ride. The server sets the fare; any fare sent is ignored. `allowSharing` defaults to true (never for bikes) |
+| POST | `/api/rides/:id/accept` | driver | Accept an open request at its fixed fare; the passenger is assigned immediately. A captain already on a shareable trip adds the passenger to that trip instead (if she fits) |
 | GET | `/api/rides/active` | passenger | Current active ride |
 | GET | `/api/rides/history` | any | Past rides (latest 200) with your rating on each, plus totals (trips, km, amount, average rating given) |
 | GET | `/api/rides/:id` | any | Ride details |
@@ -102,9 +102,12 @@ Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `ride
 ## Shared rides (in progress)
 Passengers heading to the same place can share one captain and split the fare.
 - **Trip:** the first passenger's accepted ride creates a trip. Her fare is the trip's base fare, and her pickup and drop-off are its anchors.
-- **Who can join:** a passenger whose pickup is within 1 km of the first pickup and whose drop-off is within 1 km of the first drop-off, if a seat is free (car and Comfort 4, rickshaw 3, bikes never share) and the captain is within 1 km of her pickup. Passengers can opt out when booking.
-- **Fare split:** when the captain starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest riders paying the spare rupee (Rs. 550 between 3 riders is 184 + 183 + 183).
+- **Opting in:** when booking, a passenger can switch "Share this ride and split the fare" on or off (on by default, never available for bikes). Only passengers who opted in can join a trip.
+- **Who can join:** a passenger whose pickup is within 1 km of the first pickup and whose drop-off is within 1 km of the first drop-off, if a seat is free (car and Comfort 4, rickshaw 3) and the captain is within 1 km of her pickup.
+- **How a captain adds her:** a captain already on a trip sees only the passengers who fit it, in a "Passengers who can share this trip" panel, each with her estimated share. **Add to My Trip** reserves a seat (atomically, so the last seat can never be taken twice) and attaches the passenger to the same trip.
+- **Fare split:** when the captain starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest riders paying the spare rupee (Rs. 550 between 3 riders is 184 + 183 + 183). Until then a joiner sees an estimate.
 - The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
+- Still to come: the captain's multi-passenger controls (start and drop off each rider), the live fare update on every passenger's screen, and edge cases.
 
 ## Notes and limitations
 - A ride request stays open for 5 minutes; after that it is cancelled automatically.

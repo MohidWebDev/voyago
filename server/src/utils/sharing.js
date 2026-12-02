@@ -37,11 +37,12 @@ export const withinRadius = (point, anchor, km = SHARE_RADIUS_KM) => straightKm(
 // Can a new passenger join this trip? Returns { ok: true } or { ok: false, reason }.
 //   trip:           { shareable, status, vehicleType, anchorPickup: [lng,lat], anchorDropoff: [lng,lat] }
 //   seatsTaken:     passengers currently holding a seat in the trip
-//   request:        { vehicleType, pickup: [lng,lat], dropoff: [lng,lat] } of the new passenger
+//   request:        { vehicleType, shareable, pickup: [lng,lat], dropoff: [lng,lat] } of the new passenger
 //   driverLocation: the captain's live [lng,lat], or null if unknown
 export function checkJoin({ trip, seatsTaken, request, driverLocation }) {
   if (!trip || trip.status !== 'active') return { ok: false, reason: 'trip_closed' };
   if (!trip.shareable) return { ok: false, reason: 'not_shareable' };
+  if (request.shareable !== true) return { ok: false, reason: 'rider_not_sharing' };
   if (trip.vehicleType !== request.vehicleType) return { ok: false, reason: 'wrong_category' };
   if (seatsTaken >= seatsFor(trip.vehicleType)) return { ok: false, reason: 'full' };
   if (!withinRadius(request.pickup, trip.anchorPickup)) return { ok: false, reason: 'pickup_too_far' };
@@ -50,3 +51,20 @@ export function checkJoin({ trip, seatsTaken, request, driverLocation }) {
   if (!withinRadius(driverLocation, request.pickup)) return { ok: false, reason: 'captain_too_far' };
   return { ok: true };
 }
+
+// Estimate shown before a joiner's ride starts: what the last rider pays if `riders` people share the
+// base fare. It becomes final when the captain starts her ride.
+export const previewShare = (baseFare, riders) => shareAt(baseFare, riders, riders - 1);
+
+// Messages for the reasons checkJoin can give (shown to the captain when she cannot take a passenger)
+export const JOIN_MESSAGES = {
+  trip_closed: 'Your current trip has already ended.',
+  not_shareable: 'The first passenger on this trip did not choose to share.',
+  rider_not_sharing: 'This passenger did not choose to share her ride.',
+  wrong_category: 'This request is for a different vehicle category.',
+  full: 'Your vehicle is full.',
+  pickup_too_far: 'This pickup is more than 1 km from your first passenger\'s pickup.',
+  dropoff_too_far: 'This drop-off is more than 1 km from your first passenger\'s drop-off.',
+  captain_location_unknown: 'Your location is not available. Check that location sharing is on.',
+  captain_too_far: 'You are more than 1 km from this pickup.',
+};

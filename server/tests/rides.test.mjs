@@ -43,6 +43,7 @@ Ride.findOne = (q) => {
   return { select: async () => { calls.push(['candidate', q]); return candidate; } };
 };
 let tripDoc = null;
+Trip.findOne = async () => null; // captain has no trip (legacy ride)
 Trip.create = async (doc) => { tripDoc = doc; return doc; };
 Ride.findOneAndUpdate = (q, update) => ({ select: async () => { calls.push(['update', q, update]); return winner ? { ...winner, _id: 'r1', passenger: 'p1', vehicleType: q.vehicleType, finalFare: update.finalFare, pickup: { address: 'A', location: { type: 'Point', coordinates: [74.3, 31.5] } }, dropoff: { address: 'B', location: { type: 'Point', coordinates: [74.4, 31.4] } }, populate: async () => {}, toObject() { return { _id: 'r1', finalFare: update.finalFare }; } } : null; } });
 winner = { shareable: true };

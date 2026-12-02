@@ -14,6 +14,7 @@ const tripSchema = new mongoose.Schema(
     shareable: { type: Boolean, default: false }, // false if the first passenger declined sharing, or it is a bike
     anchorPickup: { type: pointSchema, required: true },
     anchorDropoff: { type: pointSchema, required: true },
+    seatsTaken: { type: Number, default: 1, min: 0 }, // seats currently held (reserved atomically when someone joins, freed on drop-off or cancel)
     startedCount: { type: Number, default: 0, min: 0 }, // riders the captain has started (the number the fare is split by)
     status: { type: String, enum: ['active', 'completed', 'cancelled'], default: 'active' },
   },

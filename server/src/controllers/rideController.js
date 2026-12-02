@@ -4,6 +4,7 @@ import { findNearbyDrivers } from '../utils/nearby.js';
 import { expireStale, newExpiry } from '../utils/expiry.js';
 import { VEHICLE_TYPES, distanceKm, suggestFare } from '../utils/fare.js';
 import { canShare } from '../utils/sharing.js';
+import { rideLeftTrip } from '../utils/tripState.js';
 
 const ACTIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
 const PEOPLE = [
@@ -106,9 +107,11 @@ export const cancelRide = async (req, res) => {
   if (!ride) return res.status(404).json({ message: 'Ride not found' });
   if (!['requested', 'accepted', 'arrived'].includes(ride.status))
     return res.status(400).json({ message: 'This ride can no longer be cancelled' });
+  const hadSeat = ride.status !== 'requested'; // a captain had accepted, so a seat in a trip was held
   ride.status = 'cancelled';
   ride.cancelledBy = 'passenger';
   await ride.save();
+  if (hadSeat) await rideLeftTrip(ride.trip);
 
   emitToDrivers('ride:removed', { rideId: ride._id });
   if (ride.driver) emitToUser(ride.driver, 'ride:cancelled', { rideId: ride._id });
