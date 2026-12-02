@@ -96,7 +96,7 @@ const listFor = async (u, rides) => {
 };
 const near = mkReq('near', { pickup: place(east(P, 0.35)) });
 const mid = mkReq('mid', { pickup: place(east(P, 0.5)) });
-const farPickup = mkReq('farPickup', { pickup: place(east(P, 2.4)) });
+const farPickup = mkReq('farPickup', { pickup: place(east(P, 4)) });
 const farDrop = mkReq('farDrop', { dropoff: place(east(D, 3.6)) });
 const wrongCat = mkReq('wrongCat', { vehicleType: 'comfort' });
 const notSharing = mkReq('notSharing', { shareable: false });
