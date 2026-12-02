@@ -29,8 +29,7 @@ export default function AppHeader() {
     { to: `/${user.role}`, label: isDriver ? 'Captain Home' : 'Book a Ride', icon: Car },
     { to: '/history', label: 'My Rides', icon: History },
   ];
-  const parts = user.name.trim().split(/\s+/);
-  const shortName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
+  const firstName = user.name.trim().split(/\s+/)[0];
 
   const link = (n, cls) => (
     <Link key={n.to} to={n.to}
@@ -55,10 +54,7 @@ export default function AppHeader() {
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-extrabold text-brand shadow-sm">
                 {user.name[0].toUpperCase()}
               </span>
-              <span className="hidden text-left leading-tight sm:block">
-                <span className="block text-sm font-semibold">{shortName}</span>
-                {isDriver && <Rating value={user.rating} light />}
-              </span>
+              <span className="hidden text-sm font-semibold sm:block">{firstName}</span>
               <ChevronDown size={14} className={`text-white/80 transition ${open ? 'rotate-180' : ''}`} />
             </button>
 
