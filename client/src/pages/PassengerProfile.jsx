@@ -142,17 +142,20 @@ export default function PassengerProfile() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)]">
           {/* Left */}
           <div className="min-w-0 space-y-4">
-            <div className="rounded-[2rem] bg-white p-6 text-center shadow-sm">
-              <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-brand-light text-5xl font-extrabold text-brand ring-4 ring-white">
-                {user.name[0]}
-              </span>
-              <h2 className="mt-4 text-2xl font-extrabold">{user.name}</h2>
-              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-lavender px-3 py-1 text-sm text-gray-600">
-                {rides ?? 0} safe journey{rides === 1 ? '' : 's'}
-              </p>
-              <p className="mt-5 flex justify-between rounded-2xl bg-lavender/60 px-4 py-3 text-sm">
-                <span className="text-gray-600">Voyago Member</span><b>Since {member}</b>
-              </p>
+            <div className="overflow-hidden rounded-[2rem] bg-white shadow-sm">
+              <div className="h-24 bg-gradient-to-r from-brand-light to-lavender" />
+              <div className="-mt-14 px-6 pb-6 text-center">
+                <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-brand-light text-5xl font-extrabold text-brand ring-4 ring-white">
+                  {user.name[0]}
+                </span>
+                <h2 className="mt-3 text-2xl font-extrabold">{user.name}</h2>
+                <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-lavender px-3 py-1 text-sm text-gray-600">
+                  {rides ?? 0} safe journey{rides === 1 ? '' : 's'}
+                </p>
+                <p className="mt-5 flex justify-between rounded-2xl bg-lavender/60 px-4 py-3 text-sm">
+                  <span className="text-gray-600">Voyago Member</span><b>Since {member}</b>
+                </p>
+              </div>
             </div>
 
           </div>
