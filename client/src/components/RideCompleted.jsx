@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Banknote, Check, CheckCircle2, ChevronDown, FileText, HandHeart, Info, RotateCcw, Star } from 'lucide-react';
+import { ArrowRight, Banknote, CheckCircle2, ChevronDown, FileText, HandHeart, Info, RotateCcw, Star } from 'lucide-react';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import MapPicker from './MapPicker';
@@ -23,7 +23,6 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
   const [tip, setTip] = useState(0);
   const [custom, setCustom] = useState(false);
   const [note, setNote] = useState('');
-  const [paid, setPaid] = useState(!!ride.paidAt);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -32,14 +31,6 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
   const [dlng, dlat] = ride.dropoff.location.coordinates;
   const total = ride.finalFare + (tip || 0);
   const time = new Date(ride.completedAt || Date.now()).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' });
-
-  const confirmPaid = async () => {
-    setError('');
-    setBusy('paid');
-    try { await api(`/rides/${ride._id}/paid`, { method: 'POST' }); setPaid(true); }
-    catch (e) { setError(e.message); }
-    finally { setBusy(''); }
-  };
 
   const submit = async () => {
     setError('');
@@ -79,15 +70,14 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
         {/* Payment + map */}
         <div className="min-w-0 space-y-6">
           <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5">
-            <h2 className="flex items-center gap-2 text-xl font-extrabold"><Banknote size={22} className="text-brand" /> Cash Payment Due</h2>
+            <h2 className="flex items-center gap-2 text-xl font-extrabold"><Banknote size={22} className="text-brand" /> Fare Summary</h2>
             <div className="mt-4 rounded-2xl bg-lavender/70 p-5">
               <div className="flex items-center justify-between text-xs font-semibold text-gray-600">
                 <span>TOTAL PAYABLE FARE</span>
-                <span className="rounded-full bg-brand-light px-3 py-1 text-brand">Cash on Dropoff</span>
               </div>
               <p className="mt-2 text-brand"><span className="text-lg font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
               <p className="mt-2 text-sm text-gray-700">
-                Please hand exact cash of <b>PKR {total}</b>{tip > 0 && <> (fare + PKR {tip} tip)</>} to <b className="text-brand">Captain {d.name}</b>.
+                Please pay <b>PKR {total}</b>{tip > 0 && <> (fare + PKR {tip} tip)</>} to <b className="text-brand">Captain {d.name}</b>.
               </p>
             </div>
 
@@ -113,12 +103,6 @@ export default function RideCompleted({ ride, onFinish, onReturnRide }) {
                 </p>
               </div>
             )}
-
-            <button onClick={confirmPaid} disabled={paid || busy === 'paid'}
-              className={`mt-5 flex w-full items-center justify-center gap-2 rounded-full py-4 font-bold text-white shadow-lg ${paid ? 'bg-mint-dark' : 'bg-mint-dark hover:opacity-90'} disabled:opacity-90`}>
-              <Check size={18} /> {paid ? 'Cash Paid & Confirmed' : busy === 'paid' ? 'Confirming…' : 'Cash Paid & Confirmed'}
-            </button>
-            {!paid && <p className="mt-2 text-center text-xs text-gray-500">Tap once you have handed the cash to your captain.</p>}
           </div>
 
           <div className="rounded-[2rem] bg-white p-5 shadow-sm">

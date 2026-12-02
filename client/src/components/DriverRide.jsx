@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { useConfirm } from './ConfirmDialog';
-import { Banknote, Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, X, Car, LocateFixed, ExternalLink } from 'lucide-react';
+import { Check, Clock, Gauge, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, X, Car, LocateFixed, ExternalLink } from 'lucide-react';
 import { api } from '../api';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
 import { tripCode } from '../receipt';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
-import Rating from './Rating';
 import PinInput from './PinInput';
 import { useAuth } from '../context/AuthContext';
 
 const short = (a) => a.split(',').slice(0, 2).join(',');
 const navLink = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
-const STEPS = ['Heading to Pickup', 'Arrived', 'Start Ride', 'Collect'];
+const STEPS = ['Heading to Pickup', 'Arrived', 'Start Ride', 'Drop Off'];
 const STEP_OF = { accepted: 0, arrived: 1, in_progress: 2 };
 const ACTION = {
   accepted: { status: 'arrived', label: 'I Have Arrived' },
@@ -53,7 +52,7 @@ export default function DriverRide({ ride, myPos, onChange }) {
 
   const advance = () =>
     run(async () => {
-      if (next.status === 'completed' && !(await confirm({ title: 'Complete this ride?', message: `Collect Rs ${ride.finalFare} in cash from the passenger.`, confirmText: 'Complete Ride', cancelText: 'Not Yet' }))) return ride;
+      if (next.status === 'completed' && !(await confirm({ title: 'Complete this ride?', message: 'Drop the passenger off at her destination.', confirmText: 'Complete Ride', cancelText: 'Not Yet' }))) return ride;
       const body = { status: next.status };
       if (next.status === 'in_progress') body.pin = pin;
       try {
@@ -155,8 +154,7 @@ export default function DriverRide({ ride, myPos, onChange }) {
                 </span>
                 <div>
                   <p className="text-xl font-extrabold">{ride.passenger?.name}</p>
-                  <p className="text-sm"><Rating value={ride.passenger?.rating} />
-                    <span className="text-gray-500"> • {ride.passengerRides ?? 0} completed ride{ride.passengerRides === 1 ? '' : 's'}</span></p>
+                  <p className="text-sm text-gray-500">{ride.passengerRides ?? 0} completed ride{ride.passengerRides === 1 ? '' : 's'}</p>
                 </div>
               </div>
               <a href={`tel:${ride.passenger?.phone}`} aria-label="Call passenger"
@@ -174,14 +172,10 @@ export default function DriverRide({ ride, myPos, onChange }) {
           <div className="rounded-[2rem] bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="text-xs font-semibold tracking-wide text-gray-500">TOTAL FARE TO COLLECT</p>
+                <p className="text-xs font-semibold tracking-wide text-gray-500">FARE</p>
                 <p className="text-5xl font-extrabold text-brand">PKR {ride.finalFare}</p>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-4 py-2 text-sm font-semibold text-mint-dark">
-                <Banknote size={16} /> Cash on Dropoff
-              </span>
             </div>
-            <p className="mt-3 text-sm text-gray-600">Collect exact cash of <b>Rs. {ride.finalFare}</b> at the destination.</p>
           </div>
 
           {!inRide && (
@@ -210,7 +204,7 @@ export default function DriverRide({ ride, myPos, onChange }) {
                       {done ? <Check size={16} /> : i + 1}
                     </span>
                     <span className={current ? 'font-semibold text-brand' : 'text-gray-500'}>
-                      {i === 3 ? `Collect PKR ${ride.finalFare}` : label}
+                      {label}
                     </span>
                   </li>
                 );

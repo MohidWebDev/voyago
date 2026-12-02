@@ -18,13 +18,6 @@ const userSchema = new mongoose.Schema(
       office: { label: String, address: String, lat: Number, lng: Number },
       uni: { label: String, address: String, lat: Number, lng: Number },
     },
-    // Trusted person who can follow a trip live (passenger)
-    emergencyContact: {
-      name: String,
-      relation: String,
-      phone: String, // 03XXXXXXXXX
-      autoShare: { type: Boolean, default: true },
-    },
     // Driver-only live state
     isOnline: { type: Boolean, default: false },
     deletedAt: Date, // set when the account is closed; the login stops working

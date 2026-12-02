@@ -17,7 +17,6 @@ export const publicUser = (u) => {
     ratingCount: o.ratingCount,
     vehicle: o.vehicle,
     savedPlaces: o.savedPlaces || {},
-    emergencyContact: o.emergencyContact?.phone ? o.emergencyContact : null,
     createdAt: o.createdAt,
   };
 };

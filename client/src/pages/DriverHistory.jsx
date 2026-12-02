@@ -4,7 +4,6 @@ import {
 } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
 import SiteFooter from '../components/SiteFooter';
-import RatePrompt from '../components/RatePrompt';
 import { api } from '../api';
 import { printReceipt, tripCode } from '../receipt';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +28,6 @@ export default function DriverHistory() {
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [range, setRange] = useState('all');
-  const [rating, setRating] = useState(null);
 
   const load = () => api('/rides/history').then(setData).catch(() => setData({ rides: [], summary: {} }));
   useEffect(() => { load(); }, []);
@@ -148,7 +146,7 @@ export default function DriverHistory() {
                   )}
                 </p>
                 <span className={`rounded-full px-3 py-1 font-semibold ${done ? 'bg-mint/60 text-mint-dark' : 'bg-lavender text-gray-600'}`}>
-                  {done ? `✓ Completed${r.collectedAt ? ' & Paid' : ''}` : `✕ Cancelled${by ? ` by ${by}` : ' (expired)'}`}
+                  {done ? '✓ Completed' : `✕ Cancelled${by ? ` by ${by}` : ' (expired)'}`}
                 </span>
               </div>
 
@@ -180,7 +178,7 @@ export default function DriverHistory() {
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-extrabold text-brand">{(p?.name || '?')[0]}</span>
                     <div className="min-w-0">
                       <p className="truncate text-base font-extrabold">{p?.name}</p>
-                      <p className="text-xs">★ {p?.rating ? p.rating.toFixed(1) : 'New'} <span className="text-gray-500">({r.otherTrips} ride{r.otherTrips === 1 ? '' : 's'} taken)</span></p>
+                      <p className="text-xs text-gray-500">{r.otherTrips} ride{r.otherTrips === 1 ? '' : 's'} taken</p>
                     </div>
                   </div>
                   {done ? (
@@ -189,15 +187,9 @@ export default function DriverHistory() {
                         <p className="flex items-center justify-between gap-2"><span className="text-gray-500">Passenger Review:</span>
                           {r.ratingReceived ? <Stars value={r.ratingReceived.stars} /> : <span className="text-gray-400">Not rated</span>}</p>
                         {r.ratingReceived?.comment && <p className="italic text-gray-600">&quot;{r.ratingReceived.comment}&quot;</p>}
-                        <p className="flex items-center justify-between gap-2"><span className="text-gray-500">Your Feedback:</span>
-                          {r.myRating ? <b>{r.myRating.stars.toFixed(1)} ★</b>
-                            : <button onClick={() => setRating(r)} className="font-semibold text-brand underline">Rate passenger</button>}</p>
-                        {r.myRating?.tags?.length > 0 && (
-                          <p className="text-right italic text-gray-600">&quot;{r.myRating.tags.map((t) => TAG_LABELS[t]).join(' & ')}&quot;</p>
-                        )}
                       </div>
                       <div className="mt-3 flex items-end justify-between border-t pt-3">
-                        <p className="text-xs text-gray-500">Payment Mode<span className="block font-semibold text-ink">{r.collectedAt ? 'Cash Collected' : 'Cash on Dropoff'}</span></p>
+                        <span />
                         <p className="text-right text-xs text-gray-500">Net Payout (0% fee)
                           <span className="block text-2xl font-extrabold text-brand">PKR {payout}</span>
                           {(r.shareCount || 1) > 1 && <span className="mt-1 block text-mint-dark">Shared trip • {r.shareCount} riders</span>}</p>
@@ -211,10 +203,10 @@ export default function DriverHistory() {
                 {/* Settlement */}
                 <div className="flex flex-col justify-between rounded-2xl bg-lavender/40 p-4 text-sm">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">{done ? 'Settlement Status' : 'Status'}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Status</p>
                     {done ? (
                       <>
-                        <p className="mt-1 flex items-center gap-1.5 font-semibold text-mint-dark"><ShieldCheck size={15} /> {r.collectedAt ? 'Account Credited in Cash' : 'Cash due on dropoff'}</p>
+                        <p className="mt-1 flex items-center gap-1.5 font-semibold text-mint-dark"><ShieldCheck size={15} /> Fare credited</p>
                         <p className="mt-1 text-xs text-gray-600">No platform deduction applied. You keep 100% of the fare{r.tip ? ` plus PKR ${r.tip} tip` : ''}.</p>
                       </>
                     ) : (
@@ -238,10 +230,6 @@ export default function DriverHistory() {
       </main>
 
       <SiteFooter />
-      {rating && (
-        <RatePrompt ride={rating} who={rating.passenger?.name || 'them'}
-          onClose={(saved) => { setRating(null); if (saved) load(); }} />
-      )}
     </div>
   );
 }

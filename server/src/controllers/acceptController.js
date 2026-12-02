@@ -10,7 +10,6 @@ import { releaseSeat } from '../utils/tripState.js';
 import { freshLocation } from '../utils/location.js';
 
 const newPin = () => String(crypto.randomInt(1000, 10000));
-const newToken = () => crypto.randomBytes(12).toString('hex');
 
 // Captain: accept an open request at its fixed fare.
 //  - A free captain starts a new trip and the passenger is assigned straight away.
@@ -54,7 +53,6 @@ async function startTrip(req, res) {
       trip: tripId,
       finalFare: candidate.offeredFare, // fixed fare, no negotiation
       startPin: newPin(),
-      shareToken: newToken(),
     },
     { new: true }
   ).select('+startPin');
@@ -125,7 +123,6 @@ async function joinTrip(req, res, trip) {
       finalFare: estimate,
       shareCount: riders,
       startPin: newPin(),
-      shareToken: newToken(),
     },
     { new: true }
   ).select('+startPin');

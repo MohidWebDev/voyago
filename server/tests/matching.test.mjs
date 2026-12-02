@@ -44,7 +44,7 @@ ok('join: second rider joins the captain\'s trip', res.code === 200 && res.body.
 ok('join: seat reserved atomically (only while a seat is free and the trip is active + shareable)', reserve[1].seatsTaken.$lt === 4 && reserve[1].status === 'active' && reserve[1].shareable === true && reserve[2].$inc.seatsTaken === 1);
 ok('join: ride claimed into the same trip, assigned to this captain', String(claim[2].trip) === 't1' && claim[2].driver === 'd1' && claim[2].status === 'accepted');
 ok('join: Rs 550 between 2 riders -> her estimated share is 275, shown to both', claim[2].finalFare === 275 && claim[2].shareCount === 2 && res.body.shares.join() === '275,275' && res.body.baseFare === 550);
-ok('join: gets her own PIN and tracking link', /^\d{4}$/.test(claim[2].startPin) && claim[2].shareToken.length === 24);
+ok('join: gets her own PIN', /^\d{4}$/.test(claim[2].startPin));
 ok('join: only a passenger who opted in can be claimed', claim[1].shareable === true && claim[1].status === 'requested');
 ok('join: first passenger\'s fare is NOT changed yet (only on start)', !log.some((l) => l[0] === 'claim' && l[1]._id === 'r1'));
 

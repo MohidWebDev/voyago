@@ -1,50 +1,13 @@
-import { useState } from 'react';
-import { ArrowRight, Banknote, Check, CheckCircle2, FileText, Star, TrendingUp } from 'lucide-react';
-import { api } from '../api';
+import { CheckCircle2, FileText, TrendingUp } from 'lucide-react';
 import { printReceipt, tripCode } from '../receipt';
-import Rating from './Rating';
 import { useAuth } from '../context/AuthContext';
 
 const short = (a) => a.split(',').slice(0, 2).join(',');
-const LABELS = ['', 'Poor', 'Fair', 'Good', 'Great', 'Outstanding Passenger!'];
-const TAGS = [
-  { id: 'punctual', label: 'Punctual at Pickup' },
-  { id: 'respectful', label: 'Polite & Respectful' },
-  { id: 'location', label: 'Accurate Location' },
-  { id: 'payment', label: 'Prompt Payment' },
-];
 const rs = (n) => `PKR ${Number(n || 0).toLocaleString()}`;
 
 export default function DriverRideCompleted({ ride, earnings, onFinish }) {
   const { user } = useAuth();
-  const p = ride.passenger || {};
-  const firstName = (p.name || 'passenger').split(' ')[0];
-  const [stars, setStars] = useState(0);
-  const [tags, setTags] = useState([]);
-  const [note, setNote] = useState('');
-  const [collected, setCollected] = useState(!!ride.collectedAt);
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
   const mins = Math.max(2, Math.round((ride.distanceKm / 30) * 60));
-
-  const confirmCollected = async () => {
-    setError('');
-    setBusy('cash');
-    try { await api(`/rides/${ride._id}/collected`, { method: 'POST' }); setCollected(true); }
-    catch (e) { setError(e.message); }
-    finally { setBusy(''); }
-  };
-
-  const submit = async () => {
-    setError('');
-    setBusy('rate');
-    try {
-      await api(`/rides/${ride._id}/rate`, { method: 'POST', body: { stars, comment: note, tags } });
-      onFinish('Thanks for rating! You are ready for your next ride.');
-    } catch (e) { setError(e.message); setBusy(''); }
-  };
-
-  const toggle = (id) => setTags((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
 
   return (
     <div data-reveal-group className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
@@ -69,27 +32,12 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
-          {/* Payment collection */}
+          {/* Fare summary */}
           <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5">
-            <p className="text-xs font-semibold tracking-wide text-gray-500">FARE SETTLEMENT</p>
-            <h2 className="text-2xl font-extrabold">Payment Collection</h2>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-5 rounded-[2rem] bg-lavender/70 p-6">
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-3 py-1 text-xs font-semibold text-mint-dark">
-                  <Banknote size={14} /> Collect Cash on Dropoff
-                </span>
-                <p className="mt-3 text-brand"><span className="font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
-                <p className="mt-2 max-w-sm text-sm text-gray-700">
-                  Please collect exact cash of <b>PKR {ride.finalFare}</b> from passenger {p.name} before concluding the trip.
-                </p>
-              </div>
-              <div className="w-full sm:w-auto">
-                <button onClick={confirmCollected} disabled={collected || busy === 'cash'}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-mint-dark px-8 py-4 font-bold text-white shadow-lg hover:opacity-90 disabled:opacity-90">
-                  <Check size={18} /> {busy === 'cash' ? 'Confirming…' : 'Cash Collected & Confirmed'}
-                </button>
-                {!collected && <p className="mt-2 text-center text-xs text-gray-500">Tap once you have received the cash.</p>}
-              </div>
+            <p className="text-xs font-semibold tracking-wide text-gray-500">FARE SUMMARY</p>
+            <div className="mt-3 rounded-[2rem] bg-lavender/70 p-6">
+              <p className="text-brand"><span className="font-bold">PKR</span> <span className="text-6xl font-extrabold">{ride.finalFare}</span></p>
+              <p className="mt-2 text-sm text-gray-700">Fare for this ride.</p>
             </div>
 
             <div className="mt-6 flex items-center justify-between">
@@ -104,7 +52,7 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
               </p>
             </div>
             <div className="mt-4 flex items-center justify-between rounded-2xl bg-lavender/70 p-5">
-              <div><p className="text-xl font-extrabold">Captain Net Payout</p><p className="text-xs text-gray-500">Paid to you in cash</p></div>
+              <p className="text-xl font-extrabold">Captain Net Payout</p>
               <p className="text-3xl font-extrabold text-brand">PKR {ride.finalFare}</p>
             </div>
           </div>
@@ -123,56 +71,15 @@ export default function DriverRideCompleted({ ride, earnings, onFinish }) {
           </div>
         </div>
 
-        {/* Rating */}
-        <div className="min-w-0 space-y-4">
-          <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-brand/5">
-            <p className="text-xs font-semibold tracking-wide text-gray-500">CAPTAIN FEEDBACK</p>
-            <h2 className="text-2xl font-extrabold">Rate Passenger {firstName}</h2>
-
-            <div className="mt-4 flex items-center gap-4 rounded-2xl bg-lavender/70 p-4">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-light text-xl font-extrabold text-brand">{(p.name || '?')[0]}</span>
-              <div>
-                <p className="text-lg font-extrabold">{p.name}</p>
-                <p className="text-sm"><Rating value={p.rating} /> <span className="text-gray-500">• {ride.passengerRides ?? 0} ride{ride.passengerRides === 1 ? '' : 's'}</span></p>
-              </div>
-            </div>
-
-            <div className="mt-4 rounded-2xl bg-lavender/50 p-5 text-center">
-              <div className="flex justify-center gap-3">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} type="button" onClick={() => setStars(n)} aria-label={`${n} star${n > 1 ? 's' : ''}`}>
-                    <Star size={38} className={n <= stars ? 'fill-amber-400 text-amber-400' : 'text-amber-400'} strokeWidth={1.5} />
-                  </button>
-                ))}
-              </div>
-              <p className="mt-3 h-7 text-xl font-extrabold">{LABELS[stars]}</p>
-            </div>
-
-            <p className="mt-4 text-sm font-semibold">Select Compliments <span className="font-normal text-gray-500">(optional)</span></p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {TAGS.map((t) => (
-                <button key={t.id} type="button" onClick={() => toggle(t.id)}
-                  className={`rounded-full px-4 py-2 text-sm font-medium ${tags.includes(t.id) ? 'bg-brand text-white' : 'bg-lavender/80 hover:bg-brand-light'}`}>
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            <label htmlFor="note" className="mt-5 block text-sm font-semibold">Private Note <span className="font-normal text-gray-500">(optional)</span></label>
-            <textarea id="note" rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)}
-              placeholder="Leave feedback or a note about the passenger…"
-              className="mt-2 w-full resize-none rounded-2xl bg-lavender/70 p-4 text-sm outline-none ring-brand focus:ring-2" />
-
-            {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-
-            <button onClick={submit} disabled={!stars || busy === 'rate'}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none">
-              {busy === 'rate' ? 'Submitting…' : <>Submit Rating &amp; Find Next Ride <ArrowRight size={18} /></>}
-            </button>
+        {/* Next */}
+        <div className="min-w-0">
+          <div className="rounded-[2rem] bg-white p-6 text-center shadow-xl shadow-brand/5">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint text-mint-dark"><CheckCircle2 size={30} /></span>
+            <h2 className="mt-4 text-2xl font-extrabold">Well done!</h2>
+            <p className="mt-1 text-sm text-gray-600">You are ready for your next ride.</p>
             <button onClick={() => onFinish('')}
-              className="mt-3 w-full rounded-full bg-lavender py-4 font-semibold hover:bg-brand-light">Return to Captain Home</button>
+              className="mt-6 w-full rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">Return to Captain Home</button>
           </div>
-
         </div>
       </div>
     </div>

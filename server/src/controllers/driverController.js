@@ -1,6 +1,5 @@
 import Ride from '../models/Ride.js';
 import Trip from '../models/Trip.js';
-import Rating from '../models/Rating.js';
 import { checkJoin, previewShare } from '../utils/sharing.js';
 import { freshLocation } from '../utils/location.js';
 import { NEARBY_KM, EARTH_KM } from '../utils/nearby.js';
@@ -110,16 +109,16 @@ export const getActiveRide = async (req, res) => {
 };
 
 // The captain's current trip with every passenger on it, for the multi-passenger screen.
-// A trip stays here until every passenger has been dropped off AND her cash confirmed, so the captain
-// can still confirm cash and rate each passenger after the last drop-off. Solo trips that finished
-// are handled by the ride-completed page instead and are not returned.
+// A trip stays here until every passenger has been dropped off and the captain taps Finish Trip, so
+// she sees the whole trip wrap up. Solo trips that finished are handled by the ride-completed page
+// instead and are not returned.
 // For a ride that has no trip (older data) the single ride is returned with `trip: null`.
 export const getTrip = async (req, res) => {
   const driverId = req.user._id;
   const latest = await Ride.findOne({
     driver: driverId,
     trip: { $exists: true },
-    $or: [{ status: { $in: DRIVER_ACTIVE } }, { status: 'completed', collectedAt: { $exists: false } }],
+    $or: [{ status: { $in: DRIVER_ACTIVE } }, { status: 'completed', closedAt: { $exists: false } }],
   }).sort({ createdAt: -1 }).select('trip');
 
   let trip = null;
@@ -131,8 +130,8 @@ export const getTrip = async (req, res) => {
       .populate('passenger', 'name phone rating ratingCount');
     const everyone = await Ride.countDocuments({ trip: latest.trip }); // including cancelled riders
     const active = rides.some((r) => DRIVER_ACTIVE.includes(r.status));
-    const unsettled = rides.some((r) => r.status === 'completed' && !r.collectedAt);
-    if ((!active && !unsettled) || (!active && everyone < 2)) { trip = null; rides = []; }
+    const unclosed = rides.some((r) => r.status === 'completed' && !r.closedAt);
+    if ((!active && !unclosed) || (!active && everyone < 2)) { trip = null; rides = []; }
   } else {
     const legacy = await Ride.findOne({ driver: driverId, status: { $in: DRIVER_ACTIVE } })
       .sort({ createdAt: 1 })
@@ -141,33 +140,29 @@ export const getTrip = async (req, res) => {
   }
   if (!rides.length) return res.json({ trip: null, rides: [] });
 
-  const ids = rides.map((r) => r._id);
-  const [done, rated] = await Promise.all([
+  const [done] = await Promise.all([
     Ride.aggregate([
       { $match: { passenger: { $in: rides.map((r) => r.passenger._id) }, status: 'completed' } },
       { $group: { _id: '$passenger', n: { $sum: 1 } } },
     ]),
-    Rating.find({ from: driverId, ride: { $in: ids } }).select('ride'),
   ]);
   const doneBy = Object.fromEntries(done.map((d) => [String(d._id), d.n]));
   res.json({
     trip: trip ? trip.toObject() : null,
     rides: rides.map((r) => {
       const o = r.toObject();
-      delete o.shareToken; // the captain does not need the family tracking link
       delete o.pinAttempts;
       o.passengerRides = doneBy[String(r.passenger._id)] || 0;
-      o.rated = (rated || []).some((x) => String(x.ride) === String(r._id));
       return o;
     }),
   });
 };
 
-// Captain: she has received the cash from every passenger who was dropped off
+// Captain: she is done with this trip, so it leaves her screen
 export const finishTrip = async (req, res) => {
   const result = await Ride.updateMany(
-    { trip: req.params.id, driver: req.user._id, status: 'completed', collectedAt: { $exists: false } },
-    { $set: { collectedAt: new Date() } }
+    { trip: req.params.id, driver: req.user._id, status: 'completed', closedAt: { $exists: false } },
+    { $set: { closedAt: new Date() } }
   );
   res.json({ ok: true, updated: result.modifiedCount ?? 0 });
 };

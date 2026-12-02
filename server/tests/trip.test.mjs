@@ -10,7 +10,7 @@ const chain = (result) => { const q = { select: () => q, sort: () => q, limit: (
 
 const ride = (id, status, over = {}) => ({
   _id: id, status, passenger: { _id: 'p' + id, name: 'Pax ' + id }, trip: 't1', finalFare: 275,
-  toObject() { return { _id: id, status, passenger: this.passenger, trip: 't1', finalFare: this.finalFare, shareToken: 'secret', pinAttempts: 2, ...over }; }, ...over,
+  toObject() { return { _id: id, status, passenger: this.passenger, trip: 't1', finalFare: this.finalFare, pinAttempts: 2, ...over }; }, ...over,
 });
 
 // harness: `latest` is the ride the DB query would find, `tripRides` the non-cancelled rides of the trip,
@@ -38,8 +38,8 @@ ok('trip: an older ride with no trip is still returned (trip is null)', r.body.t
 // two riders on the trip
 reset(); everyone = 2; tripRides = [ride('r1', 'in_progress'), ride('r2', 'arrived')]; ratings = [{ ride: 'r1' }]; r = await get();
 ok('trip: returns the trip and both riders, in order', r.body.trip._id === 't1' && r.body.trip.baseFare === 550 && r.body.rides.map((x) => x._id).join() === 'r1,r2');
-ok('trip: private fields are not sent (tracking link, PIN attempts)', r.body.rides.every((x) => !('shareToken' in x) && !('pinAttempts' in x)));
-ok('trip: shows how many rides each passenger has done and whether she has been rated', r.body.rides[0].passengerRides === 7 && r.body.rides[0].rated === true && r.body.rides[1].rated === false);
+ok('trip: private fields are not sent (PIN attempts)', r.body.rides.every((x) => !('pinAttempts' in x)));
+ok('trip: shows how many rides each passenger has done', r.body.rides[0].passengerRides === 7 && !('rated' in r.body.rides[0]));
 
 // everyone dropped off, cash not yet confirmed -> still returned so she can confirm and rate
 reset(); everyone = 2; tripRides = [ride('r1', 'completed'), ride('r2', 'completed')]; r = await get();
@@ -65,7 +65,7 @@ ok('trip: a solo trip in progress is returned with one rider', r.body.trip && r.
 let call = null;
 Ride.updateMany = async (q, u) => { call = [q, u]; return { modifiedCount: 2 }; };
 r = mkRes(); await finishTrip({ params: { id: 't1' }, user: { _id: 'd1' } }, r);
-ok('finish: only this captain\'s dropped-off rides with unconfirmed cash are marked collected', call[0].trip === 't1' && call[0].driver === 'd1' && call[0].status === 'completed' && call[0].collectedAt.$exists === false && call[1].$set.collectedAt instanceof Date && r.body.updated === 2);
+ok('finish: only this captain\'s dropped-off rides not yet closed are marked closed', call[0].trip === 't1' && call[0].driver === 'd1' && call[0].status === 'completed' && call[0].closedAt.$exists === false && call[1].$set.closedAt instanceof Date && r.body.updated === 2);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

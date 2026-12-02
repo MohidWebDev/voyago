@@ -64,7 +64,6 @@ const COMMENTS_TO_DRIVER = [
   'Very polite and the car was spotless.', 'Felt completely safe, thank you!', 'On time and a smooth ride.', 'Great driving, would book again.',
   'Knew the roads well.', 'Friendly and respectful.', 'Quick pickup, good conversation.', 'Clean vehicle and careful driving.',
 ];
-const COMMENTS_TO_PASSENGER = ['Lovely passenger.', 'Ready on time, clear directions.', 'Polite and respectful.', 'Paid promptly, thank you!', 'Pleasant ride.'];
 
 const daysAgo = (d, hour, minute = 0) => {
   const t = new Date();
@@ -89,7 +88,6 @@ export function buildData(hashedPassword) {
       createdAt: daysAgo(between(40, 120), 10),
     };
     if (i % 2 === 0) u.savedPlaces = { home: { label: 'Home', address: home[0], lng: home[1], lat: home[2] }, office: { label: 'Office', address: office[0], lng: office[1], lat: office[2] } };
-    if (i % 3 === 0) u.emergencyContact = { name: `${name.split(' ')[0]}'s sister`, relation: 'Sister', phone: phoneFor('0321', 2000 + i), autoShare: true };
     users.push(u);
     return u;
   });
@@ -152,19 +150,14 @@ export function buildData(hashedPassword) {
       const completed = new Date(started.getTime() + minutes * 60000);
       Object.assign(ride, {
         driver: driver._id, finalFare: agreed, startedAt: started, completedAt: completed, updatedAt: completed,
-        paidAt: completed, collectedAt: completed,
+        closedAt: completed,
       });
       if (rnd() < 0.3) ride.tip = pick([30, 50, 100]);
-      // ratings both ways (most rides)
+      // most passengers rate their captain
       if (rnd() < 0.85) {
         const stars = starsDraw();
         ratings.push({ _id: new ObjectId(), ride: _id, from: passenger._id, to: driver._id, stars, comment: stars >= 4 ? pick(COMMENTS_TO_DRIVER) : '', tags: stars >= 4 ? [pick(['punctual', 'respectful', 'clean', 'navigation'])] : [], createdAt: completed, updatedAt: completed });
         addRating(driver._id, stars);
-      }
-      if (rnd() < 0.7) {
-        const stars = starsDraw();
-        ratings.push({ _id: new ObjectId(), ride: _id, from: driver._id, to: passenger._id, stars, comment: stars >= 4 ? pick(COMMENTS_TO_PASSENGER) : '', tags: stars >= 4 ? [pick(['punctual', 'respectful', 'location', 'payment'])] : [], createdAt: completed, updatedAt: completed });
-        addRating(passenger._id, stars);
       }
     } else if (status === 'cancelled') {
       const by = pick(['passenger', 'passenger', 'driver', 'system']);
@@ -239,7 +232,7 @@ export function buildData(hashedPassword) {
         suggestedFare: r.solo, offeredFare: r.solo, finalFare: shares[j], shareable: true, shareIndex: j, shareCount: riders.length,
         pickup: { address: j === 0 ? from[0] : `Near ${from[0]}`, location: { type: 'Point', coordinates: r.pu } },
         dropoff: { address: j === 0 ? to[0] : `Near ${to[0]}`, location: { type: 'Point', coordinates: r.dr } },
-        status: 'completed', startedAt: started, completedAt: completed, paidAt: completed, collectedAt: completed,
+        status: 'completed', startedAt: started, completedAt: completed, closedAt: completed,
         createdAt: new Date(created.getTime() + j * 2 * 60000), updatedAt: completed,
       });
       if (rnd() < 0.85) {

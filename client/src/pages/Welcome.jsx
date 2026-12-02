@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, CircleCheck, EyeOff, PersonStanding, Car, RadioTower, Route, Shield, ShieldCheck, Smartphone, Users } from 'lucide-react';
+import { ArrowRight, CircleCheck, EyeOff, PersonStanding, Car, RadioTower, Route, Shield, ShieldCheck, Smartphone } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import useStats from '../hooks/useStats';
@@ -18,7 +18,6 @@ const CHIPS = [
 const SAFETY = [
   { icon: Route, title: 'Route Guardian', text: 'Unusual stops or unexpected detours automatically ping our active 24/7 security dispatch room.' },
   { icon: EyeOff, title: 'Hidden Numbers', text: 'All in-app calling and messages are masked. Personal phone numbers remain completely confidential.' },
-  { icon: Users, title: 'Trusted Circle', text: 'Automatically shares real-time vehicle GPS status with mother, sisters, or spouse on every ride start.' },
 ];
 
 function Bullets({ items }) {
@@ -91,7 +90,7 @@ export default function Welcome() {
                     Book your daily commute, university lectures, work, or family outings in absolute comfort.
                   </p>
                   <div className="my-4">
-                    <Bullets items={['Fixed upfront fares in PKR', 'Female captains only', 'Instant family live-tracking link']} />
+                    <Bullets items={['Fixed upfront fares in PKR', 'Female captains only']} />
                   </div>
                   <Link to="/register?role=passenger"
                     className="mt-auto flex items-center justify-center gap-2 rounded-full bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark">
@@ -164,7 +163,7 @@ export default function Welcome() {
         <section id="safety" className="py-12 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-brand">Uncompromising security</p>
           <h2 className="mt-2 text-2xl font-extrabold">Built Around Her Sacred Safety</h2>
-          <div className="mt-8 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
             {SAFETY.map(({ icon: Icon, title, text }) => (
               <div key={title} className="card-hover rounded-xl bg-white p-5 shadow-sm">
                 <Icon className="text-mint-dark" size={26} />

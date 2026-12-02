@@ -25,7 +25,7 @@ export const getProfile = async (req, res) => {
 };
 
 export const updateProfile = async (req, res) => {
-  const { name, phone, currentPassword, savedPlaces, emergencyContact, vehicle } = req.body;
+  const { name, phone, currentPassword, savedPlaces, vehicle } = req.body;
   const user = await User.findById(req.user._id).select('+password');
 
   if (name !== undefined) {
@@ -65,24 +65,6 @@ export const updateProfile = async (req, res) => {
     }
   }
 
-  if (emergencyContact !== undefined) {
-    if (user.role !== 'passenger') return res.status(400).json({ message: 'Not available for your account' });
-    if (emergencyContact === null) {
-      user.set('emergencyContact', undefined);
-    } else {
-      const c = emergencyContact;
-      const cp = isStr(c?.phone) ? normalizePhone(c.phone) : '';
-      if (!isStr(c?.name) || c.name.trim().length < 2 || !PHONE_RE.test(cp))
-        return res.status(400).json({ message: 'Enter your guardian\'s name and a valid mobile number' });
-      user.set('emergencyContact', {
-        name: c.name.trim().slice(0, 40),
-        relation: isStr(c.relation) ? c.relation.trim().slice(0, 20) : undefined,
-        phone: cp,
-        autoShare: c.autoShare !== false,
-      });
-    }
-  }
-
   if (vehicle !== undefined) {
     if (user.role !== 'driver') return res.status(400).json({ message: 'Not available for your account' });
     if (!VEHICLE_TYPES.includes(vehicle?.type) || !isStr(vehicle?.number) || !vehicle.number.trim())
@@ -118,7 +100,6 @@ export const deleteAccount = async (req, res) => {
   user.isOnline = false;
   user.deletedAt = new Date();
   user.set('savedPlaces', undefined);
-  user.set('emergencyContact', undefined);
   user.set('location', undefined);
   await user.save();
   res.json({ ok: true });

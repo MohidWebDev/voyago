@@ -39,7 +39,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ## Demo data (after `npm run seed`)
-50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 riders each, 21 rides, fares split equally) and 104 ratings. Run `npm run seed:reset` to wipe the demo data and add it again.
+50 users (30 passengers, 20 captains, 10 of them online around Gulberg and DHA), 90 rides (77 completed, 10 cancelled, 3 open requests), 8 finished shared trips (2 to 4 riders each, 21 rides, fares split equally) and 61 ratings (passengers rating their captains). Run `npm run seed:reset` to wipe the demo data and add it again.
 
 Password for all accounts: `password123`
 
@@ -57,7 +57,7 @@ Password for all accounts: `password123`
 3. **Passenger:** set a pickup within 5 km of the captain and a destination, choose the captain's category (Economy, Comfort, Rickshaw or Bike/Scooty) and click **Find a Driver**.
 4. **Captain:** the request appears with its fixed fare. Click **Accept Ride**; the passenger is assigned immediately.
 5. **Captain:** use *I've arrived* → *Start ride* (needs the passenger's PIN) → *Complete ride*.
-6. Both sides can rate each other and see the ride in **History**.
+6. The passenger can rate the captain, and both see the ride in **History**.
 
 Browsers only share location on `localhost` or HTTPS.
 
@@ -87,16 +87,14 @@ All routes except register/login need `Authorization: Bearer <token>`.
 | PATCH | `/api/rides/:id/cancel` | passenger | Cancel before the trip starts |
 | PATCH | `/api/rides/:id/status` | driver | `{status}`: `arrived`, `in_progress`, `completed` |
 | PATCH | `/api/rides/:id/driver-cancel` | driver | Cancel before the trip starts |
-| POST | `/api/rides/:id/rate` | any | `{stars, comment, tags, tip}`: tags and the cash tip are used by passengers rating a captain |
-| POST | `/api/rides/:id/paid` | passenger | Confirm the cash was handed to the captain |
-| POST | `/api/rides/:id/collected` | driver | Confirm the cash was received |
-| GET / PATCH / DELETE | `/api/profile` | any | Profile with ride count; update name, mobile number (needs current password), saved places and emergency guardian; close the account (needs password) |
+| POST | `/api/rides/:id/rate` | passenger | `{stars, comment, tags, tip}`: rate the captain on a completed ride (captains do not rate passengers) |
+| GET / PATCH / DELETE | `/api/profile` | any | Profile with ride count; update name, mobile number (needs current password), saved places; close the account (needs password) |
 | GET | `/api/drivers/me` | driver | Online status |
 | PATCH | `/api/drivers/status` | driver | `{online, lat, lng}` |
 | GET | `/api/drivers/requests` | driver | Nearby open requests |
 | GET | `/api/drivers/active-ride` | driver | Current ride (first passenger) |
-| GET | `/api/drivers/trip` | driver | Current trip with every passenger on it (stays until all dropped-off riders' cash is confirmed) |
-| POST | `/api/drivers/trip/:id/finish` | driver | Confirm the cash from every dropped-off passenger and finish the trip |
+| GET | `/api/drivers/trip` | driver | Current trip with every passenger on it (stays until every rider is dropped off and the captain taps Finish Trip) |
+| POST | `/api/drivers/trip/:id/finish` | driver | Finish the trip so it leaves the captain's screen |
 | GET | `/api/drivers/earnings` | driver | Earnings summary |
 
 Socket.IO events (authenticated with the JWT): `ride:new`, `ride:removed`, `ride:updated`, `ride:cancelled`, `driver:location`; drivers emit `driver:location`.
@@ -109,14 +107,13 @@ Passengers heading to the same place can share one captain and split the fare.
 - **How a captain adds her:** a captain already on a trip sees only the passengers who fit it, in a "Passengers who can share this trip" panel, each with her estimated share. **Add to My Trip** reserves a seat (atomically, so the last seat can never be taken twice) and attaches the passenger to the same trip.
 - **Fare split:** when the captain starts a joiner's ride, the base fare is divided equally between everyone started so far. Shares always add up to the exact base fare, with the earliest riders paying the spare rupee (Rs. 550 between 3 riders is 184 + 183 + 183). Until then a joiner sees an estimate.
 - The rules live in `server/src/utils/sharing.js` and are covered by `npm test` in `server/` (no database needed).
-- **Captain's trip screen:** with two or more passengers the captain sees every rider's card with the controls for her stage (I have arrived, PIN and Start Ride, Drop Off, then Cash Collected and Rate), her next stop on the map, and the trip fare. One passenger keeps the original ride screen. A trip stays on screen after the last drop-off until the cash is confirmed or she taps Finish Trip.
+- **Captain's trip screen:** with two or more passengers the captain sees every rider's card with the controls for her stage (I have arrived, PIN and Start Ride, Drop Off, then Finish Trip), her next stop on the map, and the trip fare. One passenger keeps the original ride screen. A trip stays on screen after the last drop-off until the cash is confirmed or she taps Finish Trip.
 - **Live fare split:** when the captain starts a joiner's ride (after her PIN), every rider on board is recalculated and notified at once: the earlier passenger's fare drops from Rs. 550 to Rs. 275 and a banner tells her why. Passengers still waiting see an estimate marked "final once your ride starts". Riders already dropped off have paid and are never changed. Passengers see who they are sharing with (first names), and the completed-ride breakdown, receipt and history show the trip fare and their share.
 - **When people leave:**
   - A rider who cancels (or is cancelled by the captain) frees her seat, and riders still waiting get a fresh estimate. Riders already on board keep the fare they were told, and a rider dropped off has paid and is never changed.
   - If the first passenger cancels before anyone has started, the trip is rebuilt on the earliest passenger still waiting: her fare becomes the base fare and her route the new anchors, so she is never charged the cancelled passenger's fare. Once any rider has started, the fare and route are locked.
   - When nobody is left the trip closes; if everyone cancelled it is cancelled.
 - **Stale locations:** a captain's position is only used to match riders if it was updated in the last 2 minutes.
-- **Family tracking link:** for a shared ride it says how many other women are on board, never who they are.
 - **Demo data:** `npm run seed` adds 8 finished shared trips so History shows split fares (the 2 to 4 riders' shares always add up to the base fare). `npm test` checks that this data follows the same 1 km, seat and equal-split rules.
 
 ### Walk-through: 2 passengers + 1 captain
@@ -128,7 +125,7 @@ Use three browser windows (one normal, two incognito or separate profiles, since
 5. **Captain:** the trip screen shows a "Passengers who can share this trip" card with passenger 2's estimated share. **Add to My Trip**.
 6. **Captain:** *I've arrived* for passenger 1, enter her PIN, **Start Ride**. Passenger 1 pays the full fare for now.
 7. **Captain:** *I've arrived* for passenger 2, enter her PIN, **Start Ride**. Both passengers' screens update at once to the equal share (Rs. 550 becomes Rs. 275 each) and passenger 1 sees a banner explaining why.
-8. **Captain:** **Drop Off** each passenger, **Cash Collected**, rate, then **Finish Trip**. Both passengers can see the trip fare and their share in their ride history.
+8. **Captain:** **Drop Off** each passenger, then **Finish Trip**. Both passengers can rate the captain, and see the trip fare and their share in their ride history.
 9. To see the edge cases, try cancelling passenger 2 before step 7 (passenger 1 keeps her full fare) or cancelling passenger 1 before anyone has started (passenger 2 becomes the base of the trip).
 
 ## Notes and limitations

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Banknote, Route as RouteIcon, Users, X } from 'lucide-react';
+import { Route as RouteIcon, Users, X } from 'lucide-react';
 import { api } from '../api';
-import Rating from './Rating';
 import { vehicleName } from '../vehicles';
 
 const shortName = (n = '') => {
@@ -41,7 +40,7 @@ export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
           {(ride.passenger?.name || '?')[0]}
         </span>
         <div>
-          <p className="font-extrabold">{shortName(ride.passenger?.name)} <Rating value={ride.passenger?.rating} /></p>
+          <p className="font-extrabold">{shortName(ride.passenger?.name)}</p>
           <p className="text-xs text-gray-500">
             {ride.passengerRides} completed ride{ride.passengerRides === 1 ? '' : 's'} • {ride.pickupDistanceKm} km from you
           </p>
@@ -61,7 +60,6 @@ export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
         </p>
         <div className="mt-3 flex items-center justify-between text-xs text-gray-600">
           <span className="flex items-center gap-1.5"><RouteIcon size={14} /> {ride.distanceKm} km (~{mins} mins) • {vehicleName(ride.vehicleType)}</span>
-          <span className="flex items-center gap-1.5 text-mint-dark"><Banknote size={14} /> Cash on Dropoff</span>
         </div>
       </div>
 
@@ -71,7 +69,7 @@ export default function RequestCard({ ride, onAccepted, onDismiss, onOpen }) {
         {shared ? (
           <p className="text-sm text-gray-600">
             Her share: <b className="text-2xl text-brand">≈ PKR {shared.estimatedShare}</b>
-            <span className="block text-xs text-gray-500">Trip fare PKR {shared.baseFare} split between {shared.riders} riders. You still collect PKR {shared.baseFare} in total.</span>
+            <span className="block text-xs text-gray-500">Trip fare PKR {shared.baseFare} split between {shared.riders} riders.</span>
           </p>
         ) : (
           <p className="text-sm text-gray-600">Fixed Fare: <b className="text-2xl text-brand">PKR {ride.offeredFare}</b></p>

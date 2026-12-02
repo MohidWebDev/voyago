@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Car, ShieldCheck, ThumbsUp, Timer, Wallet, X, Lock } from 'lucide-react';
+import { Car, ShieldCheck, ThumbsUp, Timer, X } from 'lucide-react';
 import { api } from '../api';
 import useCountdown from '../hooks/useCountdown';
 import MapPicker from './MapPicker';
-import Rating from './Rating';
 import { vehicleName } from '../vehicles';
 
 const split = (a) => {
@@ -83,13 +82,8 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-light text-xl font-extrabold text-brand">{(ride.passenger?.name || '?')[0]}</span>
                 <div>
                   <p className="text-lg font-extrabold">{ride.passenger?.name}</p>
-                  <p className="text-sm"><Rating value={ride.passenger?.rating} />
-                    <span className="text-gray-500"> • {ride.passengerRides} completed ride{ride.passengerRides === 1 ? '' : 's'}</span></p>
+                  <p className="text-sm text-gray-500">{ride.passengerRides} completed ride{ride.passengerRides === 1 ? '' : 's'}</p>
                 </div>
-              </div>
-              <div className="text-right text-xs text-gray-500">
-                Payment Method
-                <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ink"><Wallet size={14} /> Cash on Dropoff</p>
               </div>
             </div>
 
@@ -119,7 +113,7 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
                   <p className="text-[11px] font-bold uppercase tracking-wide text-gray-600">Shared ride: her share</p>
                   <p className="text-4xl font-extrabold text-brand">≈ Rs. {ride.sharedMatch.estimatedShare}</p>
                   <p className="text-xs text-gray-500">
-                    Trip fare Rs. {ride.sharedMatch.baseFare} split between {ride.sharedMatch.riders} riders. You still collect Rs. {ride.sharedMatch.baseFare} in total.
+                    Trip fare Rs. {ride.sharedMatch.baseFare} split between {ride.sharedMatch.riders} riders.
                   </p>
                 </div>
               ) : (
@@ -142,9 +136,6 @@ export default function RequestModal({ ride, onClose, onAccepted, onDismiss }) {
               <X size={16} /> Decline
             </button>
 
-            <p className="flex items-center gap-2 text-xs text-gray-600">
-              <Lock size={14} className="text-mint-dark" /> 100% of the fare goes directly to you in cash. No hidden fee.
-            </p>
           </div>
         </div>
       </div>

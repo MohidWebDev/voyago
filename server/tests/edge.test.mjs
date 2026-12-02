@@ -4,9 +4,9 @@ import { rideLeftTrip } from '../src/utils/tripState.js';
 import { freshLocation, MAX_LOCATION_AGE_MS } from '../src/utils/location.js';
 import { cancelRide } from '../src/controllers/rideController.js';
 import { driverCancel } from '../src/controllers/tripController.js';
+import { rateRide } from '../src/controllers/historyController.js';
 import { acceptRide } from '../src/controllers/acceptController.js';
 import { getRequests } from '../src/controllers/driverController.js';
-import { track } from '../src/controllers/trackController.js';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'PASS' : 'FAIL'), name, extra); };
@@ -123,19 +123,10 @@ ok('fresh captain: she is offered the rider', rs.body.requests.length === 1 && r
 rs = mkRes(); await acceptRide({ params: { id: 'r9' }, user: stale }, rs);
 ok('stale captain: cannot add a rider to her trip (clear message)', rs.code === 409 && /location is not available/i.test(rs.body.message));
 
-// ===== the family tracking link =====
-let tracked = { status: 'in_progress', trip: 't1', _id: 'r1', passenger: { name: 'Fatima Zahra' }, pickup: place([74.3, 31.5]), dropoff: place([74.4, 31.4]), driver: { name: 'Sadia', vehicle: {}, location: { coordinates: [74.31, 31.51] } } };
-Ride.findOne = () => chain(tracked);
-Ride.countDocuments = async () => 2;
-rs = mkRes(); await track({ params: { token: 'abc' } }, rs);
-ok('tracking: family sees how many other riders are on board, as a number only', rs.body.othersOnBoard === 2 && !JSON.stringify(rs.body).includes('p') === false && !('coRiders' in rs.body));
-ok('tracking: no names or details of the other riders are included', !/Ayesha|Zainab|phone/i.test(JSON.stringify(rs.body)) && rs.body.passengerName === 'Fatima');
-tracked = { ...tracked, status: 'completed' };
-rs = mkRes(); await track({ params: { token: 'abc' } }, rs);
-ok('tracking: once her ride is over nothing about others or the captain is shown', rs.body.othersOnBoard === 0 && rs.body.driver === null);
-tracked = { ...tracked, status: 'in_progress', trip: undefined };
-rs = mkRes(); await track({ params: { token: 'abc' } }, rs);
-ok('tracking: a solo ride shows 0 others', rs.body.othersOnBoard === 0);
+// ===== only passengers rate (the captain does not rate the passenger) =====
+Ride.findById = async () => ({ _id: 'r1', status: 'completed', passenger: 'p1', driver: 'd1' });
+rs = mkRes(); await rateRide({ params: { id: 'r1' }, body: { stars: 5 }, user: { _id: 'd1' } }, rs);
+ok('rating: a captain cannot rate her passenger', rs.code === 403);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

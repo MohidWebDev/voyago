@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useConfirm } from './ConfirmDialog';
-import { Check, Phone, Route as RouteIcon, Share2, Clock, X, Copy, Users } from 'lucide-react';
+import { Check, Phone, Route as RouteIcon, Clock, X, Copy, Users } from 'lucide-react';
 import { api } from '../api';
 import { vehicleIcon, vehicleName } from '../vehicles';
-import { useAuth } from '../context/AuthContext';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
@@ -12,8 +11,6 @@ const short = (a) => a.split(',').slice(0, 2).join(',');
 
 export default function DriverOnTheWay({ ride, driverPos, onChange }) {
   const confirm = useConfirm();
-  const { user } = useAuth();
-  const contact = user.emergencyContact?.phone && user.emergencyContact.autoShare !== false ? user.emergencyContact : null;
   const [map, setMap] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -66,14 +63,6 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
       if (navigator.share) await navigator.share({ text });
       else { await navigator.clipboard.writeText(ride.startPin); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     } catch { /* cancelled */ }
-  };
-
-  const shareTrip = () => {
-    const link = `${window.location.origin}/track/${ride.shareToken}`;
-    const msg = `I'm on a Voyago ride with Capt. ${d.name}${v.number ? ` (${v.model ? `${v.model}, ` : ''}${v.number})` : ''}. Follow my trip live: ${link}`;
-    // With a saved guardian the message goes straight to her chat (03XX... -> 92XX...)
-    const to = contact ? `92${contact.phone.replace(/^0/, '')}` : '';
-    window.open(`https://wa.me/${to}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   };
 
   const cancel = async () => {
@@ -202,18 +191,12 @@ export default function DriverOnTheWay({ ride, driverPos, onChange }) {
                 <p className="text-2xl font-extrabold text-brand">{shared && !fareFinal ? '≈ ' : ''}PKR {ride.finalFare}</p>
                 {shared && !fareFinal && <p className="text-[11px] text-gray-500">Final once your ride starts</p>}
               </div>
-              <span className="rounded-full bg-lavender px-3 py-1 text-xs font-medium">Cash on Dropoff</span>
             </div>
 
             <a href={`tel:${d.phone}`}
               className="mt-5 flex items-center justify-center gap-2 rounded-full bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">
               <Phone size={18} /> Call Captain
             </a>
-
-            <button onClick={shareTrip}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-mint/60 py-4 font-bold text-mint-dark hover:bg-mint">
-              <Share2 size={18} /> {contact ? `Share Live Trip with ${contact.name.split(' ')[0]}${contact.relation ? ` (${contact.relation})` : ''}` : 'Share Live Trip with Family (WhatsApp)'}
-            </button>
 
             {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             {!inRide && (

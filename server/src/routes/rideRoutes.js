@@ -6,7 +6,7 @@ import {
 } from '../controllers/rideController.js';
 import { acceptRide } from '../controllers/acceptController.js';
 import { nearby } from '../controllers/nearbyController.js';
-import { updateStatus, driverCancel, confirmPaid, confirmCollected } from '../controllers/tripController.js';
+import { updateStatus, driverCancel } from '../controllers/tripController.js';
 import { getHistory, rateRide } from '../controllers/historyController.js';
 
 const router = Router();
@@ -17,13 +17,11 @@ router.post('/', requireRole('passenger'), asyncHandler(createRide));
 router.get('/active', requireRole('passenger'), asyncHandler(getActiveRide));
 router.get('/history', asyncHandler(getHistory)); // before '/:id'
 router.get('/:id', asyncHandler(getRide));
-router.post('/:id/rate', asyncHandler(rateRide));
+router.post('/:id/rate', requireRole('passenger'), asyncHandler(rateRide));
 router.patch('/:id/cancel', requireRole('passenger'), asyncHandler(cancelRide));
 
 // Trip progress (driver)
 router.patch('/:id/status', requireRole('driver'), asyncHandler(updateStatus));
-router.post('/:id/paid', requireRole('passenger'), asyncHandler(confirmPaid));
-router.post('/:id/collected', requireRole('driver'), asyncHandler(confirmCollected));
 router.patch('/:id/driver-cancel', requireRole('driver'), asyncHandler(driverCancel));
 
 // Captain accepts an open request at its fixed fare

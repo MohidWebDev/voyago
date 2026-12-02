@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useConfirm } from './ConfirmDialog';
 import {
-  Banknote, Check, Clock, ExternalLink, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, Users, X, Car,
+  Check, Clock, ExternalLink, KeyRound, MapPin, Navigation, Phone, Route as RouteIcon, ShieldCheck, Users, X, Car,
 } from 'lucide-react';
 import { api } from '../api';
 import { distanceKm, etaMinutes, formatDistance } from '../geo';
 import MapPicker from './MapPicker';
 import MapControls from './MapControls';
-import Rating from './Rating';
 import PinInput from './PinInput';
-import RatePrompt from './RatePrompt';
 import { useAuth } from '../context/AuthContext';
 import { vehicleName } from '../vehicles';
 
@@ -32,7 +30,6 @@ function RiderCard({ ride, count, onChange }) {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [rating, setRating] = useState(false);
   const p = ride.passenger || {};
   const chip = CHIP[ride.status];
   const started = ride.status === 'in_progress' || ride.status === 'completed';
@@ -48,10 +45,9 @@ function RiderCard({ ride, count, onChange }) {
     if (yes) run(() => api(`/rides/${ride._id}/driver-cancel`, { method: 'PATCH' }));
   };
   const drop = async () => {
-    const yes = await confirm({ title: `Drop off ${first(p.name)}?`, message: `Collect Rs ${ride.finalFare} in cash from her.`, confirmText: 'Drop Off', cancelText: 'Not Yet' });
+    const yes = await confirm({ title: `Drop off ${first(p.name)}?`, message: `Her fare is Rs ${ride.finalFare}.`, confirmText: 'Drop Off', cancelText: 'Not Yet' });
     if (yes) setStatus('completed');
   };
-  const collect = () => run(() => api(`/rides/${ride._id}/collected`, { method: 'POST' }));
 
   return (
     <div className="rounded-[2rem] bg-white p-5 shadow-sm">
@@ -60,7 +56,7 @@ function RiderCard({ ride, count, onChange }) {
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-extrabold text-brand">{(p.name || '?')[0]}</span>
           <div className="min-w-0">
             <p className="truncate text-lg font-extrabold">{p.name}</p>
-            <p className="text-xs"><Rating value={p.rating} /> <span className="text-gray-500">• {ride.passengerRides ?? 0} completed ride{ride.passengerRides === 1 ? '' : 's'}</span></p>
+            <p className="text-xs text-gray-500">{ride.passengerRides ?? 0} completed ride{ride.passengerRides === 1 ? '' : 's'}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -78,7 +74,7 @@ function RiderCard({ ride, count, onChange }) {
 
       <p className="mt-3 flex items-center justify-between text-sm">
         <span className="text-gray-600">
-          {ride.status === 'completed' ? 'Collect from her' : started ? 'Her fare' : count > 1 ? 'Her share (estimate)' : 'Her fare'}
+          {ride.status === 'completed' ? 'Her fare' : started ? 'Her fare' : count > 1 ? 'Her share (estimate)' : 'Her fare'}
         </span>
         <b className="text-xl text-brand">{started ? '' : count > 1 ? '≈ ' : ''}PKR {ride.finalFare}</b>
       </p>
@@ -110,21 +106,8 @@ function RiderCard({ ride, count, onChange }) {
       )}
 
       {ride.status === 'completed' && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {ride.collectedAt ? (
-            <p className="flex items-center justify-center gap-2 rounded-full bg-mint/50 py-3 text-sm font-semibold text-mint-dark"><Check size={16} /> Cash collected</p>
-          ) : (
-            <button disabled={busy} onClick={collect} className="flex items-center justify-center gap-2 rounded-full bg-mint-dark py-3 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"><Banknote size={16} /> Cash Collected</button>
-          )}
-          {ride.rated ? (
-            <p className="flex items-center justify-center rounded-full bg-lavender py-3 text-sm text-gray-600">Rated ✓</p>
-          ) : (
-            <button onClick={() => setRating(true)} className="rounded-full bg-lavender py-3 text-sm font-semibold text-brand hover:bg-brand-light">Rate passenger</button>
-          )}
-        </div>
+        <p className="mt-3 flex items-center justify-center gap-2 rounded-full bg-mint/50 py-3 text-sm font-semibold text-mint-dark"><Check size={16} /> Dropped off</p>
       )}
-
-      {rating && <RatePrompt ride={ride} who={p.name || 'your passenger'} onClose={(saved) => { setRating(false); if (saved) onChange(); }} />}
     </div>
   );
 }
@@ -141,7 +124,6 @@ export default function DriverTrip({ trip, rides, myPos, onChange }) {
   const waiting = live.filter((r) => r.status !== 'in_progress'); // still to be picked up
   const riding = live.filter((r) => r.status === 'in_progress');
   const allDone = live.length === 0;
-  const unsettled = rides.filter((r) => r.status === 'completed' && !r.collectedAt).length;
 
   // Next stop: the nearest passenger still to be picked up, otherwise the nearest drop-off
   const next = useMemo(() => {
@@ -229,10 +211,9 @@ export default function DriverTrip({ trip, rides, myPos, onChange }) {
                 <p className="text-xs font-semibold tracking-wide text-gray-500">TRIP FARE (YOUR TOTAL)</p>
                 <p className="text-5xl font-extrabold text-brand">PKR {trip ? trip.baseFare : rides.reduce((t, r) => t + (r.finalFare || 0), 0)}</p>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-mint/60 px-4 py-2 text-sm font-semibold text-mint-dark"><Banknote size={16} /> Cash on Dropoff</span>
             </div>
             <p className="mt-3 text-sm text-gray-600">
-              The trip fare is divided equally between the passengers whose rides have started. You collect each passenger&apos;s share in cash when you drop her off, and the shares always add up to the trip fare.
+              The trip fare is divided equally between the passengers whose rides have started. The shares always add up to the trip fare.
             </p>
             <p className="mt-2 flex items-center gap-2 text-xs text-gray-500"><RouteIcon size={14} /> {rides.length} rider{rides.length === 1 ? '' : 's'}: {waiting.length} to pick up, {riding.length} on board, {rides.filter((r) => r.status === 'completed').length} dropped off</p>
           </div>
@@ -246,7 +227,7 @@ export default function DriverTrip({ trip, rides, myPos, onChange }) {
             <div className="rounded-[2rem] bg-white p-5 shadow-sm">
               <p className="flex items-center gap-2 font-extrabold"><ShieldCheck size={18} className="text-mint-dark" /> Everyone has been dropped off</p>
               <p className="mt-1 text-sm text-gray-600">
-                {unsettled ? `Confirm the cash from ${unsettled} passenger${unsettled === 1 ? '' : 's'} above, or finish now if you have collected all of it.` : 'All cash is confirmed. You are ready for your next trip.'}
+                You are ready for your next trip.
               </p>
               {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               <button onClick={finish} disabled={busy} className="btn mt-4 !rounded-full">{busy ? 'Finishing…' : 'Finish Trip'}</button>

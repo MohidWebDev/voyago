@@ -51,7 +51,7 @@ winner = { shareable: true };
 res = mkRes(); await acceptRide({ params: { id: 'r1' }, user: driver('comfort') }, res);
 const upd = calls.find(c => c[0] === 'update');
 ok('accept: assigns with the ride\'s fixed fare', res.code === 200 && upd[2].finalFare === 667 && upd[2].status === 'accepted' && upd[2].driver === 'd1');
-ok('accept: generates a 4-digit PIN and a share token', /^\d{4}$/.test(upd[2].startPin) && upd[2].shareToken.length === 24);
+ok('accept: generates a 4-digit PIN', /^\d{4}$/.test(upd[2].startPin) && !('shareToken' in upd[2]));
 ok('accept: creates the trip the ride points to (base fare, capacity, shareable, anchors)',
   tripDoc && String(tripDoc._id) === String(upd[2].trip) && tripDoc.baseFare === 667 && tripDoc.capacity === 4 && tripDoc.shareable === true
   && tripDoc.driver === 'd1' && tripDoc.vehicleType === 'comfort' && tripDoc.anchorPickup.address === 'A' && tripDoc.anchorDropoff.address === 'B');

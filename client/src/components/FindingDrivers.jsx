@@ -113,7 +113,6 @@ export default function FindingDrivers({ ride, onBack, onCancelled }) {
               <div className="text-right">
                 <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Fixed fare</p>
                 <p className="text-3xl font-extrabold text-brand">Rs. {ride.offeredFare}</p>
-                <p className="text-xs text-gray-500">Cash on drop-off</p>
               </div>
             </div>
             <ul className="mt-5 space-y-2 border-t pt-4 text-sm text-gray-600">

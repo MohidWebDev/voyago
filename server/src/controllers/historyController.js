@@ -56,7 +56,7 @@ export const getHistory = async (req, res) => {
   });
 };
 
-// Rate the other person on a completed ride
+// A passenger rates her captain on a completed ride (captains do not rate passengers)
 export const rateRide = async (req, res) => {
   const stars = Number(req.body.stars);
   const comment = (req.body.comment || '').toString().slice(0, 300);
@@ -72,10 +72,8 @@ export const rateRide = async (req, res) => {
     return res.status(400).json({ message: 'You can only rate completed rides' });
 
   const me = String(req.user._id);
-  let to;
-  if (String(ride.passenger) === me) to = ride.driver;
-  else if (String(ride.driver) === me) to = ride.passenger;
-  else return res.status(403).json({ message: 'Not your ride' });
+  if (String(ride.passenger) !== me) return res.status(403).json({ message: 'Not your ride' });
+  const to = ride.driver;
 
   try {
     await Rating.create({ ride: ride._id, from: req.user._id, to, stars, comment, tags });
@@ -84,8 +82,8 @@ export const rateRide = async (req, res) => {
     throw e;
   }
 
-  // A passenger's tip is recorded once, on the ride (paid in cash with the fare)
-  if (tip > 0 && String(ride.passenger) === me)
+  // The tip is recorded once, on the ride
+  if (tip > 0)
     await Ride.updateOne({ _id: ride._id, tip: { $exists: false } }, { tip });
 
   // Running average, updated atomically with an aggregation-pipeline update

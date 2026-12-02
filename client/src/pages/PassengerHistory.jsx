@@ -89,7 +89,7 @@ export default function PassengerHistory() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat icon={Car} tone="bg-brand-light text-brand" value={`${sum.trips ?? 0} Trip${sum.trips === 1 ? '' : 's'}`} label="Completed journeys" />
           <Stat icon={Gauge} tone="bg-mint text-mint-dark" value={`${sum.km ?? 0} km`} label="Distance travelled" />
-          <Stat icon={Wallet} tone="bg-lavender text-indigo-700" value={`PKR ${(sum.amount ?? 0).toLocaleString()}`} label={isDriver ? 'Earned (cash)' : 'Spent (cash)'} />
+          <Stat icon={Wallet} tone="bg-lavender text-indigo-700" value={`PKR ${(sum.amount ?? 0).toLocaleString()}`} label={isDriver ? 'Earned' : 'Spent'} />
           <Stat icon={Star} tone="bg-brand text-white" value={sum.avgGiven ? `${sum.avgGiven.toFixed(2)} ★` : '–'} label={`Average rating you gave`} />
         </div>
 
@@ -201,7 +201,7 @@ export default function PassengerHistory() {
                     <>
                       <p className="text-[10px] font-bold uppercase tracking-wide text-gray-500">Total Fare</p>
                       <p className="text-3xl font-extrabold text-brand">PKR {r.finalFare}
-                        <span className="ml-1 text-xs font-normal text-gray-500">(Paid in Cash{r.tip ? ` + PKR ${r.tip} tip` : ''})</span></p>
+                        {r.tip ? <span className="ml-1 text-xs font-normal text-gray-500">(+ PKR {r.tip} tip)</span> : null}</p>
                       {(r.shareCount || 1) > 1 && (
                         <p className="text-xs text-mint-dark">Shared with {r.shareCount - 1} other passenger{r.shareCount === 2 ? '' : 's'}{r.tripFare ? ` • trip fare PKR ${r.tripFare}` : ''}</p>
                       )}

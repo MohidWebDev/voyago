@@ -57,7 +57,7 @@ export default function AppHeader() {
               </span>
               <span className="hidden text-left leading-tight sm:block">
                 <span className="block text-sm font-semibold">{shortName}</span>
-                <Rating value={user.rating} light />
+                {isDriver && <Rating value={user.rating} light />}
               </span>
               <ChevronDown size={14} className={`text-white/80 transition ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -68,7 +68,7 @@ export default function AppHeader() {
                   <p className="font-extrabold">{user.name}</p>
                   <p className="mt-1 flex items-center gap-2 text-xs">
                     <span className="rounded-full bg-white/80 px-2 py-0.5 font-semibold text-brand">{isDriver ? 'Captain' : 'Passenger'}</span>
-                    <Rating value={user.rating} />
+                    {isDriver && <Rating value={user.rating} />}
                   </p>
                 </div>
                 <div className="p-1.5 text-sm">

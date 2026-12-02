@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, User, MapPinned, ShieldCheck } from 'lucide-react';
+import { ArrowRight, User, ShieldCheck } from 'lucide-react';
 import PhoneInput from '../components/PhoneInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
@@ -8,10 +8,6 @@ import HeroCaption from '../components/HeroCaption';
 
 // Photo for the side panel: client/public/signup-hero.webp (the pink panel is shown if it is missing)
 const HERO_URL = '/signup-hero.webp';
-
-const FEATURES = [
-  { icon: MapPinned, tone: 'bg-brand-light text-brand', title: 'Instant Family Live-Tracking', text: 'One-tap WhatsApp & SMS live trip sharing with your chosen guardians.' },
-];
 
 export function PassengerForm() {
   const { register } = useAuth();
@@ -117,15 +113,6 @@ export function PassengerSide() {
               <HeroCaption onPhoto={heroOk} label="A Dignified Circle of Trust" quote="Travel freely, safely, and without compromise across every neighborhood." />
             </div>
 
-            {FEATURES.map(({ icon: Icon, tone, title, text }) => (
-              <div key={title} className="flex items-start gap-4 rounded-2xl bg-white p-4 shadow-sm">
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon size={20} /></span>
-                <div>
-                  <p className="font-bold">{title}</p>
-                  <p className="mt-1 text-sm text-gray-600">{text}</p>
-                </div>
-              </div>
-            ))}
 
 </>
   );

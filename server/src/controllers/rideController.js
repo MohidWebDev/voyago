@@ -79,7 +79,6 @@ export async function present(ride, { forDriver = false } = {}) {
   const out = ride.toObject();
   if (forDriver) {
     delete out.startPin;
-    delete out.shareToken;
   }
   delete out.pinAttempts;
   if (ride.driver)
